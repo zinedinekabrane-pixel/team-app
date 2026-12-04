@@ -87,6 +87,8 @@ function openSheet({title,body,submit,onSubmit,onOpen}){closeSheet();const ov=do
 function closeSheet(){if(sheet){sheet.ov.remove();sheet=null;document.body.classList.remove('lock')}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 async function log(typ,text){try{await db.collection('activity').add({typ,text,by:S.me,createdAt:now()})}catch(e){}}
+/* Nur für Admins sichtbar: Auszahlungen, Pipeline, Sperren und Rollen */
+async function logA(typ,text){try{await db.collection('adminlog').add({typ,text,by:S.me,createdAt:now()})}catch(e){}}
 function copy(v){try{navigator.clipboard.writeText(v).then(()=>toast('Kopiert: '+v),()=>toast('Nummer: '+v))}catch(e){toast('Nummer: '+v)}}
 
 /* ---------- Kalender-Links ---------- */
@@ -207,10 +209,11 @@ function vNews(){
  return h}
 
 function vAkt(){
- let h=backTo()+`<div class="ph"><div><h1>Aktivität</h1><p>Die letzten Schritte im Team.</p></div></div>`;
- if(!S.act.length)return h+empty('Noch keine Aktivität.');
+ const list=S.admin?[...S.act,...(S.actA||[]).map(a=>({...a,nurAdmin:true}))].sort(byNew).slice(0,80):S.act;
+ let h=backTo()+`<div class="ph"><div><h1>Aktivität</h1><p>${S.admin?'Was das Team sieht. Einträge mit «nur Admins» (Auszahlungen, Pipeline, Sperren, Rollen) sehen nur Admins.':'Die letzten Schritte im Team.'}</p></div></div>`;
+ if(!list.length)return h+empty('Noch keine Aktivität.');
  let last='',body='';
- S.act.forEach(a=>{const d=a.createdAt?dstr(new Date(a.createdAt)):'';if(d!==last){body+=`<div class="day">${esc(d?relDay(d):'')}</div>`;last=d}const nm=who(a.by);body+=`<div class="fi"><span class="fav">${esc(a.by===S.me?initials(S.myName)||'DU':initials(S.names[a.by])||'?')}</span><div><p><b>${esc(nm)}</b> – ${esc(a.text)}</p><small>${esc(a.createdAt?pad(new Date(a.createdAt).getHours())+':'+pad(new Date(a.createdAt).getMinutes()):'')}</small></div></div>`});
+ list.forEach(a=>{const d=a.createdAt?dstr(new Date(a.createdAt)):'';if(d!==last){body+=`<div class="day">${esc(d?relDay(d):'')}</div>`;last=d}const nm=who(a.by);body+=`<div class="fi"><span class="fav">${esc(a.by===S.me?initials(S.myName)||'DU':initials(S.names[a.by])||'?')}</span><div><p><b>${esc(nm)}</b> – ${esc(a.text)}${a.nurAdmin?' '+pill('nur Admins'):''}</p><small>${esc(a.createdAt?pad(new Date(a.createdAt).getHours())+':'+pad(new Date(a.createdAt).getMinutes()):'')}</small></div></div>`});
  return h+`<section class="card feed">${body}</section>`}
 
 function vProv(){
@@ -356,10 +359,10 @@ async function teamAct(k,id,a){
  a.disabled=true;
  try{
   if(k==='approve'){await db.batch().update('members/'+id,{status:'active',approvedAt:now(),approvedBy:S.me}).set('names/'+id,{name:m.name||''}).commit();await log('team',`${m.name||'Neues Mitglied'} freigegeben`);toast((m.name||'Die Person')+' ist freigegeben.')}
-  else if(k==='reject'||k==='block'){const b=db.batch().update('members/'+id,{status:'blocked',role:'member',blockedAt:now()});const js=S.jobs.filter(j=>j.status==='angenommen'&&j.assignee===id);js.forEach(j=>b.update('jobs/'+j.id,{status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()}));await b.commit();await log('team',`${m.name||'Teammitglied'} ${k==='block'?'gesperrt':'abgelehnt'}${js.length?' – '+js.length+(js.length>1?' Aufträge':' Auftrag')+' wieder offen':''}`);closeSheet();toast(k==='block'?'Gesperrt.':'Abgelehnt.')}
-  else if(k==='unblock'){await db.batch().update('members/'+id,{status:'active'}).set('names/'+id,{name:m.name||''}).commit();await log('team',`${m.name||'Teammitglied'} entsperrt`);closeSheet();toast('Entsperrt.')}
-  else if(k==='mkadmin'){await db.doc('members/'+id).update({role:'admin'});await log('team',`${m.name||'Teammitglied'} ist jetzt Admin`);closeSheet();toast('Admin-Rechte vergeben.')}
-  else if(k==='rmadmin'){await db.doc('members/'+id).update({role:'member'});await log('team',`${m.name||'Teammitglied'} ist nicht mehr Admin`);closeSheet();toast('Admin-Rechte entfernt.')}
+  else if(k==='reject'||k==='block'){const b=db.batch().update('members/'+id,{status:'blocked',role:'member',blockedAt:now()});const js=S.jobs.filter(j=>j.status==='angenommen'&&j.assignee===id);js.forEach(j=>b.update('jobs/'+j.id,{status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()}));await b.commit();await logA('team',`${m.name||'Teammitglied'} ${k==='block'?'gesperrt':'abgelehnt'}${js.length?' – '+js.length+(js.length>1?' Aufträge':' Auftrag')+' wieder offen':''}`);closeSheet();toast(k==='block'?'Gesperrt.':'Abgelehnt.')}
+  else if(k==='unblock'){await db.batch().update('members/'+id,{status:'active'}).set('names/'+id,{name:m.name||''}).commit();await logA('team',`${m.name||'Teammitglied'} entsperrt`);closeSheet();toast('Entsperrt.')}
+  else if(k==='mkadmin'){await db.doc('members/'+id).update({role:'admin'});await logA('team',`${m.name||'Teammitglied'} ist jetzt Admin`);closeSheet();toast('Admin-Rechte vergeben.')}
+  else if(k==='rmadmin'){await db.doc('members/'+id).update({role:'member'});await logA('team',`${m.name||'Teammitglied'} ist nicht mehr Admin`);closeSheet();toast('Admin-Rechte entfernt.')}
  }catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}}
 
 /* ---------- Import ---------- */
@@ -526,7 +529,7 @@ async function saveStage(l,ns,bf,itf){const b=bewOf(l),old=stOf(l),it=S.intern[l
  if(ns==='gewonnen'&&!base.aboStart&&base.aboBetrag)base.aboStart=addM(String(base.gewonnenAm).slice(0,7),1);
  const verlauf=(it.verlauf||[]).slice(-30);if(ns!==old)verlauf.push({status:ns,at:now(),by:S.me});
  await db.batch().set('bewertung/'+l.id,base).set('intern/'+l.id,{notiz:it.notiz||'',naechster:it.naechster||null,offerten:it.offerten||[],...(itf||{}),verlauf,updatedAt:now()}).commit();
- if(ns!==old){await log('bew',`«${l.betrieb}»: ${STL[ns]}`);if(ns==='gewonnen')bumpStat('gewonnen',l.by)}}
+ if(ns!==old){await logA('bew',`«${l.betrieb}»: ${STL[ns]}`);if(ns==='gewonnen')bumpStat('gewonnen',l.by)}}
 async function advance(l){const i=STUFEN.indexOf(stOf(l));if(i<0||i>=3)return openBew(l);const ns=STUFEN[i+1];await saveStage(l,ns);toast(`«${l.betrieb}»: ${STL[ns]}`)}
 
 /* --- Offerte --- */
@@ -617,7 +620,7 @@ function vSperre(){if(!S.admin)return backTo()+empty('Nur für Admins.');const q
  h+=`<div class="search">${ic('search')}<input type="search" id="sq" value="${esc(S.sq||'')}" placeholder="Betrieb oder Nummer suchen" autocomplete="off" aria-label="Sperrliste durchsuchen"></div>`;
  return h+(L.length?`<section class="card"><p class="meta" style="margin:0 0 4px">${L.length} ${L.length>1?'Nummern':'Nummer'}</p>${L.slice(0,200).map(x=>`<div class="mini wrapm"><div><b>${esc(x.betrieb||'Ohne Namen')}</b><small>${esc(x.telefon||x.id)} · ${esc(x.grund||'')}${x.createdAt?' · '+esc(fdate(dstr(new Date(x.createdAt)))):''}${x.by?' · '+esc(who(x.by)):''}</small></div><button type="button" class="btn ghost sm danger" data-act="sperredel" data-id="${esc(x.id)}">Entfernen</button></div>`).join('')}</section>`:empty(q?'Nichts gefunden.':'Noch keine Nummern gesperrt.'))}
 function openSperreAdd(){openSheet({title:'Nummer sperren',submit:'Sperren',body:`<label class="f"><span>Telefon *</span><input name="t" id="sp_t" type="tel" required autocomplete="off"></label><label class="f"><span>Betrieb</span><input name="b" id="sp_b" autocomplete="off"></label><label class="f"><span>Grund</span><select name="g" id="sp_g"><option>Keine Werbung gewünscht</option><option>Kein Interesse</option><option>Stern im Telefonbuch</option><option>Andere</option></select></label>`,
- onSubmit:async f=>{const E=f.elements,k=telNorm(E.t.value);if(k.length<6){toast('Bitte eine gültige Nummer angeben.');return false}await db.doc('sperrliste/'+k).set({telefon:E.t.value.trim(),betrieb:E.b.value.trim(),grund:E.g.value,by:S.me,createdAt:now(),jobId:null});await log('sperre',`Nummer gesperrt: ${E.b.value.trim()||E.t.value.trim()}`);toast('Gesperrt.')}})}
+ onSubmit:async f=>{const E=f.elements,k=telNorm(E.t.value);if(k.length<6){toast('Bitte eine gültige Nummer angeben.');return false}await db.doc('sperrliste/'+k).set({telefon:E.t.value.trim(),betrieb:E.b.value.trim(),grund:E.g.value,by:S.me,createdAt:now(),jobId:null});await logA('sperre',`Nummer gesperrt: ${E.b.value.trim()||E.t.value.trim()}`);toast('Gesperrt.')}})}
 
 /* --- Mitteilungen --- */
 const PUSHMSG={on:'Auf diesem Gerät eingeschaltet.',off:'Auf diesem Gerät noch aus.',denied:'Blockiert. Erlaube Mitteilungen für diese App in den Einstellungen deines Handys oder Browsers.',unsupported:'Dieses Gerät oder dieser Browser kann keine Mitteilungen empfangen.',install:'Auf dem iPhone zuerst die App auf den Home-Bildschirm legen (Mehr → Aufs Handy) und von dort öffnen.',unconfigured:'Die Mitteilungen sind noch nicht eingerichtet.',unknown:'Wird geprüft …'};
@@ -652,13 +655,13 @@ async function act2(k,id,a){
  a.disabled=true;
  try{
   if(k==='adv'){const l=S.leads.find(x=>x.id===id);if(l)await advance(l)}
-  else if(k==='pay'){const r=calcAbr(S.abrM)[id];if(!r)return true;await db.doc('auszahlungen/'+S.abrM+'_'+id).set({uid:id,monat:S.abrM,betrag:r.total,bezahltAm:today(),by:S.me,createdAt:now()});await log('pay',`Provision ${mlabel(S.abrM)} für ${who(id)} ausbezahlt: ${chf(r.total)}`);toast('Als ausbezahlt markiert.')}
+  else if(k==='pay'){const r=calcAbr(S.abrM)[id];if(!r)return true;await db.doc('auszahlungen/'+S.abrM+'_'+id).set({uid:id,monat:S.abrM,betrag:r.total,bezahltAm:today(),by:S.me,createdAt:now()});await logA('pay',`Provision ${mlabel(S.abrM)} für ${who(id)} ausbezahlt: ${chf(r.total)}`);toast('Als ausbezahlt markiert.')}
   else if(k==='unpay'){await db.doc('auszahlungen/'+id).delete();toast('Zurückgesetzt.')}
   else if(k==='umfclose'){await db.doc('umfragen/'+id).update({offen:false,beendetAm:now()});toast('Umfrage beendet.')}
   else if(k==='umfopen'){await db.doc('umfragen/'+id).update({offen:true,endet:null,beendetAm:null});toast('Die Umfrage ist wieder offen.')}
   else if(k==='umfdel'){const ss=await db.collection('umfragen/'+id+'/stimmen').get(),bt=db.batch();ss.docs.forEach(d=>bt.delete('umfragen/'+id+'/stimmen/'+d.id));bt.delete('umfragen/'+id);await bt.commit();delete S.alleStimmen[id];toast('Umfrage gelöscht.')}
   else if(k==='sperredel'){await db.doc('sperrliste/'+id).delete();toast('Von der Sperrliste entfernt.')}
-  else if(k==='sperreclose'){const js=S.jobs.filter(j=>['offen','angenommen'].includes(j.status)&&S.sperre[telNorm(j.telefon)]);for(let i=0;i<js.length;i+=400){const b=db.batch();js.slice(i,i+400).forEach(j=>b.update('jobs/'+j.id,{status:'gesperrt',ergebnis:'Auf der Sperrliste',assignee:null,wiedervorlage:null,doneBy:S.me,doneAt:now(),updatedAt:now()}));await b.commit()}await log('sperre',`${js.length} Aufträge mit gesperrter Nummer abgeschlossen`);toast(js.length+' Aufträge abgeschlossen.')}
+  else if(k==='sperreclose'){const js=S.jobs.filter(j=>['offen','angenommen'].includes(j.status)&&S.sperre[telNorm(j.telefon)]);for(let i=0;i<js.length;i+=400){const b=db.batch();js.slice(i,i+400).forEach(j=>b.update('jobs/'+j.id,{status:'gesperrt',ergebnis:'Auf der Sperrliste',assignee:null,wiedervorlage:null,doneBy:S.me,doneAt:now(),updatedAt:now()}));await b.commit()}await logA('sperre',`${js.length} Aufträge mit gesperrter Nummer abgeschlossen`);toast(js.length+' Aufträge abgeschlossen.')}
   else if(k==='sperretake'){const js=S.jobs.filter(j=>j.status==='gesperrt'&&telNorm(j.telefon)&&!S.sperre[telNorm(j.telefon)]);const seen=new Set();for(let i=0;i<js.length;i+=400){const b=db.batch();js.slice(i,i+400).forEach(j=>{const t=telNorm(j.telefon);if(seen.has(t))return;seen.add(t);b.set('sperrliste/'+t,{telefon:j.telefon||'',betrieb:j.betrieb||'',grund:j.ergebnis||'Gesperrt',by:S.me,createdAt:now(),jobId:j.id})});await b.commit()}toast(seen.size+' Nummern übernommen.')}
  }catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}
  return true}
@@ -793,6 +796,7 @@ function start(backend){
  watch(db.collection('events'),d=>{S.events=d});
  watch(db.collection(privPath()),d=>{S.priv=d});
  watch(db.collection('activity').orderBy('createdAt','desc').limit(60),d=>{S.act=d.sort(byNew)});
+ if(S.admin)watch(db.collection('adminlog').orderBy('createdAt','desc').limit(60),d=>{S.actA=d.sort(byNew)});
  watch(db.collection('consent'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.consent=m});
  watch(db.collection('names'),d=>{d.forEach(x=>{S.names[x.id]=x.name||''});if(S.myName)S.names[S.me]=S.myName});
  if(S.admin)watch(db.collection('members'),d=>{S.members=d;const me=d.find(x=>x.id===S.me);if(me&&me.name)S.myName=me.name});

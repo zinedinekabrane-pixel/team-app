@@ -93,6 +93,11 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Protokoll nur für Admins: Auszahlungen, Pipeline-Stufen, Sperren und Rollen.
+    match /adminlog/{id} {
+      allow read, write: if isAdmin();
+    }
+
     // Pipeline intern (Notizen, nächste Schritte, Offerten): nur Admins.
     match /intern/{id} {
       allow read, write: if isAdmin();
