@@ -134,7 +134,7 @@ function vHeute(){
  const mine=myJobs(),evs=dayEvents(t),lim=new Date(Date.now()-7*864e5).toISOString();
  const doneWk=S.jobs.filter(j=>S.me&&j.doneBy===S.me&&String(j.doneAt||'')>=lim).length;
  let h=`<section class="hello"><p class="kick">${WDL[d.getDay()]}, ${d.getDate()}. ${MONL[d.getMonth()]}</p><h1>${esc(gr)}${first?', '+esc(first):''}</h1></section>`;
- h+=hud();h+=teamStartCard();h+=teamZuBanner();h+=praesBanner();h+=umsKarte();if(S.admin){const ua=Object.values(S.ums||{}).filter(u=>u.status==='abgegeben').length;if(ua)h+=banner(ua+(ua>1?' Umsetzungen warten':' Umsetzung wartet')+' auf deine Abnahme.','Ansehen','go:melden')}if(S.admin&&!binDrin())h+=`<div class="praes off sm"><span class="dot"></span><div class="pt"><b>Im Büro?</b><small>Zeig dem Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`;
+ h+=hud();h+=teamStartCard();h+=teamZuBanner();h+=rollenBanner();h+=praesBanner();h+=umsKarte();if(S.admin){const ua=Object.values(S.ums||{}).filter(u=>u.status==='abgegeben').length;if(ua)h+=banner(ua+(ua>1?' Umsetzungen warten':' Umsetzung wartet')+' auf deine Abnahme.','Ansehen','go:melden')}if(S.admin&&!binDrin())h+=`<div class="praes off sm"><span class="dot"></span><div class="pt"><b>Im Büro?</b><small>Zeig dem Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`;
  if(S.rules&&!consented())h+=banner('Bitte lies die Regeln und bestätige sie. Danach kannst du Aufträge annehmen.','Regeln lesen','go:regeln','warn');
  {const ou=S.umfragen.filter(u=>umfOffen(u)&&!meineWahl(u.id));if(ou.length)h+=banner(ou.length>1?ou.length+' Umfragen warten auf deine Stimme.':'Neue Umfrage: «'+ou[0].frage+'»','Abstimmen','go:umfragen')}
  if(S.admin){const nl=S.leads.filter(l=>bewOf(l).status==='neu').length,cb=S.events.filter(e=>e.fuer==='admin'&&e.date===t).length;if(nl||cb)h+=banner([nl?nl+(nl>1?' neue Meldungen':' neue Meldung'):'',cb?cb+(cb>1?' Rückrufe':' Rückruf')+' für dich heute':''].filter(Boolean).join(' · '),'Ansehen',nl?'go:melden':'go:kalender')}if(S.admin){const pn=S.members.filter(m=>m.status==='pending').length;if(pn)h+=banner(pn+(pn>1?' neue Anmeldungen warten':' neue Anmeldung wartet')+' auf deine Freigabe.','Ansehen','go:team','warn')}
@@ -158,6 +158,7 @@ function vJobs(){
  let L=S.jf==='mine'?myJobs():S.jf==='offen'?openJobs():S.jf==='erledigt'?doneJobs():S.jobs.slice().sort((a,b)=>(a.nr||0)-(b.nr||0));
  if(q)L=L.filter(j=>[j.betrieb,j.ort,j.branche,j.adresse,j.telefon].join(' ').toLowerCase().includes(q));
  let h=`<div class="ph"><div><h1>Aufträge</h1><p>Annehmen, anrufen, Ergebnis eintragen. Höchstens ${LIMIT} gleichzeitig.</p></div>${S.admin?`<button type="button" class="btn sec" data-act="newjob">${ic('plus')}Auftrag erfassen</button>`:''}</div>`;
+ if(!S.admin&&S.rollenOk&&!hatRolle('akquise'))h+=rolleHinweis('akquise');
  h+=`<div class="search">${ic('search')}<input type="search" id="jq" value="${esc(S.q)}" placeholder="Betrieb, Ort oder Branche suchen" autocomplete="off" enterkeyhint="search" aria-label="Aufträge durchsuchen"></div>`;
  h+=`<div class="chips" role="tablist">${[['mine','Bei mir'],['offen','Offen'],['erledigt','Erledigt'],['alle','Alle']].map(([k,t])=>`<button type="button" class="chip" data-jf="${k}" aria-pressed="${S.jf===k}">${t}<i>${cnt[k]}</i></button>`).join('')}</div>`;
  if(S.admin&&!S.jobs.length)h+=`<div class="banner warn"><p>Noch keine Aufträge drin. Importiere die Anrufliste mit der Importdatei.</p><button type="button" class="btn sm" data-act="import">Importieren</button></div>`;
@@ -199,7 +200,7 @@ function vMelden(){
  return h}
 function vMehr(){
  const nu=newsUnread(),needR=S.rules&&!consented(),pend=S.admin?S.members.filter(m=>m.status==='pending').length:0;
- const it=[['news','news','Neuigkeiten','Infos und Ankündigungen',nu],['rang','pulse','Live-Board & Rangliste','Wer gerade aktiv ist, wer vorne liegt, dein Rang',0],['provision','coin','Provision','Dein Stand und wie gerechnet wird',0],['topf','piggy','Team-Topf','Gespart fürs Team – jeder Rappen sichtbar',0],['recht','doc','Verträge & AGB','Rahmenvertrag, Provisionsreglement, Lohn, AGB',S.admin||rechtOk(S.me)?0:'!'],['regeln','shield','Regeln & Kurzschulung','Was gilt – und was nie geht',needR?'!':0],['push','bell','Mitteilungen',S.pushState==='on'?'Eingeschaltet':'Erinnerungen und News aufs Handy',S.pushState==='off'?'!':0],['handy','phone','Aufs Handy','App auf den Startbildschirm, Erinnerungen einschalten',0],['umfragen','check','Umfragen','Abstimmen und Meinungen sammeln',offeneOhneStimme()],['aktivitaet','list','Aktivität','Wer hat was gemacht',0]];
+ const it=[['news','news','Neuigkeiten','Infos und Ankündigungen',nu],['rollen','star','Rollen',S.admin?'Wer was macht – Anfragen bestätigen':'Akquise oder Webdesign – was du machst',S.admin?rollenOffen().length:(S.rollenOk&&!(rolleDoc(S.me).antrag||[]).length?'!':0)],['rang','pulse','Live-Board & Rangliste','Wer gerade aktiv ist, wer vorne liegt, dein Rang',0],['provision','coin','Provision','Dein Stand und wie gerechnet wird',0],['topf','piggy','Team-Topf','Gespart fürs Team – jeder Rappen sichtbar',0],['recht','doc','Verträge & AGB','Rahmenvertrag, Provisionsreglement, Lohn, AGB',S.admin||rechtOk(S.me)?0:'!'],['regeln','shield','Regeln & Kurzschulung','Was gilt – und was nie geht',needR?'!':0],['push','bell','Mitteilungen',S.pushState==='on'?'Eingeschaltet':'Erinnerungen und News aufs Handy',S.pushState==='off'?'!':0],['handy','phone','Aufs Handy','App auf den Startbildschirm, Erinnerungen einschalten',0],['umfragen','check','Umfragen','Abstimmen und Meinungen sammeln',offeneOhneStimme()],['aktivitaet','list','Aktivität','Wer hat was gemacht',0]];
  if(S.admin)it.push(['team','team','Team & Zugänge','Anmeldungen freigeben, Team verwalten',pend],['abrechnung','coin','Abrechnung','Provision pro Monat, ausbezahlt, Excel-Export',0],['sperre','x','Sperrliste','Nummern, die nie mehr angerufen werden',0]);
  let h=`<div class="ph"><div><h1>Mehr</h1></div></div><section class="card" style="margin-bottom:14px"><div class="menu">${it.map(([v,i,t,s,b])=>`<button type="button" class="mi" data-go="${v}"><span class="mic">${ic(i)}</span><span class="mt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${b?`<span class="pill new">${esc(b)}</span>`:''}${ic('chev','chev')}</button>`).join('')}${S.admin?`<button type="button" class="mi" data-act="settings"><span class="mic">${ic('gear')}</span><span class="mt"><b>Einstellungen</b><small>Firmendaten, Regeln, Gesprächshilfe, Ziele, Import</small></span>${ic('chev','chev')}</button>`:''}</div></section>`;
  h+=`<section class="card"><div class="acct"><button type="button" class="avbtn" data-act="profil" aria-label="Profilbild ändern">${avatar(S.me,46)}<i>${ic('camera')}</i></button><div class="acctt"><b>${esc(S.myName||'Teammitglied')}</b><small>${esc(S.email||'')}${S.admin?' · Admin':''}</small></div><button type="button" class="btn sec sm" data-act="logout">Abmelden</button></div></section>`;
@@ -240,7 +241,7 @@ function vRegeln(){
  if(S.admin&&!c)box=`<div class="okline">${ic('check')}Als Admin musst du die Regeln nicht bestätigen.</div>`;
  else if(consented()&&c)box=`<div class="okline">${ic('check')}Bestätigt am ${esc(fdate(dstr(new Date(c.at))))}${q?' · Kurzschulung bestanden':''}.</div>`;
  else box=`<div class="consent"><p style="margin:0">Lies die Regeln unten. Danach beantwortest du 5 kurze Fragen – dann kannst du Aufträge annehmen.</p><label class="check"><input type="checkbox" id="cons_ck"><span>Ich habe die Regeln gelesen und halte mich daran.</span></label><button type="button" class="btn block" data-act="quiz">Weiter zur Kurzschulung</button></div>`;
- if(S.admin&&regelnAlt())h+=`<div class="banner warn"><p>Der Abschnitt «Provision» nennt noch 50 % vom Verkaufspreis. Mit einem Tipp steht dort die neue Rechnung mit Team-Topf.</p><button type="button" class="btn sm" data-act="regelnprov">Regeln aktualisieren</button></div>`;
+ if(S.admin&&regelnAlt())h+=`<div class="banner warn"><p>Der Abschnitt «Provision» in den Regeln ist nicht mehr aktuell. Mit einem Tipp steht dort die aktuelle Rechnung.</p><button type="button" class="btn sm" data-act="regelnprov">Regeln aktualisieren</button></div>`;
  h+=`<section class="card" style="margin-bottom:14px">${box}<p class="hint">Version ${esc(rulesV())}${S.rules.updatedAt?' · Stand '+esc(fdate(dstr(new Date(S.rules.updatedAt)))):''}</p></section>`;
  h+=`<section class="card rules">${rulesHTML(S.rules.text)}</section>`;
  return h}
@@ -260,12 +261,12 @@ function vTeam(){
  let h=backTo()+`<div class="ph"><div><h1>Team & Zugänge</h1><p>Nur für Admins sichtbar. Neue Konten sehen erst nach deiner Freigabe etwas.</p></div></div>`;
  h+=teamStartCard()||`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Aufträge fürs Team</h2>${pill('freigegeben','ok')}</div><p class="meta">Seit ${esc(S.betrieb&&S.betrieb.teamSeit?fdate(dstr(new Date(S.betrieb.teamSeit))):'–')} · Unfallversicherung: ${esc(uvgOk()?S.betrieb.uvg.versicherer:'–')}</p><div class="row-btns"><button type="button" class="btn sec" data-act="teamzu">Aufträge pausieren</button><button type="button" class="btn ghost" data-act="uvgedit">Unfallversicherung</button></div></section>`;
  h+=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Neue Anmeldungen</h2>${pend.length?pill(pend.length+' offen','new'):''}</div>${pend.length?pend.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'Ohne Namen')}</b><small>${esc(m.email||'')} · ${esc(ago(m.createdAt))}</small></div><div class="row-btns"><button type="button" class="btn sm" data-act="approve" data-id="${esc(m.id)}">Freigeben</button><button type="button" class="btn sec sm danger" data-act="reject" data-id="${esc(m.id)}">Ablehnen</button></div></div>`).join(''):`<p class="meta">Keine offenen Anmeldungen. Schick deinen Leuten den Link zur App – sie erstellen dort selbst ein Konto, und du gibst es hier frei.</p>`}</section>`;
- h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Team</h2><div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Regeln</th><th class="r">In Arbeit</th><th class="r">Erledigt 7 T.</th><th class="r">Meldungen</th><th class="r">Gewonnen</th><th class="r">Provision</th><th></th></tr></thead><tbody>${actv.length?actv.map(m=>{const r=m.st;return `<tr><td class="nm" data-l="Person">${esc(m.name||'')}${m.role==='admin'?' '+pill('Admin','mine'):''}</td><td data-l="Regeln">${r.ok&&r.quiz?pill('bestanden','won'):m.role==='admin'?'–':r.ok?pill('Quiz fehlt','open'):pill('fehlt','lost')}</td><td class="r" data-l="In Arbeit">${r.bei}</td><td class="r" data-l="Erledigt 7 T.">${r.done}</td><td class="r" data-l="Meldungen">${r.leads}</td><td class="r" data-l="Gewonnen">${r.won}</td><td class="r" data-l="Provision">${chf(r.p.o)}${r.p.m?' + '+chf(r.p.m)+'/Mt.':''}</td><td class="r" data-l=""><button type="button" class="btn sec sm" data-act="member" data-id="${esc(m.id)}">Verwalten</button></td></tr>`}).join(''):'<tr><td colspan="8">Noch niemand freigegeben.</td></tr>'}</tbody></table></div></section>`;
+ h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Team</h2><div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Regeln</th><th class="r">In Arbeit</th><th class="r">Erledigt 7 T.</th><th class="r">Meldungen</th><th class="r">Gewonnen</th><th class="r">Provision</th><th></th></tr></thead><tbody>${actv.length?actv.map(m=>{const r=m.st;return `<tr><td class="nm" data-l="Person">${esc(m.name||'')}${m.role==='admin'?' '+pill('Admin','mine'):' '+rollenPills(m.id)}</td><td data-l="Regeln">${r.ok&&r.quiz?pill('bestanden','won'):m.role==='admin'?'–':r.ok?pill('Quiz fehlt','open'):pill('fehlt','lost')}</td><td class="r" data-l="In Arbeit">${r.bei}</td><td class="r" data-l="Erledigt 7 T.">${r.done}</td><td class="r" data-l="Meldungen">${r.leads}</td><td class="r" data-l="Gewonnen">${r.won}</td><td class="r" data-l="Provision">${chf(r.p.o)}${r.p.m?' + '+chf(r.p.m)+'/Mt.':''}</td><td class="r" data-l=""><button type="button" class="btn sec sm" data-act="member" data-id="${esc(m.id)}">Verwalten</button></td></tr>`}).join(''):'<tr><td colspan="8">Noch niemand freigegeben.</td></tr>'}</tbody></table></div></section>`;
  if(blk.length)h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Gesperrt</h2>${blk.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'')}</b><small>${esc(m.email||'')}</small></div><button type="button" class="btn sec sm" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button></div>`).join('')}</section>`;
  h+=`<h2 style="margin:6px 0 10px">Seit über 3 Tagen in Arbeit</h2>${stale.length?stale.map(jobCard).join(''):empty('Alles im grünen Bereich.')}`;
  return h}
-const VIEWS={topf:vTopf,recht:vRecht,heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen};
-const TAB_OF={topf:'mehr',recht:'mehr',news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr'};
+const VIEWS={topf:vTopf,recht:vRecht,heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen,rollen:vRollen};
+const TAB_OF={topf:'mehr',recht:'mehr',news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr',rollen:'mehr'};
 
 /* ---------- Formulare ---------- */
 function openResult(j){
@@ -704,7 +705,7 @@ async function act(a){
  if((k==='evdel'||k==='newsdel')&&!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent='Wirklich löschen? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return}
  a.disabled=true;
  try{
-  if(k==='claim'){if(startNoetig()){toast('Bitte zuerst das Start-Training abschliessen.');return go('heute')}if(!S.admin&&!teamOffen()){toast('Die Aufträge sind noch nicht freigeschaltet. '+firm().chef+' gibt Bescheid.');return}if(!consented()){toast('Bitte zuerst die Regeln bestätigen.');return go('regeln')}if(myJobs().length>=LIMIT){toast(`Du hast schon ${LIMIT} Aufträge. Schliesse zuerst welche ab.`);return}
+  if(k==='claim'){if(startNoetig()){toast('Bitte zuerst das Start-Training abschliessen.');return go('heute')}if(!S.admin&&!teamOffen()){toast('Die Aufträge sind noch nicht freigeschaltet. '+firm().chef+' gibt Bescheid.');return}if(!hatRolle('akquise')){toast('Für Anrufe brauchst du die bestätigte Rolle «Akquise am Telefon».');return go('rollen')}if(!consented()){toast('Bitte zuerst die Regeln bestätigen.');return go('regeln')}if(myJobs().length>=LIMIT){toast(`Du hast schon ${LIMIT} Aufträge. Schliesse zuerst welche ab.`);return}
    const ref=db.doc('jobs/'+id),s=await ref.get(),d=s.exists?s.data():null;if(!d||d.status!=='offen'){toast('Den hat gerade jemand anders genommen.');return}{const sp=await gesperrt(d.telefon);if(sp){toast('Diese Nummer steht auf der Sperrliste ('+(sp.grund||'gesperrt')+') – bitte nicht anrufen.');return}}
    try{await ref.update({status:'angenommen',assignee:S.me,claimedAt:now(),updatedAt:now()})}catch(err){if(err&&err.code==='not_granted'){toast('Den hat gerade jemand anders genommen.');return}throw err}await log('claim',`Auftrag «${d.betrieb}» angenommen`);if(lookNow()==='game')gameFx({kind:'start',t:'Mission gestartet',s:d.betrieb});else toast('Angenommen. Viel Erfolg beim Anruf!')}
   else if(k==='release'){const j=S.jobs.find(x=>x.id===id);await db.doc('jobs/'+id).update({status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()});await log('release',`Auftrag «${j?j.betrieb:''}» ${j&&j.assignee!==S.me?'freigegeben':'zurückgegeben'}`);toast('Der Auftrag ist wieder offen.')}
@@ -772,7 +773,7 @@ document.addEventListener('submit',async e=>{const f=e.target&&e.target.closest&
  catch(err){console.error(err);toast(err&&err.code==='not_granted'?'Diese Umfrage ist schon beendet.':errMsg(err))}finally{if(bt&&bt.isConnected)bt.disabled=false}});
 
 /* ---------- Profilbilder ---------- */
-Object.assign(S,{ums:{},umsOk:false,profil:{},praes:{},raenge:null,provCfg:null,topf:null,topfExists:false,topfLoaded:false,statsAll:[],lbP:'woche',rechtSel:null,meMember:{}});
+Object.assign(S,{rollen:{},rollenOk:false,ums:{},umsOk:false,profil:{},praes:{},raenge:null,provCfg:null,topf:null,topfExists:false,topfLoaded:false,statsAll:[],lbP:'woche',rechtSel:null,meMember:{}});
 const AV_ICONS=['🦁','🐺','🦅','🐯','🦊','🐻','🦈','🐉','🚀','⚡','🔥','⭐','🎯','💎','👑','🎧','📞','💪','🏆','🛡️','⚔️','🌙'];
 const AV_COL=['#123528','#1d6247','#b42318','#c2410c','#e0a526','#2f5fbf','#7a3fb5','#0f766e','#374151'];
 const safeCol=c=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:'#1d6247';
@@ -816,7 +817,7 @@ function openPraes(){openSheet({title:'Im Büro – erreichbar',submit:'Jetzt ei
 async function praesAus(){const old=(S.praes||{})[S.me]||{};const x={...old,an:false,ende:now()};await db.doc('config/praesenz').set({[S.me]:x},{merge:true});S.praes={...(S.praes||{}),[S.me]:x};await log('buero','ist nicht mehr im Büro');toast('Ausgeschaltet.')}
 
 /* ---------- Ränge ---------- */
-const RANG_DEF=[{name:'Scout',ab:0,satz:30},{name:'Battle Brother',ab:60,satz:31},{name:'Veteran',ab:200,satz:32},{name:'Sergeant',ab:400,satz:34},{name:'Lieutenant',ab:750,satz:36},{name:'Captain',ab:1250,satz:38,bonus:80},{name:'Chapter Master',ab:2500,satz:40},{name:'Primarch',ab:5000,satz:45}];
+const RANG_DEF=[{name:'Rookie',ab:0,satz:25},{name:'Starter',ab:80,satz:26},{name:'Profi',ab:250,satz:27},{name:'Closer',ab:500,satz:29},{name:'Top-Closer',ab:1000,satz:30},{name:'Senior Closer',ab:1500,satz:32,bonus:40},{name:'Head of Sales',ab:3000,satz:33},{name:'Legende',ab:6000,satz:35}];
 const RANG_FARBE=['#7d8a83','#a8693a','#b8773f','#8e9aa6','#a9b4be','#d39b1f','#e0b03a','#b3261e'];
 function raenge(){const c=(S.raenge&&Array.isArray(S.raenge.stufen))?S.raenge.stufen:[];let prev=-1;
  return RANG_DEF.map((d,i)=>{const x=c[i]||{};let ab=i===0?0:(Number.isFinite(+x.ab)&&x.ab!==''&&x.ab!=null?Math.max(0,Math.round(+x.ab)):d.ab);if(ab<=prev)ab=prev+1;prev=ab;const num=(v,f)=>v!=null&&v!==''&&Number.isFinite(+v)?Math.min(100,Math.max(0,+v)):f;return{name:String(x.name||'').trim()||d.name,ab,vorteil:String(x.vorteil||'').trim(),satz:num(x.satz,d.satz),bonus:num(x.bonus,d.bonus||0),i}})}
@@ -877,7 +878,7 @@ function vRang(){const per=S.lbP==='gesamt'?'gesamt':'woche',rows=lbDaten(per),{
  return h}
 
 /* ---------- Provision, Lohn und Team-Topf ---------- */
-const PROVDEF={mwst:0,topf:10,erster:50,aboAnteil:25,aboMonate:24,umsetz:30,ahv:5.3,alv:1.1,nbu:0,ferien:8.33,ferien5:10.64};
+const PROVDEF={mwst:0,topf:10,erster:50,aboAnteil:25,aboMonate:24,umsetz:40,ahv:5.3,alv:1.1,nbu:0,ferien:8.33,ferien5:10.64};
 function pv(){const c=S.provCfg||{},o={...PROVDEF};Object.keys(PROVDEF).forEach(k=>{const v=c[k];if(v!=null&&v!==''&&Number.isFinite(+v))o[k]=+v});o.topf=Math.min(50,Math.max(0,o.topf));o.erster=Math.min(100,Math.max(0,o.erster));o.aboAnteil=Math.min(100,Math.max(0,o.aboAnteil));o.umsetz=Math.min(100,Math.max(0,o.umsetz));o.aboMonate=Math.max(0,Math.round(o.aboMonate));return o}
 const rd=n=>{const v=+n||0;return Math.sign(v)*Math.round(Math.abs(v)*100+1e-7)/100};
 function rechne(preis,kosten,satz){const c=pv(),p=Math.max(0,+preis||0),netto=c.mwst>0?p/(1+c.mwst/100):p,k=Math.max(0,+kosten||0),nettoerl=Math.max(0,rd(netto-k)),topf=rd(nettoerl*c.topf/100),basis=rd(nettoerl-topf),du=rd(basis*satz/100);return{preis:p,mwst:rd(p-netto),kosten:k,nettoerl,topf,basis,satz,du,firma:rd(basis-du)}}
@@ -924,7 +925,7 @@ function openProvSet(){const c=pv();const fld=(n,t,step,hint)=>`<label class="f"
  openSheet({title:'Provision und Team-Topf',submit:'Speichern',body:`<p class="shsub">Gilt für die Abrechnung, die Provision im Team und die Verträge. Änderungen zu Ungunsten des Teams gelten erst nach Ablauf der Kündigungsfrist und nur für neue Meldungen – kündige sie in den News an.</p>
  <div class="f2">${fld('topf','Team-Topf in %',0.5)}${fld('mwst','MWST im Preis in %',0.1,'0 = nicht MWST-pflichtig')}</div>
  <div class="f2">${fld('erster','Erster Abschluss in %',1,'gilt für den allerersten Abschluss einer Person')}${fld('aboAnteil','Anteil Abos in %',1)}</div><p class="hint">Die Sätze je Rang und die Rang-Boni stellst du unter Live-Board → Alle Ränge → Bearbeiten ein.</p>
- <div class="f2">${fld('aboMonate','Abo-Provision höchstens … Monate',1,'0 = solange das Abo läuft')}${fld('umsetz','Umsetzung: Richtwert in % der Basis',1,'Vorschlag beim Vergeben, pro Auftrag anpassbar')}</div>
+ <div class="f2">${fld('aboMonate','Abo-Provision höchstens … Monate',1,'0 = solange das Abo läuft')}${fld('umsetz','Umsetzung (Webdesign): % der Basis',1,'Nie weniger als die Provision fürs Holen; pro Auftrag erhöhbar')}</div>
  <p class="lbl">Lohnabzüge</p><div class="f2">${fld('ahv','AHV/IV/EO in %',0.05)}${fld('alv','ALV in %',0.05)}</div>
  <div class="f2">${fld('nbu','NBU-Prämie in %',0.01,'gemäss deiner Unfallversicherung')}${fld('ferien','Ferienanteil in %',0.01,'4 Wochen = 8.33')}</div>`,
  onSubmit:async f=>{const E=f.elements,o={};['topf','mwst','erster','aboAnteil','aboMonate','umsetz','ahv','alv','nbu','ferien'].forEach(k=>{o[k]=Math.max(0,+E[k].value||0)});
@@ -981,19 +982,22 @@ function openVertragNeu(pre){const act=S.members.filter(m=>m.status==='active'&&
   let t=RECHT().docs.find(x=>x.id==='vertrag').text;if(!ks)t=t.replace(/## 11\. Kundenschutz nach dem Ende[\s\S]*?(?=## 12\.)/,'## 11. Kundenschutz nach dem Ende\n- Kein Konkurrenzverbot nach dem Ende. Ziffer 10 (Geheimhaltung) gilt weiter.\n\n');
   const R=RECHT().docs,html=rechtHTML(t,v)+'<div class="pgbrk"></div>'+rechtHTML(R.find(x=>x.id==='reglement').text,v)+'<div class="pgbrk"></div>'+rechtHTML(R.find(x=>x.id==='merkblatt').text,v);
   druckDoc(html,'Rahmenvertrag '+(m?m.name:'')+' – '+v.FIRMA);return false}})}
-const regelnAlt=()=>!!(S.rules&&/50 % auf Verkäufe/.test(String(S.rules.text||'')));
+const provSek=t=>{const m=String(t||'').match(/# Provision[\s\S]*?(?=\n# |$)/);return m?m[0].trim():null};
+const regelnAlt=()=>{if(!S.rules)return false;const x=provSek(S.rules.text);return x!=null&&x!==provRegelText().trim()};
 function provRegelText(){const c=pv(),f=firm();return `# Provision
 - Vom Verkaufspreis gehen zuerst die MWST (falls geschuldet) und die direkten Kosten des Auftrags weg. Davon kommen ${c.topf} % in den Team-Topf.
 - Vom Rest bekommst du bei Verkäufen (Website, Google-Profil, Flyer …) ${c.erster} % auf deinen allerersten Abschluss, danach den Satz deines Rangs (${raenge().map(r=>r.name+' '+r.satz+' %').join(', ')}), und ${c.aboAnteil} % bei Abos (Website-Betreuung usw.)${c.aboMonate?', für höchstens '+c.aboMonate+' Monatsraten pro Abo':''}.
+- Wer gewonnene Aufträge umsetzt (Rolle «Webdesign und Umsetzung»), bekommt ${c.umsetz} % der Basis pro Auftrag – nie weniger als die Person, die den Auftrag geholt hat.
 - Jeder Rappen im Team-Topf wird nur für Zwecke verwendet, die dem Team zugutekommen. Du siehst den Stand unter Mehr → Team-Topf.
 - Die Provision zählt, sobald ${f.chef} deine Meldung auf «Gewonnen» setzt. Alles Weitere steht im Provisionsreglement unter Mehr → Verträge & AGB.`}
 async function regelnProvUpdate(){const t=String(S.rules.text||''),neu=t.replace(/# Provision[\s\S]*?(?=\n# |$)/,provRegelText()+'\n');if(neu===t){toast('Kein Abschnitt «Provision» gefunden.');return}
- const v=(rulesV()||0)+1;await db.doc('config/regeln').set({text:neu,version:v,updatedAt:now()});await log('rules','Regeln aktualisiert (neue Provision mit Team-Topf) – bitte neu bestätigen');toast('Regeln aktualisiert. Das Team bestätigt sie neu.')}
+ const v=(rulesV()||0)+1;await db.doc('config/regeln').set({text:neu,version:v,updatedAt:now()});await log('rules','Regeln aktualisiert (aktuelle Provision) – bitte neu bestätigen');toast('Regeln aktualisiert. Das Team bestätigt sie neu.')}
 
 /* ---------- Aktionen der neuen Bereiche ---------- */
 async function act3(k,id,a){
  if(k==='profil'){openProfil();return true}
  if(k==='ums'){const l=S.leads.find(x=>x.id===id);if(l)openUms(l);return true}
+ if(/^(rollensave|rolleok|rollenein|rolleaus)$/.test(k))return rollenAct(k,id,a);
  if(/^ums(ja|nein|fertig|rueck|weg|zurueck|ok|nach|undo)$/.test(k))return umsAct(k,id,a);
  if(k==='uvgedit'){if(S.admin)openUvg();return true}
  if(k==='ton'){LS.set('ton',id!=='aus');render();if(id!=='aus'){acx();setTimeout(()=>ton('start'),60)}return true}
@@ -1016,7 +1020,8 @@ async function act3(k,id,a){
  return false}
 
 /* ---------- Game-Look ---------- */
-const lookNow=()=>LS.get('look','game')==='klassisch'?'klassisch':'game';
+if(!LS.get('lookMig',null)){LS.set('look','klassisch');LS.set('lookMig',1)}
+const lookNow=()=>LS.get('look','klassisch')==='game'?'game':'klassisch';
 function applyLook(){const l=lookNow();document.documentElement.dataset.look=l;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',l==='game'?'#1b1140':'#123528')}
 function gameFx(o){if(lookNow()!=='game'){if(o.toast)toast(o.toast);return}
  document.querySelectorAll('.gfx').forEach(x=>x.remove());const el=document.createElement('div');el.className='gfx '+(o.kind||'');el.setAttribute('role','status');
@@ -1032,7 +1037,7 @@ function hud(){const gp=gesamtPunkte(S.me),{r,nx,i}=rangVon(gp),pct=nx?Math.max(
  return `<button type="button" class="hud" data-go="rang" aria-label="Rang und Punkte ansehen">${rangIcon(i,46)}<span class="hudm"><b>${esc(r.name)}</b><span class="hudbar"><i style="width:${pct}%"></i></span><small>${gp} Punkte${nx?' · noch '+(nx.ab-gp)+' bis '+esc(nx.name):''}</small></span><span class="hudc"><small>${esc(MONL[new Date().getMonth()])}</small><b>${chf(cash)}</b></span></button>`}
 
 /* ---------- Start-Training (Pflicht vor dem ersten Auftrag) ---------- */
-const START_VIDEOS={tutorial:{t:'So funktioniert die App',s:'In knapp 2 Minuten durch alle Schritte.',src:'media/App-Tutorial.mp4',poster:'media/App-Tutorial.jpg'},training:{t:'Akquise-Training',s:'So führst du ein gutes Telefongespräch.',src:'media/Akquise-Training.mp4',poster:'media/Akquise-Training.jpg'}};
+const START_VIDEOS={tutorial:{t:'So funktioniert die App',s:'In knapp 2 Minuten durch alle Schritte.',src:'media/App-Tutorial.mp4?v=2',poster:'media/App-Tutorial.jpg'},training:{t:'Akquise-Training',s:'So führst du ein gutes Telefongespräch.',src:'media/Akquise-Training.mp4?v=2',poster:'media/Akquise-Training.jpg'}};
 const startC=()=>S.consent[S.me]||{};
 function startSchritte(){const c=startC(),st=c.start||{};return[
  {k:'tutorial',t:'Video: So funktioniert die App',ok:!!st.tutorial},
@@ -1076,8 +1081,9 @@ const teamOffen=()=>!!(S.betrieb&&S.betrieb.teamAktiv);
 const uvgOk=()=>!!(S.betrieb&&S.betrieb.uvg&&S.betrieb.uvg.versicherer&&S.betrieb.uvg.ab);
 function teamCheck(){const act=(S.members||[]).filter(m=>m.status==='active'&&m.role!=='admin'),st=act.filter(m=>startDone(m.id)).length,vt=act.filter(m=>m.vertragAm).length;
  return[{k:'uvg',t:'Unfallversicherung (Berufsunfall) abgeschlossen',ok:uvgOk(),s:uvgOk()?`${S.betrieb.uvg.versicherer}, gültig ab ${fdate(S.betrieb.uvg.ab)}`:'Pflicht, bevor jemand für dich anruft. Offerten über Gryps sind angefragt.',btn:`<button type="button" class="btn sec sm" data-act="uvgedit">${uvgOk()?'Ändern':'Eintragen'}</button>`},
-  {k:'regeln',t:'Regeln mit neuer Provision',ok:!!S.rules&&!regelnAlt(),s:!S.rules?'Wird geladen …':regelnAlt()?'Der Abschnitt «Provision» nennt noch 50 % vom Preis.':'Aktuell.',btn:regelnAlt()?`<button type="button" class="btn sec sm" data-act="regelnprov">Aktualisieren</button>`:''},
+  {k:'regeln',t:'Regeln mit neuer Provision',ok:!!S.rules&&!regelnAlt(),s:!S.rules?'Wird geladen …':regelnAlt()?'Der Abschnitt «Provision» ist nicht mehr aktuell.':'Aktuell.',btn:regelnAlt()?`<button type="button" class="btn sec sm" data-act="regelnprov">Aktualisieren</button>`:''},
   {k:'start',t:'Start-Training im Team',ok:act.length>0&&st===act.length,s:act.length?`${st} von ${act.length} abgeschlossen`:'Noch niemand freigegeben.',btn:''},
+  {k:'rollen',t:'Rollen bestätigt',ok:act.length>0&&act.every(m=>(rolleDoc(m.id).aktiv||[]).length>0),s:act.length?`${act.filter(m=>(rolleDoc(m.id).aktiv||[]).length>0).length} von ${act.length} mit bestätigter Rolle`:'–',btn:rollenOffen().length?`<button type="button" class="btn sec sm" data-go="rollen">Ansehen</button>`:''},
   {k:'vertrag',t:'Rahmenverträge unterschrieben',ok:act.length>0&&vt===act.length,s:act.length?`${vt} von ${act.length} eingetragen (Team & Zugänge)`:'–',btn:''}]}
 function teamStartCard(){if(!S.admin)return '';const l=teamCheck(),offen=teamOffen();
  if(offen&&l.every(x=>x.ok))return '';
@@ -1140,21 +1146,23 @@ const UMS_PC={angeboten:'open',angenommen:'mine',abgegeben:'new',abgenommen:'won
 const umsOf=id=>(S.ums||{})[id]||null;
 const umsMeine=()=>Object.values(S.ums||{}).filter(u=>u.uid===S.me);
 const umsFrei=u=>!u||u.status==='abgelehnt'||u.status==='zurueck';
-function umsRichtwert(l){const b=bewOf(l),x=rechne(b.betrag!=null?b.betrag:(PAKET[l.paket]||0),b.kosten,0);return rd(x.basis*pv().umsetz/100)}
+const umsMin=l=>istInhaber(l.by)?0:rd(prov(l).o);
+function umsRichtwert(l){const b=bewOf(l),x=rechne(b.betrag!=null?b.betrag:(PAKET[l.paket]||0),b.kosten,0);return Math.max(rd(x.basis*pv().umsetz/100),umsMin(l))}
 function umsLine(l){const u=umsOf(l.id);if(!u)return '';return `<p class="meta">Umsetzung: <b>${esc(who(u.uid))}</b> · ${esc(UMS_ST[u.status]||u.status)} · ${chf(u.betrag)}${u.frist&&['angeboten','angenommen'].includes(u.status)?' · bis '+esc(fdate(u.frist)):''}</p>`}
 function openUms(l){if(!S.admin)return;const u=umsOf(l.id),frei=umsFrei(u),rw=umsRichtwert(l),c=pv(),bezahlt=u&&u.abgenommenAm&&S.pay[String(u.abgenommenAm).slice(0,7)+'_'+u.uid];
- const act=(S.members||[]).filter(m=>m.status==='active'&&!istInhaber(m.id)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+ const act=(S.members||[]).filter(m=>m.status==='active'&&!istInhaber(m.id)&&hatRolle('web',m.id)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))),mn=umsMin(l);
  const btn=(k,t,cls)=>`<button type="button" class="btn ${cls||'sec'} sm" data-act="${k}" data-id="${esc(l.id)}">${esc(t)}</button>`;
  const info=u?`<div class="umsbox"><div class="mini"><div><b>${esc(who(u.uid))}</b><small>${esc(UMS_ST[u.status]||u.status)}${u.frist?' · Termin '+esc(fdate(u.frist)):''}${u.abgenommenAm?' · abgenommen am '+esc(fdate(u.abgenommenAm)):''}</small></div><b>${chf(u.betrag)}</b></div>${u.maNotiz?`<p class="meta">Notiz von ${esc(who(u.uid))}: ${esc(u.maNotiz)}</p>`:''}
   <div class="row-btns">${u.status==='angeboten'?btn('umsweg','Angebot zurückziehen','ghost danger'):''}${u.status==='angenommen'?btn('umszurueck','Zurücknehmen','ghost danger'):''}${u.status==='abgegeben'?btn('umsok','Abnehmen','')+btn('umsnach','Nachbessern lassen'):''}${u.status==='abgenommen'&&!bezahlt?btn('umsundo','Abnahme rückgängig','ghost'):''}</div></div>`:'';
  const kannForm=frei||u.status==='angeboten'||u.status==='angenommen';
- const form=!kannForm?'':!act.length&&frei?`<p class="hint">Noch niemand im Team ist freigegeben.</p>`:`${frei||u.status==='angeboten'?`<label class="f"><span>Wer setzt um? *</span><select name="m" id="u_m" required>${frei?'<option value="">Bitte wählen</option>':''}${act.map(m=>`<option value="${esc(m.id)}"${u&&u.uid===m.id&&!frei?' selected':''}>${esc(m.name||'')}</option>`).join('')}</select></label>`:''}
-  <div class="f2"><label class="f"><span>Betrag brutto (CHF) *</span><input type="number" inputmode="decimal" min="0" step="0.05" name="b" id="u_b" required value="${esc(u&&!frei?u.betrag:rw)}"><small class="hint" style="margin:4px 0 0">Richtwert ${c.umsetz} % der Basis = ${chf(rw)}${u&&u.status==='angenommen'?'. Nach der Annahme nur noch erhöhen.':''}</small></label><label class="f"><span>Fertig bis</span><input type="date" name="fr" id="u_fr" value="${esc(u&&!frei?u.frist||'':'')}"></label></div>
+ const form=!kannForm?'':!act.length&&frei?`<p class="hint">Noch niemand hat die bestätigte Rolle «Webdesign und Umsetzung». Bestätigen kannst du sie unter Mehr → Rollen.</p>`:`${frei||u.status==='angeboten'?`<label class="f"><span>Wer setzt um? *</span><select name="m" id="u_m" required>${frei?'<option value="">Bitte wählen</option>':''}${act.map(m=>`<option value="${esc(m.id)}"${u&&u.uid===m.id&&!frei?' selected':''}>${esc(m.name||'')}</option>`).join('')}</select></label>`:''}
+  <div class="f2"><label class="f"><span>Betrag brutto (CHF) *</span><input type="number" inputmode="decimal" min="0" step="0.05" name="b" id="u_b" required value="${esc(u&&!frei?u.betrag:rw)}"><small class="hint" style="margin:4px 0 0">${c.umsetz} % der Basis, mindestens die Provision fürs Holen (${chf(mn)}) = ${chf(rw)}${u&&u.status==='angenommen'?'. Nach der Annahme nur noch erhöhen.':''}</small></label><label class="f"><span>Fertig bis</span><input type="date" name="fr" id="u_fr" value="${esc(u&&!frei?u.frist||'':'')}"></label></div>
   <label class="f"><span>Aufgabe (sieht nur diese Person)</span><textarea name="a" id="u_a" maxlength="1500" placeholder="z. B. Website mit 4 Seiten nach Entwurf, Texte und Bilder vom Kunden, Zugang zum Hosting folgt">${esc(u&&!frei?u.aufgabe||'':'')}</textarea></label>
   <p class="hint">Fester Betrag pro Auftrag. Die Person sieht Betrag, Termin und Aufgabe, bevor sie annimmt, und entscheidet frei. Abgerechnet wird im Monat der Abnahme. Setzt du selbst um, musst du nichts eintragen.</p>`;
  openSheet({title:'Umsetzung',submit:kannForm&&(act.length||!frei)?(frei?'Anbieten':'Speichern'):'',body:`<p class="shsub">${esc(l.betrieb)}</p>${info}${form}`,
   onSubmit:async f=>{const E=f.elements,bt=rd(Math.max(0,+E.b.value||0)),fr=E.fr.value||'',auf=E.a.value.trim().slice(0,1500);
    if(!(bt>0)){toast('Bitte einen Betrag angeben.');return false}
+   if(bt<mn){toast('Mindestens '+chf(mn)+' – so viel bekommt die Person, die den Auftrag geholt hat.');return false}
    const cur=umsOf(l.id);
    if(umsFrei(cur)||cur.status==='angeboten'){const uid=E.m?E.m.value:'';if(!uid){toast('Bitte eine Person wählen.');return false}
     await db.doc('umsetzung/'+l.id).set({leadId:l.id,betrieb:l.betrieb||'',uid,betrag:bt,frist:fr,aufgabe:auf,status:'angeboten',by:S.me,createdAt:now(),updatedAt:now()});
@@ -1164,7 +1172,7 @@ function openUms(l){if(!S.admin)return;const u=umsOf(l.id),frei=umsFrei(u),rw=um
    await db.doc('umsetzung/'+l.id).update({betrag:bt,frist:fr,aufgabe:auf,updatedAt:now()});await logA('ums',`Umsetzung «${l.betrieb}» angepasst (${chf(bt)})`);toast('Gespeichert.')}})}
 function umsKarte(){if(S.admin)return '';const l=umsMeine().filter(u=>['angeboten','angenommen','abgegeben'].includes(u.status)).sort((a,b)=>String(a.frist||'9').localeCompare(String(b.frist||'9')));if(!l.length)return '';
  return `<section class="card umsk" style="margin-bottom:14px"><div class="ch"><h2>Umsetzung</h2>${pill(String(l.length),'new')}</div>${l.map(u=>{const late=u.status==='angenommen'&&u.frist&&u.frist<today(),id=esc(u.id);
-  const b=u.status==='angeboten'?(teamOffen()?`<button type="button" class="btn amber sm" data-act="umsja" data-id="${id}">Annehmen</button>`:`<button type="button" class="btn amber sm" disabled>Noch nicht freigeschaltet</button>`)+`<button type="button" class="btn sec sm" data-act="umsnein" data-id="${id}">Ablehnen</button>`
+  const b=u.status==='angeboten'?(!hatRolle('web')?`<button type="button" class="btn amber sm" disabled>Rolle Webdesign nötig</button>`:teamOffen()?`<button type="button" class="btn amber sm" data-act="umsja" data-id="${id}">Annehmen</button>`:`<button type="button" class="btn amber sm" disabled>Noch nicht freigeschaltet</button>`)+`<button type="button" class="btn sec sm" data-act="umsnein" data-id="${id}">Ablehnen</button>`
    :u.status==='angenommen'?`<button type="button" class="btn sm" data-act="umsfertig" data-id="${id}">Fertig – zur Abnahme</button><button type="button" class="btn sec sm" data-act="umsrueck" data-id="${id}">Zurückgeben</button>`
    :`<span class="meta">Wartet auf die Abnahme durch ${esc(firm().chef)}.</span>`;
   return `<div class="umsi"><div class="mini"><div><b>${esc(u.betrieb)}</b><small>${esc(UMS_ST[u.status])}${u.frist?' · bis '+esc(fdate(u.frist)):''}${late?' · überfällig':''}</small></div><b>${chf(u.betrag)}</b></div>${u.aufgabe?`<details class="umsd"${u.status==='angeboten'?' open':''}><summary>Aufgabe</summary><p>${esc(u.aufgabe)}</p></details>`:''}<div class="row-btns">${b}</div></div>`}).join('')}<p class="hint">Fester Betrag pro Auftrag, brutto. Ob du annimmst, entscheidest du selbst. Abgerechnet wird im Monat, in dem ${esc(firm().chef)} die Arbeit abnimmt.</p></section>`}
@@ -1179,7 +1187,7 @@ function openUmsMa(u,art){const fertig=art==='fertig';
    await log('ums',fertig?`hat «${u.betrieb}» zur Abnahme abgegeben`:`hat die Umsetzung «${u.betrieb}» zurückgegeben`);toast(fertig?'Abgegeben. '+firm().chef+' prüft die Arbeit.':'Zurückgegeben.')}})}
 async function umsAct(k,id,a){const u=umsOf(id);if(!u){toast('Nicht gefunden.');return true}
  if(['umsja','umsnein','umsfertig','umsrueck'].includes(k)){if(u.uid!==S.me)return true;
-  if(k==='umsja'){if(startNoetig()){toast('Bitte zuerst das Start-Training abschliessen.');go('heute');return true}if(!teamOffen()){toast('Die Aufträge sind noch nicht freigeschaltet.');return true}
+  if(k==='umsja'){if(startNoetig()){toast('Bitte zuerst das Start-Training abschliessen.');go('heute');return true}if(!hatRolle('web')){toast('Dafür brauchst du die bestätigte Rolle «Webdesign und Umsetzung».');go('rollen');return true}if(!teamOffen()){toast('Die Aufträge sind noch nicht freigeschaltet.');return true}
    a.disabled=true;try{await db.doc('umsetzung/'+id).update({status:'angenommen',antwortAm:now(),updatedAt:now()});await log('ums',`hat die Umsetzung «${u.betrieb}» übernommen`);gameFx({kind:'start',t:'Umsetzung gestartet',s:u.betrieb||'',toast:'Angenommen. Viel Erfolg!'})}finally{a.disabled=false}return true}
   if(k==='umsnein'){a.disabled=true;try{await db.doc('umsetzung/'+id).update({status:'abgelehnt',antwortAm:now(),updatedAt:now()});toast('Abgelehnt. Kein Problem.')}finally{a.disabled=false}return true}
   openUmsMa(u,k==='umsfertig'?'fertig':'rueck');return true}
@@ -1192,6 +1200,55 @@ async function umsAct(k,id,a){const u=umsOf(id);if(!u){toast('Nicht gefunden.');
   else if(k==='umsundo'){if(S.pay[String(u.abgenommenAm||'').slice(0,7)+'_'+u.uid]){toast('Schon ausbezahlt – zuerst die Auszahlung rückgängig machen.');return true}await db.doc('umsetzung/'+id).update({status:'abgegeben',abgenommenAm:null,updatedAt:now()});await logA('ums',`Abnahme «${u.betrieb}» rückgängig`);toast('Abnahme rückgängig.')}
  }finally{a.disabled=false}
  if(l&&sheet)setTimeout(()=>openUms(l),50);return true}
+
+/* ---------- Rollen: Akquise am Telefon oder Webdesign – jede Person wählt, der Admin bestätigt ---------- */
+const ROLLEN=[{k:'akquise',t:'Akquise am Telefon',kurz:'Akquise',icon:'phone'},{k:'web',t:'Webdesign und Umsetzung',kurz:'Webdesign',icon:'office'}];
+const rolleDoc=uid=>(S.rollen||{})[uid]||{};
+const rolleStatus=(k,uid)=>{const d=rolleDoc(uid);return (d.aktiv||[]).includes(k)?'aktiv':(d.antrag||[]).includes(k)?'beantragt':''};
+const hatRolle=(k,uid=S.me)=>(uid===S.me&&S.admin)||rolleStatus(k,uid)==='aktiv';
+const rolleName=k=>(ROLLEN.find(r=>r.k===k)||{}).t||k;
+const rollenOffen=()=>(S.members||[]).filter(m=>m.status==='active'&&m.role!=='admin').map(m=>({m,d:rolleDoc(m.id)})).filter(x=>(x.d.antrag||[]).some(k=>!(x.d.aktiv||[]).includes(k)));
+const rollenPills=uid=>ROLLEN.map(r=>{const s=rolleStatus(r.k,uid);return s?pill(r.kurz+(s==='beantragt'?' (offen)':''),s==='aktiv'?'won':'open'):''}).join(' ');
+function rollenText(k){const c=pv(),f=firm(),r=raenge(),s=r.map(x=>x.satz),bo=r.filter(x=>x.bonus>0);
+ if(k==='akquise')return{was:['Betriebe aus der Auftragsliste anrufen und das Angebot kurz vorstellen.',`Interesse, Infos-Wunsch oder Abschluss in der App melden – ${f.chef} übernimmt ab da.`,'Rückrufe im Kalender eintragen und das Ergebnis gleich nach dem Anruf festhalten.'],
+  braucht:['Start-Training abgeschlossen.','Eigenes Handy und ein ruhiger Ort zum Telefonieren.','Freundlich und klar sprechen – Hochdeutsch oder Schweizerdeutsch.','Regeln und Gesprächshilfe einhalten: kein Druck, Nummern mit Stern nie anrufen.'],
+  perks:[`${c.erster} % auf deinen allerersten Abschluss.`,`Danach ${Math.min(...s)}–${Math.max(...s)} % je nach Rang${bo.length?' – '+bo.map(x=>x.bonus+' % auf den ersten Abschluss als '+x.name).join(', '):''}.`,`${c.aboAnteil} % auf Abos${c.aboMonate?' (bis '+c.aboMonate+' Monate)':''}.`,'Punkte, Ränge, Abzeichen und Live-Board.','Du entscheidest selbst, wann und wie viel du anrufst.']};
+ return{was:['Websites, Google-Profile oder Flyer für gewonnene Kunden bauen – nach Entwurf und Vorgaben.','Korrekturen des Kunden im Rahmen der Offerte einarbeiten.','Die fertige Arbeit in der App zur Abnahme abgeben.'],
+  braucht:['Start-Training abgeschlossen.','Eigener Computer.','Erfahrung mit einem Website-Baukasten (z. B. WordPress oder Wix) oder mit HTML und CSS – zeig 1–2 Beispiele.','Sorgfältig arbeiten und Termine einhalten.',`Nur Bilder, Texte und Schriften verwenden, an denen der Kunde oder ${f.name} die Rechte hat. Zugangsdaten bleiben vertraulich.`],
+  perks:[`${c.umsetz} % der Basis pro Auftrag – nie weniger als die Provision der Person, die den Auftrag geholt hat.`,'Betrag, Aufgabe und Termin siehst du, bevor du annimmst.','Du entscheidest frei, welche Aufträge du übernimmst.','Echte Projekte für dein Portfolio (wenn der Kunde einverstanden ist).']}}
+function rolleKarte(r,uid,wahl){const x=rollenText(r.k),s=rolleStatus(r.k,uid),li=l=>`<ul class="rli">${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+ return `<section class="card rolk${s==='aktiv'?' on':''}"><div class="ch"><h2><span class="rolic">${ic(r.icon)}</span>${esc(r.t)}</h2>${s==='aktiv'?pill('Bestätigt','won'):s==='beantragt'?pill('Wartet auf Bestätigung','open'):''}</div>
+  <h3>Was du machst</h3>${li(x.was)}<h3>Das brauchst du</h3>${li(x.braucht)}<h3>Das bekommst du</h3>${li(x.perks)}
+  ${wahl?`<label class="check rolck"><input type="checkbox" name="rolle" value="${r.k}"${s?' checked':''}><span>Diese Rolle möchte ich${s==='aktiv'?' (abwählen = Rolle abgeben)':''}</span></label>`:''}</section>`}
+function rollenBanner(){if(S.admin){const n=rollenOffen().length;return n?banner(n+(n>1?' Rollen-Anfragen warten':' Rollen-Anfrage wartet')+' auf deine Bestätigung.','Ansehen','go:rollen'):''}
+ if(!S.rollenOk)return '';const d=rolleDoc(S.me),a=d.aktiv||[],w=(d.antrag||[]).filter(k=>!a.includes(k));
+ if(!a.length&&!w.length)return `<div class="praes off"><span class="dot"></span><div class="pt"><b>Wähle deine Rolle</b><small>Akquise am Telefon, Webdesign – oder beides. ${esc(firm().chef)} bestätigt deine Wahl.</small></div><button type="button" class="btn sm" data-go="rollen">Rolle wählen</button></div>`;
+ if(w.length)return `<div class="praes off"><span class="dot"></span><div class="pt"><b>Rolle beantragt</b><small>${esc(w.map(rolleName).join(' und '))} – wartet auf die Bestätigung von ${esc(firm().chef)}.</small></div></div>`;
+ return ''}
+function rolleHinweis(k){return `<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Rolle «${esc(rolleName(k))}» nötig</h2>${rolleStatus(k,S.me)==='beantragt'?pill('Beantragt','open'):''}</div><p class="meta">${rolleStatus(k,S.me)==='beantragt'?'Du hast die Rolle beantragt. Sobald '+esc(firm().chef)+' sie bestätigt, geht es los.':'Wähle die Rolle zuerst unter «Rollen». '+esc(firm().chef)+' bestätigt sie.'}</p><div class="row-btns"><button type="button" class="btn sec" data-go="rollen">Zu den Rollen</button></div></section>`}
+function vRollen(){const f=firm();let h=backTo();
+ if(!S.admin){const d=rolleDoc(S.me);
+  h+=`<div class="ph"><div><h1>Deine Rolle</h1><p>Wähle, was du machen willst – eine Rolle oder beide. ${esc(f.chef)} bestätigt deine Wahl. Du kannst sie später ändern.</p></div></div><form id="rolf" novalidate>${ROLLEN.map(r=>rolleKarte(r,S.me,true)).join('')}
+  <section class="card"><label class="f"><span>Erfahrung und Beispiele (freiwillig)</span><textarea name="notiz" id="rol_n" maxlength="500" placeholder="z. B. Link zu einer Website, die du gebaut hast, oder wo du schon telefoniert hast">${esc(d.notiz||'')}</textarea></label><div class="row-btns"><button type="button" class="btn" data-act="rollensave">Wahl senden</button></div></section></form>`;
+  return h}
+ const offen=rollenOffen(),act=(S.members||[]).filter(m=>m.status==='active'&&m.role!=='admin').sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+ h+=`<div class="ph"><div><h1>Rollen</h1><p>Wer was macht. Das Team wählt selbst, du bestätigst. Anrufe gibt es nur mit «Akquise», Umsetzungen nur mit «Webdesign».</p></div></div>`;
+ h+=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Anfragen</h2>${offen.length?pill(offen.length+' offen','new'):''}</div>${offen.length?offen.map(({m,d})=>`<div class="rolreq"><div class="mini"><div><b>${esc(m.name||'')}</b><small>${esc(ago(d.antragAm||d.updatedAt))}</small></div></div>${d.notiz?`<p class="meta" style="white-space:pre-wrap">${esc(d.notiz)}</p>`:''}${(d.antrag||[]).filter(k=>!(d.aktiv||[]).includes(k)).map(k=>`<div class="mini"><div><b>${esc(rolleName(k))}</b></div><div class="row-btns"><button type="button" class="btn sm" data-act="rolleok" data-id="${esc(m.id)}|${k}">Bestätigen</button><button type="button" class="btn sec sm danger" data-act="rollenein" data-id="${esc(m.id)}|${k}">Ablehnen</button></div></div>`).join('')}</div>`).join(''):`<p class="meta">Keine offenen Anfragen.</p>`}</section>`;
+ h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Team</h2>${act.length?act.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'')}</b><small>${rollenPills(m.id)||'Noch keine Rolle gewählt'}</small></div><div class="row-btns">${ROLLEN.map(r=>{const s=rolleStatus(r.k,m.id);return s==='aktiv'?`<button type="button" class="btn ghost sm" data-act="rolleaus" data-id="${esc(m.id)}|${r.k}">${esc(r.kurz)} entfernen</button>`:`<button type="button" class="btn sec sm" data-act="rolleok" data-id="${esc(m.id)}|${r.k}">${esc(r.kurz)} geben</button>`}).join('')}</div></div>`).join(''):`<p class="meta">Noch niemand freigegeben.</p>`}</section>`;
+ h+=`<h2 style="margin:6px 0 10px">So sehen die Rollen für das Team aus</h2>`+ROLLEN.map(r=>rolleKarte(r,'',false)).join('');
+ return h}
+async function rollenAct(k,id,a){
+ if(k==='rollensave'){if(S.admin)return true;const f=$('#rolf');if(!f)return true;const w=[...f.querySelectorAll('input[name=rolle]:checked')].map(x=>x.value).filter(x=>ROLLEN.some(r=>r.k===x)),d=rolleDoc(S.me),n=String(($('#rol_n')||{}).value||'').trim().slice(0,500);
+  if(!w.length){toast('Bitte mindestens eine Rolle wählen.');return true}
+  const neu=w.filter(x=>!(d.aktiv||[]).includes(x));a.disabled=true;
+  try{await db.doc('rollen/'+S.me).set({uid:S.me,antrag:w,aktiv:(d.aktiv||[]).filter(x=>w.includes(x)),notiz:n,antragAm:now(),updatedAt:now()},{merge:true});
+   if(neu.length)await log('rolle',`möchte die Rolle ${neu.map(x=>'«'+rolleName(x)+'»').join(' und ')} übernehmen`);
+   toast(neu.length?'Gesendet. '+firm().chef+' bestätigt deine Rolle.':'Gespeichert.')}finally{a.disabled=false}return true}
+ if(!S.admin)return true;const [uid,r]=String(id||'').split('|'),m=(S.members||[]).find(x=>x.id===uid);if(!m||!ROLLEN.some(x=>x.k===r))return true;
+ const d=rolleDoc(uid),an=new Set(d.antrag||[]),ak=new Set(d.aktiv||[]);a.disabled=true;
+ try{if(k==='rolleok'){an.add(r);ak.add(r);await db.doc('rollen/'+uid).set({uid,antrag:[...an],aktiv:[...ak],bestaetigtAm:now(),updatedAt:now()},{merge:true});await logA('rolle',`Rolle «${rolleName(r)}» für ${m.name} bestätigt`);await log('rolle',`hat ${m.name} die Rolle «${rolleName(r)}» gegeben`);toast('Bestätigt.')}
+  else if(k==='rollenein'||k==='rolleaus'){an.delete(r);ak.delete(r);await db.doc('rollen/'+uid).set({uid,antrag:[...an],aktiv:[...ak],updatedAt:now()},{merge:true});await logA('rolle',`Rolle «${rolleName(r)}» für ${m.name} ${k==='rollenein'?'abgelehnt':'entfernt'}`);toast(k==='rollenein'?'Abgelehnt.':'Entfernt.')}}finally{a.disabled=false}return true}
+function rolleCheck(alt,neu){if(!S.rollenOk||S.admin)return;const a=(alt[S.me]||{}).aktiv||[],b=(neu[S.me]||{}).aktiv||[];b.filter(k=>!a.includes(k)).slice(0,1).forEach(k=>gameFx({kind:'rang',t:'Rolle bestätigt',s:rolleName(k),toast:'Deine Rolle «'+rolleName(k)+'» ist bestätigt.',ms:3200}))}
 
 /* ---------- Navigation & Darstellung ---------- */
 function fromHash(){const h=(location.hash||'').slice(1);return VIEWS[h]?h:'heute'}
@@ -1231,6 +1288,7 @@ function start(backend){
  watch(db.collection('jobs'),d=>{S.jobs=d},null,ready);
  watch(S.admin?db.collection('leads'):db.collection('leads').where('by','==',S.me),d=>{S.leads=d},null,()=>{S.ldOk=true});
  watch(S.admin?db.collection('bewertung'):db.collection('bewertung').where('leadBy','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});const alt=S.bew||{};S.bew=m;dealCheck(alt,m)},null,()=>{S.bwOk=true});
+ watch(S.admin?db.collection('rollen'):db.collection('rollen').where('uid','==',S.me),d=>{const m={};d.forEach(x=>{m[x.uid||x.id]=x});const alt=S.rollen||{};S.rollen=m;rolleCheck(alt,m)},null,()=>{S.rollenOk=true});
  watch(S.admin?db.collection('umsetzung'):db.collection('umsetzung').where('uid','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});const alt=S.ums||{};S.ums=m;umsCheck(alt,m)},null,()=>{S.umsOk=true});
  watch(db.collection('news').orderBy('createdAt','desc').limit(40),d=>{S.news=d.sort(byNew)});
  watch(db.collection('umfragen').orderBy('createdAt','desc').limit(30),d=>{S.umfragen=d.sort(byNew);watchUmfragen(S.umfragen)});

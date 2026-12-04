@@ -593,3 +593,15 @@ body.startlock main{padding-bottom:40px}
 .umsd summary{cursor:pointer;color:var(--mute);font-size:13px}
 .umsd p{margin:6px 0 0;white-space:pre-wrap;line-height:1.45}
 .umsi .row-btns,.umsbox .row-btns{margin-top:6px}
+/* Rollen */
+.rolk{margin-bottom:14px}
+.rolk.on{border-color:var(--ok,#2e9e6a)}
+.rolk h2{display:flex;align-items:center;gap:10px}
+.rolic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--soft,rgba(127,127,127,.12))}
+.rolic svg{width:20px;height:20px}
+.rolk h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:12px 0 4px}
+.rli{margin:0;padding-left:18px;line-height:1.45}
+.rli li{margin:2px 0}
+.rolck{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.rolreq{padding:8px 0;border-top:1px solid var(--line)}
+.rolreq:first-of-type{border-top:0}

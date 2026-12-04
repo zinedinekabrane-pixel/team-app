@@ -4,7 +4,7 @@
    Vorlagen nach Schweizer Recht (OR, AHVG, UVG, UWG, DSG). Keine Rechtsberatung: vor dem ersten
    Einsatz von einer Fachperson (Treuhand, Anwalt) prüfen lassen. */
 window.KABRA_RECHT = {
-  version: '2026-12-04c',
+  version: '2026-12-04d',
   docs: [
     {
       id: 'reglement', titel: 'Provisionsreglement und Team-Topf', kurz: 'Wie Provision und Lohn für die Umsetzung gerechnet werden, was in den Team-Topf geht und wann ausbezahlt wird.', fuer: 'team', bestaetigen: true,
@@ -73,7 +73,8 @@ Beispiel mit den aktuellen Sätzen: Website für CHF {BSP_PREIS}, direkte Kosten
 ## 10. Lohn für die Umsetzung
 - Gewonnene Aufträge (z. B. eine Website bauen) kann {FIRMA} Personen aus dem Team zur Umsetzung anbieten. Dafür gibt es einen **festen Betrag pro Auftrag** (Stücklohn).
 - {FIRMA} nennt in der Team-App den Betrag, die Aufgabe und den Termin, **bevor** du annimmst (Art. 326a OR). Ob du annimmst, entscheidest du frei. Nach deiner Annahme wird der Betrag nicht mehr gesenkt.
-- Richtwert: **{UMSETZ} % der Provisionsbasis** des Auftrags. Je nach Aufwand kann der Betrag höher oder tiefer sein. Massgebend ist der Betrag, den du in der App angenommen hast.
+- Der Betrag beträgt **{UMSETZ} % der Provisionsbasis** des Auftrags, **mindestens aber so viel wie die Provision**, die für denselben Auftrag fürs Holen bezahlt wird. Bei grossem Aufwand kann {FIRMA} mehr anbieten. Massgebend ist der Betrag, den du in der App angenommen hast.
+- Umsetzungen bekommt, wer die Rolle «Webdesign und Umsetzung» hat. Du wählst die Rolle in der Team-App, {INHABER} bestätigt sie.
 - Der Lohn ist verdient, wenn du die Arbeit abgegeben hast und sie der Aufgabe entspricht. Kleine Korrekturen, die der Kunde im Rahmen der Offerte verlangt, gehören dazu. {INHABER} bestätigt die Abnahme in der App. Abgerechnet wird im Monat der Abnahme, überwiesen bis zum 10. des Folgemonats.
 - Gibst du einen angenommenen Auftrag vorzeitig zurück oder nimmt {FIRMA} ihn zurück, wird der fertige Teil anteilig bezahlt, soweit {FIRMA} ihn weiterverwenden kann.
 - Holst du einen Auftrag und setzt ihn auch um, erhältst du beides: die Provision und den Lohn für die Umsetzung.
@@ -146,6 +147,7 @@ Bankverbindung (IBAN): ____________________________________________
 ## 2. Aufgaben
 - Der/die Mitarbeiter/in ruft Betriebe an, die der Arbeitgeber in der Team-App als Aufträge bereitstellt, stellt die Leistungen von {FIRMA} vor (z. B. Websites, Website-Betreuung, Google-Profil) und meldet Interesse, Infowünsche und Abschlüsse in der App.
 - Verträge mit Kunden schliesst nur der Arbeitgeber ab. Der/die Mitarbeiter/in vereinbart keine Preise oder Rabatte, sagt keine Leistungen zu und nimmt kein Geld an – weder bar noch per TWINT noch auf ein eigenes Konto.
+- Welche Aufgaben der/die Mitarbeiter/in übernimmt (Akquise am Telefon, Webdesign und Umsetzung), wählt er/sie in der Team-App als Rolle. Der Arbeitgeber bestätigt die Rolle. Was jede Rolle verlangt, steht in der Team-App.
 - Freiwillig kann der/die Mitarbeiter/in auch gewonnene Kundenaufträge umsetzen (z. B. Websites, Google-Profile, Flyer). Aufgabe, Termin und Lohn stehen im Umsetzungsauftrag in der Team-App und gelten mit der Annahme. Er/sie hält sich an die Vorgaben des Arbeitgebers (z. B. Entwurf, Inhalte, Werkzeuge) und verwendet nur Texte, Bilder und Schriften, an denen der Kunde oder der Arbeitgeber die Rechte hat.
 - Der/die Mitarbeiter/in hält sich an die Weisungen des Arbeitgebers (Art. 321d OR), insbesondere an die Regeln und die Gesprächshilfe in der Team-App.
 

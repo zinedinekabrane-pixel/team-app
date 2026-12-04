@@ -22,6 +22,12 @@ service cloud.firestore {
     function teamOffen() {
       return get(/databases/$(database)/documents/config/betrieb).data.get('teamAktiv', false) == true;
     }
+    // Rollen: Akquise am Telefon (Anrufe) und Webdesign (Umsetzungen) – nur bestätigte zählen.
+    function rolle(r) {
+      let p = /databases/$(database)/documents/rollen/$(request.auth.uid);
+      return exists(p) && get(p).data.get('aktiv', []).hasAny([r]);
+    }
+    function rollenListe(l) { return l is list && l.size() <= 2 && l.hasOnly(['akquise', 'web']); }
     function startOk() {
       let c = get(/databases/$(database)/documents/consent/$(request.auth.uid)).data;
       return c.get('start', {}).get('done', null) != null && c.get('quiz', {}).get('ok', false) == true;
@@ -56,6 +62,7 @@ service cloud.firestore {
           && newData().assignee == myUid()
           && startOk()
           && teamOffen()
+          && rolle('akquise')
           && changedOnly(['status', 'assignee', 'claimedAt', 'updatedAt']))
         ||
         (resource.data.status == 'angenommen'
@@ -89,9 +96,24 @@ service cloud.firestore {
         && resource.data.uid == myUid()
         && changedOnly(['status', 'antwortAm', 'abgegebenAm', 'maNotiz', 'updatedAt'])
         && newData().get('maNotiz', '') is string && newData().get('maNotiz', '').size() <= 500
-        && ((resource.data.status == 'angeboten' && newData().status == 'angenommen' && startOk() && teamOffen())
+        && ((resource.data.status == 'angeboten' && newData().status == 'angenommen' && startOk() && teamOffen() && rolle('web'))
           || (resource.data.status == 'angeboten' && newData().status == 'abgelehnt')
           || (resource.data.status == 'angenommen' && newData().status in ['abgegeben', 'zurueck'])));
+    }
+
+    // Rollen: jede Person wählt ihre eigene (Antrag), nur Admins bestätigen. Abgeben (aus «aktiv» entfernen) darf man selbst.
+    match /rollen/{id} {
+      allow read: if isAdmin() || (isActive() && resource.data.uid == myUid());
+      allow create: if isAdmin() || (isActive() && myUid() == id && newData().uid == myUid()
+        && newData().keys().hasOnly(['uid', 'antrag', 'aktiv', 'notiz', 'antragAm', 'updatedAt'])
+        && rollenListe(newData().antrag) && newData().get('aktiv', []).size() == 0
+        && newData().get('notiz', '') is string && newData().get('notiz', '').size() <= 500);
+      allow update: if isAdmin() || (isActive() && myUid() == id
+        && changedOnly(['antrag', 'aktiv', 'notiz', 'antragAm', 'updatedAt'])
+        && rollenListe(newData().antrag)
+        && newData().get('aktiv', []).toSet().difference(resource.data.get('aktiv', []).toSet()).size() == 0
+        && newData().get('notiz', '') is string && newData().get('notiz', '').size() <= 500);
+      allow delete: if isAdmin();
     }
 
     match /news/{id} {
