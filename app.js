@@ -813,7 +813,7 @@ function openPraes(){openSheet({title:'Im Büro – erreichbar',submit:'Jetzt ei
 async function praesAus(){const old=(S.praes||{})[S.me]||{};const x={...old,an:false,ende:now()};await db.doc('config/praesenz').set({[S.me]:x},{merge:true});S.praes={...(S.praes||{}),[S.me]:x};await log('buero','ist nicht mehr im Büro');toast('Ausgeschaltet.')}
 
 /* ---------- Ränge ---------- */
-const RANG_DEF=[{name:'Scout',ab:0,satz:30},{name:'Battle Brother',ab:50,satz:31},{name:'Veteran',ab:150,satz:32},{name:'Sergeant',ab:300,satz:34},{name:'Lieutenant',ab:600,satz:36},{name:'Captain',ab:1000,satz:38,bonus:80},{name:'Chapter Master',ab:2000,satz:40},{name:'Primarch',ab:4000,satz:45}];
+const RANG_DEF=[{name:'Scout',ab:0,satz:30},{name:'Battle Brother',ab:63,satz:31},{name:'Veteran',ab:188,satz:32},{name:'Sergeant',ab:375,satz:34},{name:'Lieutenant',ab:750,satz:36},{name:'Captain',ab:1250,satz:38,bonus:80},{name:'Chapter Master',ab:2500,satz:40},{name:'Primarch',ab:5000,satz:45}];
 const RANG_FARBE=['#7d8a83','#a8693a','#b8773f','#8e9aa6','#a9b4be','#d39b1f','#e0b03a','#b3261e'];
 function raenge(){const c=(S.raenge&&Array.isArray(S.raenge.stufen))?S.raenge.stufen:[];let prev=-1;
  return RANG_DEF.map((d,i)=>{const x=c[i]||{};let ab=i===0?0:(Number.isFinite(+x.ab)&&x.ab!==''&&x.ab!=null?Math.max(0,Math.round(+x.ab)):d.ab);if(ab<=prev)ab=prev+1;prev=ab;const num=(v,f)=>v!=null&&v!==''&&Number.isFinite(+v)?Math.min(100,Math.max(0,+v)):f;return{name:String(x.name||'').trim()||d.name,ab,vorteil:String(x.vorteil||'').trim(),satz:num(x.satz,d.satz),bonus:num(x.bonus,d.bonus||0),i}})}
