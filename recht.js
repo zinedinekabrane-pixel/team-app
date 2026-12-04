@@ -4,10 +4,10 @@
    Vorlagen nach Schweizer Recht (OR, AHVG, UVG, UWG, DSG). Keine Rechtsberatung: vor dem ersten
    Einsatz von einer Fachperson (Treuhand, Anwalt) prüfen lassen. */
 window.KABRA_RECHT = {
-  version: '2026-12-04b',
+  version: '2026-12-04c',
   docs: [
     {
-      id: 'reglement', titel: 'Provisionsreglement und Team-Topf', kurz: 'Wie die Provision gerechnet wird, was in den Team-Topf geht und wann ausbezahlt wird.', fuer: 'team', bestaetigen: true,
+      id: 'reglement', titel: 'Provisionsreglement und Team-Topf', kurz: 'Wie Provision und Lohn für die Umsetzung gerechnet werden, was in den Team-Topf geht und wann ausbezahlt wird.', fuer: 'team', bestaetigen: true,
       text: `# Provisionsreglement
 Anhang 1 zum Rahmenvertrag · {FIRMA} · Stand {STAND}
 
@@ -64,11 +64,21 @@ Beispiel mit den aktuellen Sätzen: Website für CHF {BSP_PREIS}, direkte Kosten
 - Wird der Team-Topf aufgelöst oder stellt {FIRMA} den Betrieb ein, wird der Rest an die Mitarbeitenden verteilt, die in den letzten 12 Monaten Provision erhalten haben – im Verhältnis zu ihrer Provision in dieser Zeit.
 
 ## 8. Abrechnung und Einsicht
-- Du bekommst jeden Monat eine schriftliche Abrechnung mit allen Geschäften, Preisen, Abzügen und dem Anteil für den Team-Topf (Art. 322c OR). Du siehst sie in der Team-App unter «Provision».
+- Du bekommst jeden Monat eine schriftliche Abrechnung mit allen Geschäften, Umsetzungen, Preisen, Abzügen und dem Anteil für den Team-Topf (Art. 322c OR). Du siehst sie in der Team-App unter «Provision».
 - Du kannst die Belege einsehen, die für die Abrechnung nötig sind. Fehler werden in der nächsten Abrechnung korrigiert.
 
 ## 9. Änderungen
-- Änderungen dieses Reglements werden in der Team-App angekündigt. Änderungen zu deinen Ungunsten gelten frühestens nach Ablauf deiner Kündigungsfrist und nur für Geschäfte, die danach gemeldet werden.`
+- Änderungen dieses Reglements werden in der Team-App angekündigt. Änderungen zu deinen Ungunsten gelten frühestens nach Ablauf deiner Kündigungsfrist und nur für Geschäfte, die danach gemeldet werden.
+
+## 10. Lohn für die Umsetzung
+- Gewonnene Aufträge (z. B. eine Website bauen) kann {FIRMA} Personen aus dem Team zur Umsetzung anbieten. Dafür gibt es einen **festen Betrag pro Auftrag** (Stücklohn).
+- {FIRMA} nennt in der Team-App den Betrag, die Aufgabe und den Termin, **bevor** du annimmst (Art. 326a OR). Ob du annimmst, entscheidest du frei. Nach deiner Annahme wird der Betrag nicht mehr gesenkt.
+- Richtwert: **{UMSETZ} % der Provisionsbasis** des Auftrags. Je nach Aufwand kann der Betrag höher oder tiefer sein. Massgebend ist der Betrag, den du in der App angenommen hast.
+- Der Lohn ist verdient, wenn du die Arbeit abgegeben hast und sie der Aufgabe entspricht. Kleine Korrekturen, die der Kunde im Rahmen der Offerte verlangt, gehören dazu. {INHABER} bestätigt die Abnahme in der App. Abgerechnet wird im Monat der Abnahme, überwiesen bis zum 10. des Folgemonats.
+- Gibst du einen angenommenen Auftrag vorzeitig zurück oder nimmt {FIRMA} ihn zurück, wird der fertige Teil anteilig bezahlt, soweit {FIRMA} ihn weiterverwenden kann.
+- Holst du einen Auftrag und setzt ihn auch um, erhältst du beides: die Provision und den Lohn für die Umsetzung.
+- Der Lohn für die Umsetzung ist Bruttolohn wie die Provision (Ziffer 6), mit Ferienentschädigung und den gleichen Abzügen. Er geht weder vom Team-Topf noch von der Provision ab, sondern vom Anteil von {FIRMA}.
+- Preise, Zusatzwünsche und Zahlungen klärt auch bei der Umsetzung nur {INHABER}.`
     },
     {
       id: 'merkblatt', titel: 'Lohn, AHV und Steuern', kurz: 'Brutto und Netto einfach erklärt: was abgezogen wird und was du selbst erledigst.', fuer: 'team', bestaetigen: true,
@@ -80,7 +90,7 @@ Merkblatt (Anhang 2 zum Rahmenvertrag) · {FIRMA} · Stand {STAND}
 - Verdienst du bei {FIRMA} höchstens CHF 2'500 im Jahr, hast du keine Lohnabzüge und keinen Aufwand. Du gibst den Lohn einfach in deiner Steuererklärung an.
 
 ## Brutto und Netto
-- Deine Provision ist dein **Bruttolohn**. **Netto** ist, was nach den Abzügen auf dein Konto kommt – wie bei jedem Lohn.
+- Deine Provision ist dein **Bruttolohn**, ebenso der feste Betrag für eine Umsetzung (z. B. eine Website bauen). **Netto** ist, was nach den Abzügen auf dein Konto kommt – wie bei jedem Lohn.
 - Bevor deine Provision gerechnet wird, gehen schon die MWST (falls geschuldet), die direkten Kosten und der Team-Topf weg. Das steht im Provisionsreglement.
 
 Beispiel mit AHV-Abzug: Provision brutto CHF {BSP_DU}
@@ -116,7 +126,7 @@ Beispiel mit AHV-Abzug: Provision brutto CHF {BSP_DU}
     {
       id: 'vertrag', titel: 'Rahmenvertrag (Muster)', kurz: 'Der Vertrag ohne Arbeitspflicht, den du mit {FIRMA} auf Papier unterschreibst.', fuer: 'team', bestaetigen: true,
       text: `# Rahmenvertrag für Gelegenheitsarbeit
-Telefonakquise auf Provision, ohne Arbeitspflicht (Arbeitsvertrag nach Art. 319 ff. OR)
+Telefonakquise auf Provision und Umsetzung von Kundenaufträgen, ohne Arbeitspflicht (Arbeitsvertrag nach Art. 319 ff. OR)
 
 Zwischen **{INHABER}**, Inhaber von {FIRMA}, {ADRESSE} {ORT}
 – nachfolgend «Arbeitgeber» –
@@ -136,18 +146,20 @@ Bankverbindung (IBAN): ____________________________________________
 ## 2. Aufgaben
 - Der/die Mitarbeiter/in ruft Betriebe an, die der Arbeitgeber in der Team-App als Aufträge bereitstellt, stellt die Leistungen von {FIRMA} vor (z. B. Websites, Website-Betreuung, Google-Profil) und meldet Interesse, Infowünsche und Abschlüsse in der App.
 - Verträge mit Kunden schliesst nur der Arbeitgeber ab. Der/die Mitarbeiter/in vereinbart keine Preise oder Rabatte, sagt keine Leistungen zu und nimmt kein Geld an – weder bar noch per TWINT noch auf ein eigenes Konto.
+- Freiwillig kann der/die Mitarbeiter/in auch gewonnene Kundenaufträge umsetzen (z. B. Websites, Google-Profile, Flyer). Aufgabe, Termin und Lohn stehen im Umsetzungsauftrag in der Team-App und gelten mit der Annahme. Er/sie hält sich an die Vorgaben des Arbeitgebers (z. B. Entwurf, Inhalte, Werkzeuge) und verwendet nur Texte, Bilder und Schriften, an denen der Kunde oder der Arbeitgeber die Rechte hat.
 - Der/die Mitarbeiter/in hält sich an die Weisungen des Arbeitgebers (Art. 321d OR), insbesondere an die Regeln und die Gesprächshilfe in der Team-App.
 
 ## 3. Arbeitszeit, Arbeitsort, Arbeitsmittel
 - Die Arbeitszeit ist frei. Angerufen wird nur zu den Zeiten, die in den Regeln stehen.
 - Gearbeitet wird von zu Hause oder einem anderen geeigneten Ort aus.
-- Der/die Mitarbeiter/in benutzt das eigene Handy. Die Nutzung des Geräts ist mit dem Lohn abgegolten (Art. 327 Abs. 2 OR).
+- Der/die Mitarbeiter/in benutzt das eigene Handy und, für Umsetzungen, den eigenen Computer. Die Nutzung der Geräte ist mit dem Lohn abgegolten (Art. 327 Abs. 2 OR). Zugänge zu Werkzeugen und Kundenkonten (z. B. Hosting) stellt der Arbeitgeber, soweit nötig.
 - Notwendige Auslagen ersetzt der Arbeitgeber (Art. 327a OR): {SPESEN}
 
 ## 4. Lohn
-- Der Lohn besteht aus Provision nach dem **Provisionsreglement (Anhang 1)**. Es ist Teil dieses Vertrags.
+- Der Lohn besteht aus Provision und, für Umsetzungen, einem festen Betrag pro Auftrag (Stücklohn), beides nach dem **Provisionsreglement (Anhang 1)**. Es ist Teil dieses Vertrags.
 - Kurz: Vom Verkaufspreis gehen die MWST (falls geschuldet) und die direkten Kosten des Auftrags weg. Davon kommen {TOPF} % in den Team-Topf. Vom Rest erhält der/die Mitarbeiter/in bei Verkäufen {ERSTER} % auf den allerersten Abschluss, danach den Satz seines/ihres Rangs (ab {BASIS} %), und {ABOANTEIL} % bei Abos.
-- Die Parteien vereinbaren den reinen Provisionslohn ausdrücklich schriftlich. Es gibt keinen Fixlohn.
+- Für Umsetzungen gilt der Betrag, den der/die Mitarbeiter/in in der Team-App angenommen hat (Ziffer 10 des Provisionsreglements, Art. 326a OR).
+- Die Parteien vereinbaren den reinen Provisions- und Stücklohn ausdrücklich schriftlich. Es gibt keinen Fixlohn.
 - Die Provision ist Bruttolohn. Abgezogen werden die Arbeitnehmerbeiträge an die Sozialversicherungen und, falls geschuldet, die Quellensteuer (**Merkblatt, Anhang 2**). Die Arbeitgeberbeiträge bezahlt der Arbeitgeber.
 - Der Lohn wird monatlich abgerechnet und bis zum 10. des Folgemonats überwiesen. Ende Jahr erhält der/die Mitarbeiter/in einen Lohnausweis.
 
@@ -175,7 +187,8 @@ Bankverbindung (IBAN): ____________________________________________
 ## 10. Kunden, Daten und Geheimhaltung
 - Alle Kunden, Interessenten, Aufträge, Listen, Notizen, Texte und Daten, die bei der Arbeit entstehen oder zugänglich werden, gehören {FIRMA}. Sie werden nur für diese Arbeit und nur in der Team-App bearbeitet – keine Kopien in private Listen, Chats oder Cloud-Dienste.
 - Geschäftsgeheimnisse (z. B. Kundenliste, Preise, Abschlüsse, Gesprächshilfe, Zahlen aus der App) bleiben auch nach dem Ende vertraulich, soweit es zur Wahrung der berechtigten Interessen des Arbeitgebers nötig ist (Art. 321a Abs. 4 OR).
-- Der/die Mitarbeiter/in überträgt dem Arbeitgeber alle Rechte an Arbeitsergebnissen (z. B. Texte, Gesprächsleitfäden, Ideen für Angebote), soweit das Gesetz es zulässt.
+- Der/die Mitarbeiter/in überträgt dem Arbeitgeber alle Rechte an Arbeitsergebnissen (z. B. Websites, Designs, Programmcode, Texte, Bilder, Gesprächsleitfäden, Ideen für Angebote) mit ihrer Entstehung und ohne zusätzliche Vergütung, soweit das Gesetz es zulässt. Der Arbeitgeber darf sie frei nutzen, ändern und an Kunden übertragen.
+- Zugangsdaten von Kunden und von {FIRMA} werden nur für den Auftrag verwendet, nicht weitergegeben und nach dem Auftrag nicht behalten.
 - Der persönliche Zugang zur App wird nicht weitergegeben.
 - Am Ende des Arbeitsverhältnisses gibt der/die Mitarbeiter/in alle Unterlagen zurück und löscht Kopien. Der Zugang zur App wird gesperrt (Art. 321b und 339a OR).
 
@@ -187,7 +200,7 @@ Bankverbindung (IBAN): ____________________________________________
 
 ## 12. Datenschutz
 - Der Arbeitgeber bearbeitet Daten des/der Mitarbeiter/in nur, soweit sie für das Arbeitsverhältnis nötig sind (Art. 328b OR).
-- In der Team-App gespeichert werden: Name, E-Mail, Profilbild (freiwillig), Anrufe, Meldungen, Ergebnisse, Termine und Provision. Admins sehen diese Angaben. Das Team sieht Name, Profilbild, Wochenzahlen, Punkte und Rang.
+- In der Team-App gespeichert werden: Name, E-Mail, Profilbild (freiwillig), Anrufe, Meldungen, Ergebnisse, Termine, Umsetzungen und Provision. Admins sehen diese Angaben. Das Team sieht Name, Profilbild, Wochenzahlen, Punkte und Rang.
 - Die Daten der App liegen in einer Datenbank in Zürich. Für Anmeldung und Mitteilungen nutzt die App Dienste von Google (Firebase).
 
 ## 13. Schluss

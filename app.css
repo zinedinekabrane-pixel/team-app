@@ -584,3 +584,12 @@ body.startlock main{padding-bottom:40px}
 .abzm{margin-left:6px;letter-spacing:1px;font-size:13px}
 .gbadge{display:block;font-size:64px;line-height:1;margin:0 auto 6px;filter:drop-shadow(0 0 18px rgba(255,194,61,.55));transform:skewY(3deg)}
 :root[data-look=game] .abz.on{background:linear-gradient(180deg,rgba(255,194,61,.12),rgba(255,79,163,.06)),var(--surface);border-color:rgba(255,194,61,.45)}
+/* Umsetzung */
+.umsk .umsi,.umsbox{padding:10px 0;border-top:1px solid var(--line)}
+.umsk .umsi:first-of-type{border-top:0}
+.umsbox{border-top:0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.umsi .mini,.umsbox .mini{border-top:0;padding:4px 0}
+.umsd{margin:4px 0 8px;font-size:14px}
+.umsd summary{cursor:pointer;color:var(--mute);font-size:13px}
+.umsd p{margin:6px 0 0;white-space:pre-wrap;line-height:1.45}
+.umsi .row-btns,.umsbox .row-btns{margin-top:6px}

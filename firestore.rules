@@ -80,6 +80,20 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Umsetzung (Websites usw. bauen, fester Betrag pro Auftrag): Admins vergeben und nehmen ab.
+    // Die beauftragte Person sieht nur ihre eigenen und darf nur antworten, abgeben oder zurückgeben.
+    match /umsetzung/{id} {
+      allow read: if isAdmin() || (isActive() && resource.data.uid == myUid());
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isActive()
+        && resource.data.uid == myUid()
+        && changedOnly(['status', 'antwortAm', 'abgegebenAm', 'maNotiz', 'updatedAt'])
+        && newData().get('maNotiz', '') is string && newData().get('maNotiz', '').size() <= 500
+        && ((resource.data.status == 'angeboten' && newData().status == 'angenommen' && startOk() && teamOffen())
+          || (resource.data.status == 'angeboten' && newData().status == 'abgelehnt')
+          || (resource.data.status == 'angenommen' && newData().status in ['abgegeben', 'zurueck'])));
+    }
+
     match /news/{id} {
       allow read: if isActive();
       allow write: if isAdmin();
