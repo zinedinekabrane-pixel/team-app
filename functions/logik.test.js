@@ -13,6 +13,14 @@ a.ok(!L.faellig({ date: '2026-12-04', time: '09:00', remindedAt: 'x' }, j)); // 
 a.ok(!L.faellig({ date: '2026-12-05', time: '09:00' }, j));         // anderer Tag
 a.ok(L.faellig({ date: '2026-12-04' }, { datum: '2026-12-04', min: 450 }));  // ganztägig 7.30
 a.ok(!L.faellig({ date: '2026-12-04' }, j));
+// Selbst gewählte Erinnerung
+a.ok(L.faellig({ date: '2026-12-04', time: '09:50', erinnern: 60 }, j));          // 1 Std. vorher
+a.ok(!L.faellig({ date: '2026-12-04', time: '09:51', erinnern: 60 }, j));         // noch zu früh
+a.ok(!L.faellig({ date: '2026-12-04', time: '08:55', erinnern: -1 }, j));         // keine Erinnerung
+a.ok(!L.faellig({ date: '2026-12-04', time: '08:55', erinnern: 0 }, j) && L.faellig({ date: '2026-12-04', time: '08:50', erinnern: 0 }, j)); // zur Startzeit
+a.ok(L.faellig({ date: '2026-12-04', time: '08:56', erinnern: '15' }, j));        // Zahl als Text
+a.ok(!L.faellig({ date: '2026-12-04', erinnern: -1 }, { datum: '2026-12-04', min: 455 })); // ganztägig, keine
+a.strictEqual(L.textTermin({ time: '12:36', title: 'Test' }).body, 'Beginnt um 12:36 Uhr');
 // Empfänger
 const ms = [{ id: 'a', role: 'admin' }, { id: 'b', role: 'member' }, { id: 'c', role: 'member', email: 'Kabrane.Studio@gmx.ch' }];
 a.deepStrictEqual(L.admins(ms), ['a', 'c']);

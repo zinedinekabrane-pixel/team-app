@@ -5,9 +5,12 @@ function lokal(now) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
   return { datum: `${p.year}-${p.month}-${p.day}`, min: (+p.hour) * 60 + (+p.minute) };
 }
-/* Termin fällig? 15 Minuten vorher (bis 5 Minuten danach); ganztägig um 7.30 Uhr */
-function faellig(ev, jetzt, vorlauf = 15) {
+/* Termin fällig? So viele Minuten vorher, wie beim Termin gewählt (Standard 15, -1 = keine Erinnerung),
+   bis 5 Minuten nach dem Start; ganztägige Termine um 7.30 Uhr */
+function vorlaufVon(ev, standard = 15) { const v = ev && ev.erinnern; return v == null || v === '' ? standard : Number(v) }
+function faellig(ev, jetzt, standard = 15) {
   if (!ev || ev.remindedAt || ev.date !== jetzt.datum) return false;
+  const vorlauf = vorlaufVon(ev, standard); if (!(vorlauf >= 0)) return false;
   if (!ev.time) return jetzt.min >= 450 && jetzt.min < 480;
   const [h, m] = String(ev.time).split(':').map(Number); if (isNaN(h)) return false;
   const diff = h * 60 + (m || 0) - jetzt.min; return diff <= vorlauf && diff >= -5;
@@ -32,5 +35,5 @@ function zaehlen(anzahl, stimmen) {
 }
 const umfrageAbgelaufen = (u, datum) => !!u && u.offen !== false && !!u.endet && String(u.endet) < datum;
 const textUmfrage = (u, id) => ({ title: 'Umfrage: ' + (u.frage || ''), body: (u.optionen || []).join(' · ') || 'Jetzt abstimmen', url: './#umfragen', tag: 'umfrage-' + id });
-const textTermin = ev => ({ title: (ev.time ? ev.time + ' · ' : 'Heute · ') + (ev.title || 'Termin'), body: [ev.ort, ev.notiz].filter(Boolean).join(' · ') || 'Erinnerung aus der Team-App', url: './#kalender', tag: 'ev-' + (ev.id || ''), ttl: 3600 });
-module.exports = { OWNER, lokal, faellig, admins, empfaenger, willMitteilung, tokenUngueltig, daten, textMeldung, textAnmeldung, textNews, istAuftragsAktivitaet, textAuftraege, textTermin, zaehlen, umfrageAbgelaufen, textUmfrage };
+const textTermin = ev => ({ title: (ev.time ? ev.time + ' · ' : 'Heute · ') + (ev.title || 'Termin'), body: [ev.time ? 'Beginnt um ' + ev.time + ' Uhr' : 'Ganztägig', ev.ort, ev.notiz].filter(Boolean).join(' · '), url: './#kalender', tag: 'ev-' + (ev.id || ''), ttl: 3600 });
+module.exports = { OWNER, lokal, vorlaufVon, faellig, admins, empfaenger, willMitteilung, tokenUngueltig, daten, textMeldung, textAnmeldung, textNews, istAuftragsAktivitaet, textAuftraege, textTermin, zaehlen, umfrageAbgelaufen, textUmfrage };

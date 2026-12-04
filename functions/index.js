@@ -64,8 +64,8 @@ exports.umfrageZaehlen = onDocumentWritten('umfragen/{id}/stimmen/{uid}', async 
     t.update(ref, { ergebnis: { ...L.zaehlen((u.get('optionen') || []).length, s.docs.map(d => d.data())), at: new Date().toISOString() } });
   });
 });
-/* Alle 5 Minuten von 6 bis 22 Uhr: Erinnerungen an Termine und Rückrufe, abgelaufene Umfragen schliessen */
-exports.erinnerungen = onSchedule({ schedule: '*/5 6-21 * * *', timeZone: 'Europe/Zurich' }, async () => {
+/* Alle 5 Minuten, rund um die Uhr: Erinnerungen an Termine und Rückrufe, abgelaufene Umfragen schliessen */
+exports.erinnerungen = onSchedule({ schedule: '*/5 * * * *', timeZone: 'Europe/Zurich' }, async () => {
   const jetzt = L.lokal(new Date()), ms = await aktive(), g = { admins: L.admins(ms), alle: ms.map(m => m.id) };
   const offen = await db.collection('umfragen').where('offen', '==', true).get();
   for (const d of offen.docs) if (L.umfrageAbgelaufen(d.data(), jetzt.datum)) await d.ref.update({ offen: false, beendetAm: new Date().toISOString() });

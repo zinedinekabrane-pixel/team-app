@@ -42,7 +42,7 @@
 - Neue Meldung oder neue Anmeldung → Mitteilung an Admins
 - Neue News → an das ganze Team; neue Aufträge (Import oder einzeln erfasst) → an Mitarbeitende
 - Neue Umfrage → an das ganze Team; jede Stimme → Ergebnis neu auszählen (das Team sieht nur die Zahlen)
-- Alle 5 Minuten von 6 bis 22 Uhr: Erinnerung 15 Minuten vor Terminen und Rückrufen, ganztägige Termine um 7.30 Uhr; Umfragen mit abgelaufenem Datum werden geschlossen
+- Alle 5 Minuten: Erinnerung vor Terminen und Rückrufen zur gewählten Zeit (Standard 15 Minuten vorher), ganztägige Termine um 7.30 Uhr; Umfragen mit abgelaufenem Datum werden geschlossen
 
 ## Kosten
 Gratistarif «Spark» (ohne Karte): 50'000 Lese- und 20'000 Schreibzugriffe pro Tag, 1 GB Daten.
