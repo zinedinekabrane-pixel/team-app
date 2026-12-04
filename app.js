@@ -969,7 +969,7 @@ function rvars(x){const f=firmFull(),c=pv(),b=rechne(890,40,c.erster),ahv=rd(b.d
   TOPF:String(c.topf),ERSTER:String(c.erster),BASIS:String(raenge()[0].satz),RANG_SAETZE:raenge().map(r=>r.name+' '+r.satz+' %').join(' · '),RANG_BONUS:raenge().filter(r=>r.bonus>r.satz).map(r=>r.name+': '+r.bonus+' %').join(' · ')||'zurzeit keiner',BSP_DU2:num(rechne(890,40,raenge()[0].satz).du),ABOANTEIL:String(c.aboAnteil),UMSETZ:String(c.umsetz),ABOMONATE_TEXT:c.aboMonate?`für höchstens ${c.aboMonate} Monatsraten pro Abo`:'solange das Abo läuft',MWST_TEXT:mw,AHV:String(c.ahv),ALV:String(c.alv),FERIEN:String(c.ferien),FERIEN_WO:'4',
   BSP_PREIS:num(b.preis),BSP_KOSTEN:num(b.kosten),BSP_NETTO:num(b.nettoerl),BSP_TOPF:num(b.topf),BSP_BASIS:num(b.basis),BSP_DU:num(b.du),BSP_AHV:num(ahv),BSP_ALV:num(alv),BSP_NETTOLOHN:num(rd(b.du-ahv-alv)),
   MA:'________________________________',BEGINN:'________________',SPESEN:'Gesprächskosten, die nicht durch ein Pauschalabo gedeckt sind, gegen Beleg mit der nächsten Abrechnung.',KS_MONATE:'12',KS_STRAFE:"2'000",...(x||{})}}
-function rechtHTML(t,v){const fill=s=>esc(s).replace(/\{([A-Z_]+)\}/g,(m,k)=>v[k]!=null?esc(v[k]):m).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function rechtHTML(t,v){const fill=s=>esc(s).replace(/\{([A-Z][A-Z0-9_]*)\}/g,(m,k)=>v[k]!=null?esc(v[k]):m).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
  let h='',ul=false;const cl=()=>{if(ul){h+='</ul>';ul=false}};
  String(t||'').split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l){cl();return}
   if(l==='~'){cl();h+='<div class="pgbrk"></div>';return}
