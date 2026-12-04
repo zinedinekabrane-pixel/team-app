@@ -117,7 +117,7 @@ function jobCard(j){
  if(closed&&j.ergebnis)h+=`<p class="meta">Ergebnis: <b>${esc(j.ergebnis)}</b>${j.doneBy?' · '+esc(who(j.doneBy)):''}${j.doneAt?' · '+esc(ago(j.doneAt)):''}${j.notiz?'<br>'+esc(j.notiz):''}</p>`;
  if(st==='angenommen'&&!mine&&days>=3)h+=`<p class="meta warn">Seit ${days} Tagen in Arbeit</p>`;
  let b='';
- if(st==='offen')b=`<button type="button" class="btn amber" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button><button type="button" class="btn sec" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button>`;
+ if(st==='offen')b=`${!S.admin&&!teamOffen()?`<button type="button" class="btn amber" disabled title="Noch nicht freigeschaltet">Noch nicht freigeschaltet</button>`:`<button type="button" class="btn amber" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button>`}<button type="button" class="btn sec" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button>`;
  else if(mine)b=`<button type="button" class="btn" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button><button type="button" class="btn sec" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button><button type="button" class="btn sec" data-act="release" data-id="${esc(j.id)}">Zurückgeben</button>`;
  else if(S.admin&&st==='angenommen')b=`<button type="button" class="btn sec" data-act="release" data-id="${esc(j.id)}">Freigeben</button>`;
  else if(S.admin&&closed)b=`<button type="button" class="btn ghost sm" data-act="reopen" data-id="${esc(j.id)}">Wieder öffnen</button>`;
@@ -134,8 +134,7 @@ function vHeute(){
  const mine=myJobs(),evs=dayEvents(t),lim=new Date(Date.now()-7*864e5).toISOString();
  const doneWk=S.jobs.filter(j=>S.me&&j.doneBy===S.me&&String(j.doneAt||'')>=lim).length;
  let h=`<section class="hello"><p class="kick">${WDL[d.getDay()]}, ${d.getDate()}. ${MONL[d.getMonth()]}</p><h1>${esc(gr)}${first?', '+esc(first):''}</h1></section>`;
- h+=hud();h+=praesBanner();if(S.admin&&!binDrin())h+=`<div class="praes off sm"><span class="dot"></span><div class="pt"><b>Im Büro?</b><small>Zeig dem Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`;
- if(S.admin&&regelnAlt())h+=`<div class="banner warn"><p>Die Regeln nennen noch die alte Provision (50 % vom Verkaufspreis). Aktualisiere den Abschnitt – danach bestätigt das Team die Regeln neu.</p><button type="button" class="btn sm" data-act="regelnprov">Regeln aktualisieren</button></div>`;
+ h+=hud();h+=teamStartCard();h+=teamZuBanner();h+=praesBanner();if(S.admin&&!binDrin())h+=`<div class="praes off sm"><span class="dot"></span><div class="pt"><b>Im Büro?</b><small>Zeig dem Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`;
  if(S.rules&&!consented())h+=banner('Bitte lies die Regeln und bestätige sie. Danach kannst du Aufträge annehmen.','Regeln lesen','go:regeln','warn');
  {const ou=S.umfragen.filter(u=>umfOffen(u)&&!meineWahl(u.id));if(ou.length)h+=banner(ou.length>1?ou.length+' Umfragen warten auf deine Stimme.':'Neue Umfrage: «'+ou[0].frage+'»','Abstimmen','go:umfragen')}
  if(S.admin){const nl=S.leads.filter(l=>bewOf(l).status==='neu').length,cb=S.events.filter(e=>e.fuer==='admin'&&e.date===t).length;if(nl||cb)h+=banner([nl?nl+(nl>1?' neue Meldungen':' neue Meldung'):'',cb?cb+(cb>1?' Rückrufe':' Rückruf')+' für dich heute':''].filter(Boolean).join(' · '),'Ansehen',nl?'go:melden':'go:kalender')}if(S.admin){const pn=S.members.filter(m=>m.status==='pending').length;if(pn)h+=banner(pn+(pn>1?' neue Anmeldungen warten':' neue Anmeldung wartet')+' auf deine Freigabe.','Ansehen','go:team','warn')}
@@ -257,6 +256,7 @@ function vTeam(){
  const blk=S.members.filter(m=>m.status==='blocked');
  const stale=S.jobs.filter(j=>j.status==='angenommen'&&j.claimedAt&&Date.now()-new Date(j.claimedAt).getTime()>3*864e5);
  let h=backTo()+`<div class="ph"><div><h1>Team & Zugänge</h1><p>Nur für Admins sichtbar. Neue Konten sehen erst nach deiner Freigabe etwas.</p></div></div>`;
+ h+=teamStartCard()||`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Aufträge fürs Team</h2>${pill('freigegeben','ok')}</div><p class="meta">Seit ${esc(S.betrieb&&S.betrieb.teamSeit?fdate(dstr(new Date(S.betrieb.teamSeit))):'–')} · Unfallversicherung: ${esc(uvgOk()?S.betrieb.uvg.versicherer:'–')}</p><div class="row-btns"><button type="button" class="btn sec" data-act="teamzu">Aufträge pausieren</button><button type="button" class="btn ghost" data-act="uvgedit">Unfallversicherung</button></div></section>`;
  h+=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Neue Anmeldungen</h2>${pend.length?pill(pend.length+' offen','new'):''}</div>${pend.length?pend.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'Ohne Namen')}</b><small>${esc(m.email||'')} · ${esc(ago(m.createdAt))}</small></div><div class="row-btns"><button type="button" class="btn sm" data-act="approve" data-id="${esc(m.id)}">Freigeben</button><button type="button" class="btn sec sm danger" data-act="reject" data-id="${esc(m.id)}">Ablehnen</button></div></div>`).join(''):`<p class="meta">Keine offenen Anmeldungen. Schick deinen Leuten den Link zur App – sie erstellen dort selbst ein Konto, und du gibst es hier frei.</p>`}</section>`;
  h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Team</h2><div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Regeln</th><th class="r">In Arbeit</th><th class="r">Erledigt 7 T.</th><th class="r">Meldungen</th><th class="r">Gewonnen</th><th class="r">Provision</th><th></th></tr></thead><tbody>${actv.length?actv.map(m=>{const r=m.st;return `<tr><td class="nm" data-l="Person">${esc(m.name||'')}${m.role==='admin'?' '+pill('Admin','mine'):''}</td><td data-l="Regeln">${r.ok&&r.quiz?pill('bestanden','won'):m.role==='admin'?'–':r.ok?pill('Quiz fehlt','open'):pill('fehlt','lost')}</td><td class="r" data-l="In Arbeit">${r.bei}</td><td class="r" data-l="Erledigt 7 T.">${r.done}</td><td class="r" data-l="Meldungen">${r.leads}</td><td class="r" data-l="Gewonnen">${r.won}</td><td class="r" data-l="Provision">${chf(r.p.o)}${r.p.m?' + '+chf(r.p.m)+'/Mt.':''}</td><td class="r" data-l=""><button type="button" class="btn sec sm" data-act="member" data-id="${esc(m.id)}">Verwalten</button></td></tr>`}).join(''):'<tr><td colspan="8">Noch niemand freigegeben.</td></tr>'}</tbody></table></div></section>`;
  if(blk.length)h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Gesperrt</h2>${blk.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'')}</b><small>${esc(m.email||'')}</small></div><button type="button" class="btn sec sm" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button></div>`).join('')}</section>`;
@@ -700,7 +700,7 @@ async function act(a){
  if((k==='evdel'||k==='newsdel')&&!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent='Wirklich löschen? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return}
  a.disabled=true;
  try{
-  if(k==='claim'){if(startNoetig()){toast('Bitte zuerst das Start-Training abschliessen.');return go('heute')}if(!consented()){toast('Bitte zuerst die Regeln bestätigen.');return go('regeln')}if(myJobs().length>=LIMIT){toast(`Du hast schon ${LIMIT} Aufträge. Schliesse zuerst welche ab.`);return}
+  if(k==='claim'){if(startNoetig()){toast('Bitte zuerst das Start-Training abschliessen.');return go('heute')}if(!S.admin&&!teamOffen()){toast('Die Aufträge sind noch nicht freigeschaltet. '+firm().chef+' gibt Bescheid.');return}if(!consented()){toast('Bitte zuerst die Regeln bestätigen.');return go('regeln')}if(myJobs().length>=LIMIT){toast(`Du hast schon ${LIMIT} Aufträge. Schliesse zuerst welche ab.`);return}
    const ref=db.doc('jobs/'+id),s=await ref.get(),d=s.exists?s.data():null;if(!d||d.status!=='offen'){toast('Den hat gerade jemand anders genommen.');return}{const sp=await gesperrt(d.telefon);if(sp){toast('Diese Nummer steht auf der Sperrliste ('+(sp.grund||'gesperrt')+') – bitte nicht anrufen.');return}}
    try{await ref.update({status:'angenommen',assignee:S.me,claimedAt:now(),updatedAt:now()})}catch(err){if(err&&err.code==='not_granted'){toast('Den hat gerade jemand anders genommen.');return}throw err}await log('claim',`Auftrag «${d.betrieb}» angenommen`);if(lookNow()==='game')gameFx({kind:'start',t:'Mission gestartet',s:d.betrieb});else toast('Angenommen. Viel Erfolg beim Anruf!')}
   else if(k==='release'){const j=S.jobs.find(x=>x.id===id);await db.doc('jobs/'+id).update({status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()});await log('release',`Auftrag «${j?j.betrieb:''}» ${j&&j.assignee!==S.me?'freigegeben':'zurückgegeben'}`);toast('Der Auftrag ist wieder offen.')}
@@ -979,6 +979,8 @@ async function regelnProvUpdate(){const t=String(S.rules.text||''),neu=t.replace
 /* ---------- Aktionen der neuen Bereiche ---------- */
 async function act3(k,id,a){
  if(k==='profil'){openProfil();return true}
+ if(k==='uvgedit'){if(S.admin)openUvg();return true}
+ if(k==='teamauf'||k==='teamzu'){if(!S.admin)return true;a.disabled=true;try{await teamSetzen(k==='teamauf')}finally{a.disabled=false}return true}
  if(k==='look'){LS.set('look',id==='klassisch'?'klassisch':'game');applyLook();render();if(id!=='klassisch')gameFx({kind:'start',t:'Game-Look an',s:'Viel Erfolg da draussen!'});return true}
  if(k==='praesan'){openPraes();return true}
  if(k==='praesaus'){a.disabled=true;try{await praesAus()}finally{a.disabled=false}return true}
@@ -1052,6 +1054,32 @@ function startBind(){document.querySelectorAll('.svid video').forEach(v=>{if(v.d
   try{await db.doc('consent/'+S.me).set({start:{...(startC().start||{}),[k]:now()}},{merge:true});LS.del(LK);gameFx({kind:'start',t:'Video geschafft',s:START_VIDEOS[k].t,toast:'Video angeschaut. Weiter geht’s!'})}catch(e){done=false;toast(errMsg(e))}});
  v.addEventListener('webkitendfullscreen',()=>{})})}
 
+/* ---------- Team-Start: Freigabe der Aufträge und Checkliste ---------- */
+const teamOffen=()=>!!(S.betrieb&&S.betrieb.teamAktiv);
+const uvgOk=()=>!!(S.betrieb&&S.betrieb.uvg&&S.betrieb.uvg.versicherer&&S.betrieb.uvg.ab);
+function teamCheck(){const act=(S.members||[]).filter(m=>m.status==='active'&&m.role!=='admin'),st=act.filter(m=>startDone(m.id)).length,vt=act.filter(m=>m.vertragAm).length;
+ return[{k:'uvg',t:'Unfallversicherung (Berufsunfall) abgeschlossen',ok:uvgOk(),s:uvgOk()?`${S.betrieb.uvg.versicherer}, gültig ab ${fdate(S.betrieb.uvg.ab)}`:'Pflicht, bevor jemand für dich anruft. Offerten über Gryps sind angefragt.',btn:`<button type="button" class="btn sec sm" data-act="uvgedit">${uvgOk()?'Ändern':'Eintragen'}</button>`},
+  {k:'regeln',t:'Regeln mit neuer Provision',ok:!!S.rules&&!regelnAlt(),s:regelnAlt()?'Der Abschnitt «Provision» nennt noch 50 % vom Preis.':'Aktuell.',btn:regelnAlt()?`<button type="button" class="btn sec sm" data-act="regelnprov">Aktualisieren</button>`:''},
+  {k:'start',t:'Start-Training im Team',ok:act.length>0&&st===act.length,s:act.length?`${st} von ${act.length} abgeschlossen`:'Noch niemand freigegeben.',btn:''},
+  {k:'vertrag',t:'Rahmenverträge unterschrieben',ok:act.length>0&&vt===act.length,s:act.length?`${vt} von ${act.length} eingetragen (Team & Zugänge)`:'–',btn:''}]}
+function teamStartCard(){if(!S.admin)return '';const l=teamCheck(),offen=teamOffen();
+ if(offen&&l.every(x=>x.ok))return '';
+ return `<section class="card tstart" style="margin-bottom:14px"><div class="ch"><h2>Team-Start</h2>${offen?pill('Aufträge freigegeben','ok'):pill('Aufträge gesperrt','warn')}</div><p class="meta">Das Team kann sich anmelden und das Start-Training machen. Aufträge annehmen geht erst, wenn du freigibst.</p>
+ <ul class="tcl">${l.map(x=>`<li class="${x.ok?'ok':''}"><span class="tci">${x.ok?ic('check'):''}</span><div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>${x.btn}</li>`).join('')}</ul>
+ <div class="row-btns">${offen?`<button type="button" class="btn sec" data-act="teamzu">Aufträge pausieren</button>`:`<button type="button" class="btn" data-act="teamauf"${uvgOk()?'':' disabled'}>Aufträge fürs Team freigeben</button>`}</div>${!offen&&!uvgOk()?'<p class="hint">Freigeben geht, sobald die Unfallversicherung eingetragen ist.</p>':''}</section>`}
+function teamZuBanner(){if(S.admin||teamOffen())return '';return `<div class="praes off"><span class="dot"></span><div class="pt"><b>Bald geht’s los</b><small>${esc(firm().chef)} schaltet die Aufträge frei, sobald alles bereit ist. Bis dahin kannst du dich mit der Gesprächshilfe vorbereiten.</small></div></div>`}
+function openUvg(){const u=(S.betrieb&&S.betrieb.uvg)||{};openSheet({title:'Unfallversicherung',submit:'Speichern',body:`<p class="shsub">Trag die Police ein, sobald du sie hast. Erst dann kannst du die Aufträge fürs Team freigeben.</p>
+ <label class="f"><span>Versicherer *</span><input name="v" id="u_v" required maxlength="60" value="${esc(u.versicherer||'')}" placeholder="z. B. Mobiliar"></label>
+ <div class="f2"><label class="f"><span>Gültig ab *</span><input type="date" name="a" id="u_a" required value="${esc(u.ab||'')}"></label><label class="f"><span>Policen-Nr. (nur für Admins sichtbar)</span><input name="p" id="u_p" maxlength="40" value="${esc((S.betriebIntern&&S.betriebIntern.police)||'')}"></label></div>
+ <label class="check"><input type="checkbox" name="bu" id="u_bu" required${u.versicherer?' checked':''}><span>Die Police deckt Berufsunfälle aller Mitarbeitenden (UVG).</span></label>`,
+ onSubmit:async f=>{const E=f.elements,v=E.v.value.trim(),a=E.a.value;if(!v||!a||!E.bu.checked){toast('Bitte Versicherer, Datum und Häkchen angeben.');return false}
+  await db.doc('config/betrieb').set({uvg:{versicherer:v,ab:a},updatedAt:now()},{merge:true});await db.doc('intern/_betrieb').set({police:E.p.value.trim(),updatedAt:now()},{merge:true});
+  await logA('uvg',`Unfallversicherung eingetragen: ${v}, ab ${fdate(a)}`);toast('Gespeichert.')}})}
+async function teamSetzen(auf){if(auf&&!uvgOk()){toast('Zuerst die Unfallversicherung eintragen.');return}
+ await db.doc('config/betrieb').set({teamAktiv:!!auf,teamSeit:now(),updatedAt:now()},{merge:true});
+ if(auf){await log('team','hat die Aufträge fürs Team freigeschaltet – los geht’s!');gameFx({kind:'rang',t:'Los geht’s!',s:'Die Aufträge sind fürs Team freigeschaltet.',toast:'Aufträge fürs Team freigegeben.'})}
+ else{await logA('team','Aufträge fürs Team pausiert');toast('Aufträge pausiert. Das Team kann gerade nichts annehmen.')}}
+
 /* ---------- Navigation & Darstellung ---------- */
 function fromHash(){const h=(location.hash||'').slice(1);return VIEWS[h]?h:'heute'}
 function go(v){if(v==='news')S.seenBefore=LS.get('seenNews','');if(location.hash!=='#'+v){try{location.hash=v}catch(e){S.view=v;render();window.scrollTo(0,0)}}else{S.view=v;render();window.scrollTo(0,0)}}
@@ -1108,6 +1136,8 @@ function start(backend){
  watch(db.collection('stats'),d=>{S.statsAll=d;const wk=isoWeek(new Date());S.stats=d.filter(x=>x.woche===wk);rangCheck()},null,()=>{S.statsLoaded=true;rangCheck()});
  watch(db.collection('profil'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.profil=m});
  watchDoc(db.doc('config/praesenz'),d=>{S.praes=d||{}});
+ watchDoc(db.doc('config/betrieb'),d=>{S.betrieb=d||{}});
+ if(S.admin)watchDoc(db.doc('intern/_betrieb'),d=>{S.betriebIntern=d||{}});
  watchDoc(db.doc('config/raenge'),d=>{S.raenge=d;S.raengeLoaded=true;rangCheck()});
  watchDoc(db.doc('config/provision'),d=>{S.provCfg=d;S.provLoaded=true});
  watchDoc(db.doc('config/teamtopf'),d=>{S.topf=d;S.topfExists=!!d;S.topfLoaded=true});

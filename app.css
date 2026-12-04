@@ -560,3 +560,16 @@ body.startlock main{padding-bottom:40px}
 :root[data-look=game] .step.cur{border-color:#ff4fa3}
 :root[data-look=game] .step.ok .stn{background:#1fbf93;color:#06261d}
 :root[data-look=game] .avt{box-shadow:0 0 0 1px #3b3180,0 0 0 3px var(--surface)}
+/* Team-Start */
+.pill.ok{background:var(--okBg);color:var(--ok)}
+.pill.warn{background:var(--amberBg);color:#9a5b00}
+:root[data-look=game] .pill.warn{color:#ffd23f}
+.tcl{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px}
+.tcl li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.tcl li>div{flex:1 1 auto;min-width:0}
+.tcl li b{display:block;font-size:14.5px;line-height:1.3}
+.tcl li small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+.tci{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+.tcl li.ok .tci{background:var(--ok);border-color:var(--ok);color:#fff}
+.tci .ic{width:14px;height:14px}
+.tcl .btn{flex:0 0 auto}
