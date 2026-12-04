@@ -130,9 +130,19 @@ service cloud.firestore {
     }
 
     // Wochenzahlen für die Rangliste: Dokument «Woche_Person»; jede Person zählt nur ihre eigenen.
+    // Punkte zählen für den Rang und damit für die Provision: pro Schreibvorgang höchstens +1 Anruf bzw. +1 Meldung,
+    // Abschlüsse zählen nur Admins.
+    function statOk(alt) {
+      return newData().keys().hasOnly(['uid', 'woche', 'anrufe', 'meldungen', 'gewonnen', 'at'])
+        && newData().get('anrufe', 0) is int && newData().get('meldungen', 0) is int
+        && newData().get('anrufe', 0) - alt.get('anrufe', 0) >= 0 && newData().get('anrufe', 0) - alt.get('anrufe', 0) <= 1
+        && newData().get('meldungen', 0) - alt.get('meldungen', 0) >= 0 && newData().get('meldungen', 0) - alt.get('meldungen', 0) <= 1
+        && newData().get('gewonnen', 0) == alt.get('gewonnen', 0);
+    }
     match /stats/{id} {
       allow read: if isActive();
-      allow create, update: if isAdmin() || (isActive() && newData().uid == myUid() && id == newData().woche + '_' + myUid());
+      allow create: if isAdmin() || (isActive() && newData().uid == myUid() && id == newData().woche + '_' + myUid() && statOk({}));
+      allow update: if isAdmin() || (isActive() && resource.data.uid == myUid() && newData().uid == myUid() && id == newData().woche + '_' + myUid() && statOk(resource.data));
       allow delete: if isAdmin();
     }
 

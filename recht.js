@@ -4,7 +4,7 @@
    Vorlagen nach Schweizer Recht (OR, AHVG, UVG, UWG, DSG). Keine Rechtsberatung: vor dem ersten
    Einsatz von einer Fachperson (Treuhand, Anwalt) prüfen lassen. */
 window.KABRA_RECHT = {
-  version: '2026-12-04',
+  version: '2026-12-04b',
   docs: [
     {
       id: 'reglement', titel: 'Provisionsreglement und Team-Topf', kurz: 'Wie die Provision gerechnet wird, was in den Team-Topf geht und wann ausbezahlt wird.', fuer: 'team', bestaetigen: true,
@@ -22,30 +22,40 @@ Für jedes Geschäft, in dieser Reihenfolge:
 - **minus MWST**, falls {FIRMA} MWST-pflichtig ist. Aktuell: {MWST_TEXT}
 - **minus direkte Kosten**, die nur für diesen Auftrag anfallen und belegt sind (z. B. gekaufte Bilder oder Schriften, Fremdleistungen, Druckkosten). Die eigene Arbeitszeit von {FIRMA} ist keine solche Kost.
 - = **Nettoerlös**
-- **{TOPF} % davon gehen in den Team-Topf** (Ziffer 6).
+- **{TOPF} % davon gehen in den Team-Topf** (Ziffer 7).
 - = **Provisionsbasis**
-- Davon erhältst du **{ANTEIL} % bei einmaligen Verkäufen** und **{ABOANTEIL} % bei Abos**. Der Rest bleibt bei {FIRMA} für Umsetzung, Verwaltung, Arbeitgeberbeiträge und Risiko.
+- Davon erhältst du bei einmaligen Verkäufen:
+- **{ERSTER} % auf deinen allerersten Abschluss**
+- danach den **Satz deines Rangs**: {RANG_SAETZE}
+- **Rang-Bonus** auf den ersten Abschluss, den du in einem neuen Rang machst: {RANG_BONUS}
+- Massgebend ist dein Rang in der Woche des Abschlusses (Punkte bis und mit dieser Woche). Gilt für einen Abschluss mehr als ein Satz, gilt der höchste.
+- Bei Abos erhältst du **{ABOANTEIL} %**. Der Rest bleibt bei {FIRMA} für Umsetzung, Verwaltung, Arbeitgeberbeiträge und Risiko.
 
 Beispiel mit den aktuellen Sätzen: Website für CHF {BSP_PREIS}, direkte Kosten CHF {BSP_KOSTEN}.
-= Nettoerlös CHF {BSP_NETTO} → Team-Topf CHF {BSP_TOPF} → Provisionsbasis CHF {BSP_BASIS} → deine Provision CHF {BSP_DU} brutto.
+= Nettoerlös CHF {BSP_NETTO} → Team-Topf CHF {BSP_TOPF} → Provisionsbasis CHF {BSP_BASIS} → deine Provision CHF {BSP_DU} brutto als erster Abschluss ({ERSTER} %), danach ab CHF {BSP_DU2} ({BASIS} %).
 
-## 3. Abos
+## 3. Punkte und Rang
+- Punkte gibt es für Anrufe (1), Meldungen (5) und Abschlüsse (20). Sie entstehen automatisch in der Team-App.
+- Wer Zahlen in der App manipuliert, hat keinen Anspruch auf einen dadurch erhöhten Satz. Im Zweifel gelten die überprüfbaren Zahlen (bearbeitete Aufträge, Meldungen, Abschlüsse).
+- {FIRMA} kann die Sätze je Rang erhöhen. Senkungen gelten nach Ziffer 9.
+
+## 4. Abos
 - Abos (z. B. Website-Betreuung) werden gleich gerechnet, für jede bezahlte Monatsrate, mit {ABOANTEIL} %.
 - Provision gibt es {ABOMONATE_TEXT}.
 - Der Anspruch entsteht mit jeder Rate, die der Kunde bezahlt (Art. 322b Abs. 2 OR). Das gilt auch nach dem Ende des Arbeitsverhältnisses für Abos, die während des Arbeitsverhältnisses abgeschlossen wurden.
 
-## 4. Wann die Provision entsteht und ausbezahlt wird
+## 5. Wann die Provision entsteht und ausbezahlt wird
 - Bei einmaligen Verkäufen entsteht der Anspruch, sobald der Vertrag mit dem Kunden gültig abgeschlossen ist (Art. 322b Abs. 1 OR). Abgerechnet wird im Monat des Abschlusses.
 - Bezahlt der Kunde nicht oder nur teilweise, oder wird der Auftrag ohne Verschulden von {FIRMA} nicht ausgeführt, fällt die Provision ganz oder anteilig weg (Art. 322b Abs. 3 OR). Bereits ausbezahlte Provision wird mit späteren Provisionen verrechnet.
 - Die Provision eines Monats wird bis zum 10. des Folgemonats überwiesen.
 
-## 5. Brutto und Netto
+## 6. Brutto und Netto
 - Die Provision ist dein **Bruttolohn**. Darin ist die Ferienentschädigung enthalten ({FERIEN} %, bei Anspruch auf 5 Wochen 10.64 %); sie steht auf jeder Abrechnung separat.
 - Vom Bruttolohn werden abgezogen: AHV/IV/EO {AHV} % und ALV {ALV} %, die Prämie für den Nichtberufsunfall (falls du 8 Stunden oder mehr pro Woche arbeitest) und die Quellensteuer (falls geschuldet). Was übrig bleibt, ist dein **Nettolohn**.
 - Bei einem Jahreslohn bis CHF 2'500 bei {FIRMA} werden AHV-Beiträge nur auf deinen Wunsch abgerechnet. Details stehen im Merkblatt «Lohn, AHV und Steuern».
 - Die Arbeitgeberbeiträge bezahlt {FIRMA} zusätzlich. Sie werden nie von deinem Lohn abgezogen.
 
-## 6. Team-Topf
+## 7. Team-Topf
 > Jeder einzelne Rappen im Team-Topf wird nur für Zwecke verwendet, die dem Team zugutekommen.
 - **Woher:** {TOPF} % von jedem Nettoerlös, bevor die Provision verteilt wird – bei allen Abschlüssen, auch bei denen des Inhabers.
 - **Wofür:** für die nächsten Projekte des Teams, zum Beispiel Werkzeuge und Weiterbildung, Teamanlässe oder Prämien. Nie für private Ausgaben des Inhabers.
@@ -53,11 +63,11 @@ Beispiel mit den aktuellen Sätzen: Website für CHF {BSP_PREIS}, direkte Kosten
 - Der Team-Topf gehört {FIRMA} und wird getrennt vom übrigen Geld geführt (eigenes Konto oder eigene Buchhaltungsposition). Einzelne Personen haben keinen persönlichen Anspruch auf eine Auszahlung. Prämien aus dem Team-Topf sind Lohn und werden mit den üblichen Abzügen ausbezahlt.
 - Wird der Team-Topf aufgelöst oder stellt {FIRMA} den Betrieb ein, wird der Rest an die Mitarbeitenden verteilt, die in den letzten 12 Monaten Provision erhalten haben – im Verhältnis zu ihrer Provision in dieser Zeit.
 
-## 7. Abrechnung und Einsicht
+## 8. Abrechnung und Einsicht
 - Du bekommst jeden Monat eine schriftliche Abrechnung mit allen Geschäften, Preisen, Abzügen und dem Anteil für den Team-Topf (Art. 322c OR). Du siehst sie in der Team-App unter «Provision».
 - Du kannst die Belege einsehen, die für die Abrechnung nötig sind. Fehler werden in der nächsten Abrechnung korrigiert.
 
-## 8. Änderungen
+## 9. Änderungen
 - Änderungen dieses Reglements werden in der Team-App angekündigt. Änderungen zu deinen Ungunsten gelten frühestens nach Ablauf deiner Kündigungsfrist und nur für Geschäfte, die danach gemeldet werden.`
     },
     {
@@ -136,7 +146,7 @@ Bankverbindung (IBAN): ____________________________________________
 
 ## 4. Lohn
 - Der Lohn besteht aus Provision nach dem **Provisionsreglement (Anhang 1)**. Es ist Teil dieses Vertrags.
-- Kurz: Vom Verkaufspreis gehen die MWST (falls geschuldet) und die direkten Kosten des Auftrags weg. Davon kommen {TOPF} % in den Team-Topf. Vom Rest erhält der/die Mitarbeiter/in {ANTEIL} % bei Verkäufen und {ABOANTEIL} % bei Abos.
+- Kurz: Vom Verkaufspreis gehen die MWST (falls geschuldet) und die direkten Kosten des Auftrags weg. Davon kommen {TOPF} % in den Team-Topf. Vom Rest erhält der/die Mitarbeiter/in bei Verkäufen {ERSTER} % auf den allerersten Abschluss, danach den Satz seines/ihres Rangs (ab {BASIS} %), und {ABOANTEIL} % bei Abos.
 - Die Parteien vereinbaren den reinen Provisionslohn ausdrücklich schriftlich. Es gibt keinen Fixlohn.
 - Die Provision ist Bruttolohn. Abgezogen werden die Arbeitnehmerbeiträge an die Sozialversicherungen und, falls geschuldet, die Quellensteuer (**Merkblatt, Anhang 2**). Die Arbeitgeberbeiträge bezahlt der Arbeitgeber.
 - Der Lohn wird monatlich abgerechnet und bis zum 10. des Folgemonats überwiesen. Ende Jahr erhält der/die Mitarbeiter/in einen Lohnausweis.
@@ -181,7 +191,7 @@ Bankverbindung (IBAN): ____________________________________________
 - Die Daten der App liegen in einer Datenbank in Zürich. Für Anmeldung und Mitteilungen nutzt die App Dienste von Google (Firebase).
 
 ## 13. Schluss
-- Änderungen und Ergänzungen dieses Vertrags brauchen die Schriftform. Für Änderungen des Provisionsreglements gilt dessen Ziffer 8.
+- Änderungen und Ergänzungen dieses Vertrags brauchen die Schriftform. Für Änderungen des Provisionsreglements gilt dessen Ziffer 9.
 - Im Übrigen gilt das Obligationenrecht (Art. 319 ff. OR). Ist eine Bestimmung ungültig, gelten die übrigen weiter.
 - Der Rahmenvertrag wird zweimal ausgefertigt. Jede Seite erhält ein unterschriebenes Exemplar. Anhang 1: Provisionsreglement. Anhang 2: Merkblatt «Lohn, AHV und Steuern».
 
