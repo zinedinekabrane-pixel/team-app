@@ -37,4 +37,14 @@ const umfrageAbgelaufen = (u, datum) => !!u && u.offen !== false && !!u.endet &&
 const textHinweis = (h, id) => ({ title: h.titel || 'Erinnerung', body: String(h.text || ''), url: './#heute', tag: 'hinweis-' + id });
 const textUmfrage = (u, id) => ({ title: 'Umfrage: ' + (u.frage || ''), body: (u.optionen || []).join(' · ') || 'Jetzt abstimmen', url: './#umfragen', tag: 'umfrage-' + id });
 const textTermin = ev => ({ title: (ev.time ? ev.time + ' · ' : 'Heute · ') + (ev.title || 'Termin'), body: [ev.time ? 'Beginnt um ' + ev.time + ' Uhr' : 'Ganztägig', ev.ort, ev.notiz].filter(Boolean).join(' · '), url: './#kalender', tag: 'ev-' + (ev.id || ''), ttl: 3600 });
-module.exports = { OWNER, lokal, vorlaufVon, faellig, admins, empfaenger, willMitteilung, tokenUngueltig, daten, textMeldung, textAnmeldung, textNews, istAuftragsAktivitaet, textAuftraege, textTermin, zaehlen, umfrageAbgelaufen, textUmfrage, textHinweis };
+/* Chat: wer bekommt eine Mitteilung? Zu zweit die andere Person, im Team-Chat nur wer mit @Vorname erwähnt ist */
+const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const erwaehnt = (text, name) => { const v = String(name || '').trim().split(/\s+/)[0]; return !!v && new RegExp('(^|[^\\p{L}\\d])@' + reEsc(v) + '(?![\\p{L}\\d])', 'iu').test(String(text || '')) };
+function chatEmpfaenger(m, cid, ms) {
+  if (!m || !m.by) return [];
+  const aktiv = new Map((ms || []).map(x => [x.id, x]));
+  const roh = cid === 'team' ? (Array.isArray(m.erw) ? m.erw : []).filter(u => aktiv.has(u) && erwaehnt(m.text, aktiv.get(u).name)) : String(cid || '').split('~');
+  return [...new Set(roh)].filter(u => u && u !== m.by && aktiv.has(u));
+}
+const textChat = (m, von, cid) => ({ title: cid === 'team' ? (von || 'Jemand') + ' im Team-Chat' : (von || 'Neue Nachricht'), body: String((m && m.text) || ''), url: './#chat/' + cid, tag: 'chat-' + cid });
+module.exports = { OWNER, lokal, vorlaufVon, faellig, admins, empfaenger, willMitteilung, tokenUngueltig, daten, textMeldung, textAnmeldung, textNews, istAuftragsAktivitaet, textAuftraege, textTermin, zaehlen, umfrageAbgelaufen, textUmfrage, textHinweis, erwaehnt, chatEmpfaenger, textChat };

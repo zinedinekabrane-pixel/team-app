@@ -137,6 +137,44 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Chat. Eine Nachricht: Absender, Text (1–1000 Zeichen), Zeit, erwähnte Personen (höchstens 20).
+    function chatNachricht() {
+      return newData().keys().hasOnly(['by', 'text', 'at', 'erw'])
+        && newData().by == myUid()
+        && newData().text is string && newData().text.size() >= 1 && newData().text.size() <= 1000
+        && newData().at is string && newData().at.size() <= 40
+        && newData().get('erw', []) is list && newData().get('erw', []).size() <= 20;
+    }
+    function aktivesMitglied(u) {
+      let p = /databases/$(database)/documents/members/$(u);
+      return exists(p) && get(p).data.status == 'active';
+    }
+    // Team-Chat: alle Freigegebenen lesen und schreiben; löschen: die eigene Nachricht, Admins jede.
+    match /teamchat/{id} {
+      allow read: if isActive();
+      allow create: if isActive() && chatNachricht();
+      allow delete: if isAdmin() || (isActive() && resource.data.by == myUid());
+    }
+    // Nachrichten zu zweit: ID = beide Konto-IDs mit «~». Nur die zwei Beteiligten lesen und schreiben – auch Admins nicht.
+    match /direkt/{cid} {
+      allow read: if isActive() && myUid() in resource.data.mit;
+      allow create: if isActive()
+        && newData().keys().hasOnly(['mit', 'zuletzt', 'at'])
+        && newData().mit is list && newData().mit.size() == 2 && myUid() in newData().mit
+        && cid == newData().mit[0] + '~' + newData().mit[1]
+        && aktivesMitglied(newData().mit[0]) && aktivesMitglied(newData().mit[1])
+        && newData().zuletzt.by == myUid() && newData().zuletzt.text is string && newData().zuletzt.text.size() <= 120;
+      allow update: if isActive() && myUid() in resource.data.mit
+        && changedOnly(['zuletzt', 'at'])
+        && newData().zuletzt.by == myUid() && newData().zuletzt.text is string && newData().zuletzt.text.size() <= 120;
+      match /nachrichten/{mid} {
+        allow read: if isActive() && myUid() in cid.split('~');
+        allow create: if isActive() && myUid() in cid.split('~') && chatNachricht()
+          && existsAfter(/databases/$(database)/documents/direkt/$(cid));
+        allow delete: if isActive() && resource.data.by == myUid();
+      }
+    }
+
     match /news/{id} {
       allow read: if isActive();
       allow write: if isAdmin();
@@ -227,8 +265,8 @@ service cloud.firestore {
         allow create, update: if isActive() && myUid() == uid
           && newData().keys().hasOnly(['wahl', 'uid', 'at'])
           && newData().uid == myUid()
-          && newData().wahl is list && newData().wahl.size() >= 1 && newData().wahl.size() <= 6
-          && newData().wahl.hasOnly([0, 1, 2, 3, 4, 5])
+          && newData().wahl is list && newData().wahl.size() >= 1 && newData().wahl.size() <= 8
+          && newData().wahl.hasOnly([0, 1, 2, 3, 4, 5, 6, 7])
           && umfrage(id).offen == true
           && (umfrage(id).mehrfach == true || newData().wahl.size() == 1);
         allow delete: if isAdmin();

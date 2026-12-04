@@ -60,6 +60,17 @@ exports.neuerHinweis = onDocumentCreated('hinweise/{id}', async ev => {
   const aktiv = new Set((await aktive()).map(m => m.id));
   await senden(h.an.filter(u => aktiv.has(u)), L.textHinweis(h, ev.params.id), 'news');
 });
+/* Chat: Mitteilung bei Nachrichten zu zweit und bei @Erwähnung im Team-Chat */
+exports.chatTeam = onDocumentCreated('teamchat/{id}', async ev => {
+  const m = ev.data && ev.data.data(); if (!m || !Array.isArray(m.erw) || !m.erw.length) return;
+  const ms = await aktive(), von = ms.find(x => x.id === m.by);
+  await senden(L.chatEmpfaenger(m, 'team', ms), L.textChat(m, von && von.name, 'team'), 'chat');
+});
+exports.chatDirekt = onDocumentCreated('direkt/{cid}/nachrichten/{id}', async ev => {
+  const m = ev.data && ev.data.data(); if (!m) return;
+  const ms = await aktive(), von = ms.find(x => x.id === m.by);
+  await senden(L.chatEmpfaenger(m, ev.params.cid, ms), L.textChat(m, von && von.name, ev.params.cid), 'chat');
+});
 /* Stimmen auszählen: das Team sieht nur die Zahlen, nie wer was gewählt hat */
 exports.umfrageZaehlen = onDocumentWritten('umfragen/{id}/stimmen/{uid}', async ev => {
   const ref = db.doc(`umfragen/${ev.params.id}`);
