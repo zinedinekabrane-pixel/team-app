@@ -9,7 +9,7 @@ window.KABRA_RECHT = {
     {
       id: 'reglement', titel: 'Provisionsreglement und Team-Topf', kurz: 'Wie die Provision gerechnet wird, was in den Team-Topf geht und wann ausbezahlt wird.', fuer: 'team', bestaetigen: true,
       text: `# Provisionsreglement
-Anhang 1 zum Arbeitsvertrag · {FIRMA} · Stand {STAND}
+Anhang 1 zum Rahmenvertrag · {FIRMA} · Stand {STAND}
 
 ## 1. Wofür es Provision gibt
 - Für Geschäfte mit Betrieben, die du über einen Auftrag in der Team-App kontaktiert und in der App gemeldet hast – wenn {FIRMA} mit dem Betrieb innert 6 Monaten nach deiner Meldung einen Vertrag abschliesst.
@@ -63,7 +63,11 @@ Beispiel mit den aktuellen Sätzen: Website für CHF {BSP_PREIS}, direkte Kosten
     {
       id: 'merkblatt', titel: 'Lohn, AHV und Steuern', kurz: 'Brutto und Netto einfach erklärt: was abgezogen wird und was du selbst erledigst.', fuer: 'team', bestaetigen: true,
       text: `# Lohn, AHV und Steuern – kurz erklärt
-Merkblatt (Anhang 2 zum Arbeitsvertrag) · {FIRMA} · Stand {STAND}
+Merkblatt (Anhang 2 zum Rahmenvertrag) · {FIRMA} · Stand {STAND}
+
+## Frei mitmachen
+- Ob, wann und wie viel du arbeitest, entscheidest du selbst. Du kannst jederzeit pausieren oder aufhören.
+- Verdienst du bei {FIRMA} höchstens CHF 2'500 im Jahr, hast du keine Lohnabzüge und keinen Aufwand. Du gibst den Lohn einfach in deiner Steuererklärung an.
 
 ## Brutto und Netto
 - Deine Provision ist dein **Bruttolohn**. **Netto** ist, was nach den Abzügen auf dein Konto kommt – wie bei jedem Lohn.
@@ -100,9 +104,9 @@ Beispiel mit AHV-Abzug: Provision brutto CHF {BSP_DU}
 - {INHABER}, {TEL}. Offizielle Auskünfte geben die AHV-Ausgleichskasse (SVA St. Gallen) und das Steueramt deines Kantons.`
     },
     {
-      id: 'vertrag', titel: 'Arbeitsvertrag (Muster)', kurz: 'Der Vertrag, den du mit {FIRMA} auf Papier unterschreibst.', fuer: 'team', bestaetigen: true,
-      text: `# Arbeitsvertrag
-Telefonakquise in Teilzeit mit Provisionslohn
+      id: 'vertrag', titel: 'Rahmenvertrag (Muster)', kurz: 'Der Vertrag ohne Arbeitspflicht, den du mit {FIRMA} auf Papier unterschreibst.', fuer: 'team', bestaetigen: true,
+      text: `# Rahmenvertrag für Gelegenheitsarbeit
+Telefonakquise auf Provision, ohne Arbeitspflicht (Arbeitsvertrag nach Art. 319 ff. OR)
 
 Zwischen **{INHABER}**, Inhaber von {FIRMA}, {ADRESSE} {ORT}
 – nachfolgend «Arbeitgeber» –
@@ -113,10 +117,11 @@ Staatsangehörigkeit / Bewilligung: ______________________
 Bankverbindung (IBAN): ____________________________________________
 – nachfolgend «Mitarbeiter/in» –
 
-## 1. Beginn, Probezeit, Kündigung
-- Das Arbeitsverhältnis beginnt am **{BEGINN}** und gilt auf unbestimmte Zeit.
-- Die ersten **{PROBE}** sind Probezeit. In der Probezeit können beide Seiten mit einer Frist von 7 Tagen kündigen.
-- Danach gelten die gesetzlichen Fristen (Art. 335c OR): im 1. Dienstjahr 1 Monat, im 2. bis 9. Dienstjahr 2 Monate, danach 3 Monate, jeweils auf das Ende eines Monats. Gekündigt wird schriftlich.
+## 1. Freiwillig mitmachen, Beginn, Ende
+- **Keine Arbeitspflicht:** Der/die Mitarbeiter/in entscheidet selbst, ob, wann und wie viel er/sie arbeitet. Er/sie kann jeden Auftrag ablehnen, jederzeit pausieren und muss keine Mindestzahl an Anrufen erreichen.
+- Der Arbeitgeber muss keine bestimmte Menge an Aufträgen anbieten. Ein Arbeitsverhältnis besteht jeweils für die Aufträge, die der/die Mitarbeiter/in in der App annimmt.
+- Dieser Rahmenvertrag gilt ab **{BEGINN}** auf unbestimmte Zeit. Beide Seiten können ihn jederzeit schriftlich beenden (E-Mail genügt). Wo das Gesetz bei regelmässiger Arbeit Kündigungsfristen vorschreibt (Art. 335c OR), gelten diese.
+- Bei einem Ende gibt der/die Mitarbeiter/in angenommene Aufträge zurück oder schliesst sie ab. Provision für gemeldete Geschäfte bleibt nach dem Provisionsreglement geschuldet.
 
 ## 2. Aufgaben
 - Der/die Mitarbeiter/in ruft Betriebe an, die der Arbeitgeber in der Team-App als Aufträge bereitstellt, stellt die Leistungen von {FIRMA} vor (z. B. Websites, Website-Betreuung, Google-Profil) und meldet Interesse, Infowünsche und Abschlüsse in der App.
@@ -124,7 +129,7 @@ Bankverbindung (IBAN): ____________________________________________
 - Der/die Mitarbeiter/in hält sich an die Weisungen des Arbeitgebers (Art. 321d OR), insbesondere an die Regeln und die Gesprächshilfe in der Team-App.
 
 ## 3. Arbeitszeit, Arbeitsort, Arbeitsmittel
-- Teilzeit. Der/die Mitarbeiter/in teilt die Arbeitszeit selbst ein. Richtwert: **{STUNDEN} Stunden pro Woche**. Angerufen wird nur zu den Zeiten, die in den Regeln stehen.
+- Die Arbeitszeit ist frei. Angerufen wird nur zu den Zeiten, die in den Regeln stehen.
 - Gearbeitet wird von zu Hause oder einem anderen geeigneten Ort aus.
 - Der/die Mitarbeiter/in benutzt das eigene Handy. Die Nutzung des Geräts ist mit dem Lohn abgegolten (Art. 327 Abs. 2 OR).
 - Notwendige Auslagen ersetzt der Arbeitgeber (Art. 327a OR): {SPESEN}
@@ -132,7 +137,7 @@ Bankverbindung (IBAN): ____________________________________________
 ## 4. Lohn
 - Der Lohn besteht aus Provision nach dem **Provisionsreglement (Anhang 1)**. Es ist Teil dieses Vertrags.
 - Kurz: Vom Verkaufspreis gehen die MWST (falls geschuldet) und die direkten Kosten des Auftrags weg. Davon kommen {TOPF} % in den Team-Topf. Vom Rest erhält der/die Mitarbeiter/in {ANTEIL} % bei Verkäufen und {ABOANTEIL} % bei Abos.
-- Die Parteien vereinbaren den reinen Provisionslohn ausdrücklich schriftlich. Der Arbeitgeber stellt laufend genügend Aufträge bereit.
+- Die Parteien vereinbaren den reinen Provisionslohn ausdrücklich schriftlich. Es gibt keinen Fixlohn.
 - Die Provision ist Bruttolohn. Abgezogen werden die Arbeitnehmerbeiträge an die Sozialversicherungen und, falls geschuldet, die Quellensteuer (**Merkblatt, Anhang 2**). Die Arbeitgeberbeiträge bezahlt der Arbeitgeber.
 - Der Lohn wird monatlich abgerechnet und bis zum 10. des Folgemonats überwiesen. Ende Jahr erhält der/die Mitarbeiter/in einen Lohnausweis.
 
@@ -145,8 +150,8 @@ Bankverbindung (IBAN): ____________________________________________
 - Weil die Arbeitszeit unregelmässig ist, wird der Ferienlohn mit dem Lohn ausbezahlt: **{FERIEN} %**. Er ist in der Provision enthalten und wird auf jeder Abrechnung separat ausgewiesen. Die Ferien sind trotzdem zu beziehen.
 
 ## 7. Verhinderung
-- Ist der/die Mitarbeiter/in ohne eigenes Verschulden an der Arbeit verhindert (z. B. Krankheit, Unfall), gilt Art. 324a OR. Massgebend ist der durchschnittliche Lohn der letzten 12 Monate (oder der kürzeren Dauer des Arbeitsverhältnisses).
-- Eine Verhinderung wird sofort gemeldet; ab dem 3. Tag mit Arztzeugnis.
+- Für die Lohnfortzahlung bei Krankheit oder Unfall gilt Art. 324a OR, soweit seine Voraussetzungen erfüllt sind. Massgebend ist der durchschnittliche Lohn der letzten 12 Monate.
+- Wer angenommene Aufträge wegen Krankheit nicht erledigen kann, gibt sie in der App zurück.
 
 ## 8. Versicherungen
 - Der Arbeitgeber versichert den/die Mitarbeiter/in gegen Berufsunfall (UVG). Ab 8 Stunden pro Woche ist auch der Nichtberufsunfall versichert; diese Prämie trägt der/die Mitarbeiter/in (Lohnabzug). Unter 8 Stunden pro Woche läuft die Unfalldeckung für die Freizeit über die eigene Krankenkasse.
@@ -178,7 +183,7 @@ Bankverbindung (IBAN): ____________________________________________
 ## 13. Schluss
 - Änderungen und Ergänzungen dieses Vertrags brauchen die Schriftform. Für Änderungen des Provisionsreglements gilt dessen Ziffer 8.
 - Im Übrigen gilt das Obligationenrecht (Art. 319 ff. OR). Ist eine Bestimmung ungültig, gelten die übrigen weiter.
-- Der Vertrag wird zweimal ausgefertigt. Jede Seite erhält ein unterschriebenes Exemplar. Anhang 1: Provisionsreglement. Anhang 2: Merkblatt «Lohn, AHV und Steuern».
+- Der Rahmenvertrag wird zweimal ausgefertigt. Jede Seite erhält ein unterschriebenes Exemplar. Anhang 1: Provisionsreglement. Anhang 2: Merkblatt «Lohn, AHV und Steuern».
 
 _ Ort, Datum
 _ Arbeitgeber: {INHABER}
