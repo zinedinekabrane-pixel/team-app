@@ -35,7 +35,7 @@ function zaehlen(anzahl, stimmen) {
 }
 const umfrageAbgelaufen = (u, datum) => !!u && u.offen !== false && !!u.endet && String(u.endet) < datum;
 const textHinweis = (h, id) => ({ title: h.titel || 'Erinnerung', body: String(h.text || ''), url: './#heute', tag: 'hinweis-' + id });
-const textUmfrage = (u, id) => ({ title: 'Umfrage: ' + (u.frage || ''), body: (u.optionen || []).join(' · ') || 'Jetzt abstimmen', url: './#umfragen', tag: 'umfrage-' + id });
+const textUmfrage = (u, id) => u && u.ideen ? ({ title: 'Ideen gesucht: ' + (u.frage || ''), body: 'Schlag bis zu 3 eigene Ideen vor – danach stimmt das Team ab.', url: './#umfragen', tag: 'umfrage-' + id }) : ({ title: 'Umfrage: ' + (u.frage || ''), body: (u.optionen || []).join(' · ') || 'Jetzt abstimmen', url: './#umfragen', tag: 'umfrage-' + id });
 const textTermin = ev => ({ title: (ev.time ? ev.time + ' · ' : 'Heute · ') + (ev.title || 'Termin'), body: [ev.time ? 'Beginnt um ' + ev.time + ' Uhr' : 'Ganztägig', ev.ort, ev.notiz].filter(Boolean).join(' · '), url: './#kalender', tag: 'ev-' + (ev.id || ''), ttl: 3600 });
 /* Chat: wer bekommt eine Mitteilung? Zu zweit die andere Person, im Team-Chat nur wer mit @Vorname erwähnt ist */
 const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

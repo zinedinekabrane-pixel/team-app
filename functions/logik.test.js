@@ -44,6 +44,7 @@ a.ok(!L.umfrageAbgelaufen({ offen: true, endet: null }, '2026-12-04') && !L.umfr
 const tu = L.textUmfrage({ frage: 'Wann passt der Team-Call?', optionen: ['Mo 18 Uhr', 'Di 19 Uhr'] }, 'u1');
 a.strictEqual(tu.title, 'Umfrage: Wann passt der Team-Call?'); a.strictEqual(tu.body, 'Mo 18 Uhr · Di 19 Uhr'); a.strictEqual(tu.url, './#umfragen');
 console.log('Mitteilungs-Logik: alle Prüfungen bestanden');
+{ const t = L.textUmfrage({ frage: 'Neuer Name?', ideen: true, optionen: [] }, 'u1'); a.strictEqual(t.title, 'Ideen gesucht: Neuer Name?'); a.ok(/3 eigene Ideen/.test(t.body)) }
 { const ms = [{ id: 'a', name: 'Joline Muggli' }, { id: 'b', name: 'Kiko' }, { id: 'c', name: 'Miguel Ghrairi' }];
   a.deepStrictEqual(L.chatEmpfaenger({ by: 'a', text: 'Hallo @Kiko und @miguel!', erw: ['b', 'c'] }, 'team', ms), ['b', 'c']);
   a.deepStrictEqual(L.chatEmpfaenger({ by: 'a', text: 'Hallo zusammen', erw: ['b', 'c'] }, 'team', ms), []);

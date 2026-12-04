@@ -253,7 +253,7 @@ service cloud.firestore {
       allow write: if isActive() && myUid() == id;
     }
 
-    // Umfragen: alle Freigegebenen sehen sie; starten, beenden und löschen nur Admins.
+    // Umfragen: alle Freigegebenen sehen sie; starten, beenden und löschen nur Admins (auch Ideen-Umfragen).
     // Stimmen: jede Person sieht und ändert nur ihre eigene, solange die Umfrage offen ist; Admins sehen alle.
     // Das Ergebnis fürs Team (nur Zahlen) schreibt die Cloud Function «umfrageZaehlen».
     match /umfragen/{id} {
@@ -268,8 +268,21 @@ service cloud.firestore {
           && newData().wahl is list && newData().wahl.size() >= 1 && newData().wahl.size() <= 8
           && newData().wahl.hasOnly([0, 1, 2, 3, 4, 5, 6, 7])
           && umfrage(id).offen == true
+          && umfrage(id).get('ideen', false) == false
           && (umfrage(id).mehrfach == true || newData().wahl.size() == 1);
         allow delete: if isAdmin();
+      }
+      // Ideen-Umfrage: jede Person schlägt bis zu 3 Ideen vor (Dokument «Konto_1» bis «Konto_3»), solange gesammelt wird.
+      match /ideen/{iid} {
+        allow read: if isActive();
+        allow create: if isActive()
+          && iid in [myUid() + '_1', myUid() + '_2', myUid() + '_3']
+          && newData().keys().hasOnly(['by', 'text', 'at'])
+          && newData().by == myUid()
+          && newData().text is string && newData().text.size() >= 2 && newData().text.size() <= 40
+          && newData().at is string && newData().at.size() <= 40
+          && umfrage(id).get('ideen', false) == true && umfrage(id).offen == true;
+        allow delete: if isAdmin() || (isActive() && resource.data.by == myUid() && umfrage(id).offen == true);
       }
     }
 
