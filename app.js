@@ -1059,7 +1059,7 @@ const teamOffen=()=>!!(S.betrieb&&S.betrieb.teamAktiv);
 const uvgOk=()=>!!(S.betrieb&&S.betrieb.uvg&&S.betrieb.uvg.versicherer&&S.betrieb.uvg.ab);
 function teamCheck(){const act=(S.members||[]).filter(m=>m.status==='active'&&m.role!=='admin'),st=act.filter(m=>startDone(m.id)).length,vt=act.filter(m=>m.vertragAm).length;
  return[{k:'uvg',t:'Unfallversicherung (Berufsunfall) abgeschlossen',ok:uvgOk(),s:uvgOk()?`${S.betrieb.uvg.versicherer}, gültig ab ${fdate(S.betrieb.uvg.ab)}`:'Pflicht, bevor jemand für dich anruft. Offerten über Gryps sind angefragt.',btn:`<button type="button" class="btn sec sm" data-act="uvgedit">${uvgOk()?'Ändern':'Eintragen'}</button>`},
-  {k:'regeln',t:'Regeln mit neuer Provision',ok:!!S.rules&&!regelnAlt(),s:regelnAlt()?'Der Abschnitt «Provision» nennt noch 50 % vom Preis.':'Aktuell.',btn:regelnAlt()?`<button type="button" class="btn sec sm" data-act="regelnprov">Aktualisieren</button>`:''},
+  {k:'regeln',t:'Regeln mit neuer Provision',ok:!!S.rules&&!regelnAlt(),s:!S.rules?'Wird geladen …':regelnAlt()?'Der Abschnitt «Provision» nennt noch 50 % vom Preis.':'Aktuell.',btn:regelnAlt()?`<button type="button" class="btn sec sm" data-act="regelnprov">Aktualisieren</button>`:''},
   {k:'start',t:'Start-Training im Team',ok:act.length>0&&st===act.length,s:act.length?`${st} von ${act.length} abgeschlossen`:'Noch niemand freigegeben.',btn:''},
   {k:'vertrag',t:'Rahmenverträge unterschrieben',ok:act.length>0&&vt===act.length,s:act.length?`${vt} von ${act.length} eingetragen (Team & Zugänge)`:'–',btn:''}]}
 function teamStartCard(){if(!S.admin)return '';const l=teamCheck(),offen=teamOffen();
