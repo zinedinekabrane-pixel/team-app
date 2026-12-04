@@ -201,7 +201,7 @@ function vMehr(){
  if(S.admin)it.push(['team','team','Team & Zugänge','Anmeldungen freigeben, Team verwalten',pend],['abrechnung','coin','Abrechnung','Provision pro Monat, ausbezahlt, Excel-Export',0],['sperre','x','Sperrliste','Nummern, die nie mehr angerufen werden',0]);
  let h=`<div class="ph"><div><h1>Mehr</h1></div></div><section class="card" style="margin-bottom:14px"><div class="menu">${it.map(([v,i,t,s,b])=>`<button type="button" class="mi" data-go="${v}"><span class="mic">${ic(i)}</span><span class="mt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${b?`<span class="pill new">${esc(b)}</span>`:''}${ic('chev','chev')}</button>`).join('')}${S.admin?`<button type="button" class="mi" data-act="settings"><span class="mic">${ic('gear')}</span><span class="mt"><b>Einstellungen</b><small>Firmendaten, Regeln, Gesprächshilfe, Ziele, Import</small></span>${ic('chev','chev')}</button>`:''}</div></section>`;
  h+=`<section class="card"><div class="acct"><button type="button" class="avbtn" data-act="profil" aria-label="Profilbild ändern">${avatar(S.me,46)}<i>${ic('camera')}</i></button><div class="acctt"><b>${esc(S.myName||'Teammitglied')}</b><small>${esc(S.email||'')}${S.admin?' · Admin':''}</small></div><button type="button" class="btn sec sm" data-act="logout">Abmelden</button></div></section>`;
- h+=`<section class="card" style="margin-top:14px"><div class="ch"><h2>Look</h2><div class="seg2" role="group" aria-label="Look"><button type="button" class="${lookNow()==='game'?'on':''}" data-act="look" data-id="game">Game</button><button type="button" class="${lookNow()==='klassisch'?'on':''}" data-act="look" data-id="klassisch">Klassisch</button></div></div><p class="hint" style="margin:4px 0 0">Game: Neon-Look mit Einblendungen bei Missionen, Deals und Beförderungen. Gilt nur auf diesem Gerät.</p></section>`;
+ h+=`<section class="card" style="margin-top:14px"><div class="ch"><h2>Look</h2><div class="seg2" role="group" aria-label="Look"><button type="button" class="${lookNow()==='game'?'on':''}" data-act="look" data-id="game">Game</button><button type="button" class="${lookNow()==='klassisch'?'on':''}" data-act="look" data-id="klassisch">Klassisch</button></div></div><p class="hint" style="margin:4px 0 0">Game: Neon-Look mit Einblendungen bei Missionen, Deals und Beförderungen. Gilt nur auf diesem Gerät.</p>${lookNow()==='game'?`<div class="ch" style="margin-top:10px"><h2 style="font-size:16px">Töne</h2><div class="seg2" role="group" aria-label="Töne"><button type="button" class="${tonAn()?'on':''}" data-act="ton" data-id="an">An</button><button type="button" class="${tonAn()?'':'on'}" data-act="ton" data-id="aus">Aus</button></div></div>`:''}</section>`;
  h+=`<p class="foot">${esc(firm().name)} · Fragen? ${esc(firm().chef)}${firm().tel?', '+esc(firm().tel):''}</p>`;
  return h}
 function vNews(){
@@ -858,7 +858,7 @@ function lbChart(rows){const max=Math.max(1,...rows.map(r=>r.p)),H=180,drin=new 
  return `<div class="lbc" role="img" aria-label="Säulendiagramm: Punkte pro Person aus Anrufen, Meldungen und Abschlüssen">${rows.map((r,i)=>`<div class="lbcol${r.uid===S.me?' me':''}"><span class="rk r${i+1}">${i+1}</span><span class="lbav">${avatar(r.uid,46)}${liveJetzt(r)||drin.has(r.uid)?'<span class="dot live" title="gerade aktiv"></span>':''}<span class="lbrg">${rangIcon(rangVon(r.gp).i,20)}</span></span><div class="lbbar" style="height:${H}px">${r.p?'':'<i class="sg nil"></i>'}${seg(r.gewonnen,PUNKTE.gewonnen,'y','Abschlüsse')}${seg(r.meldungen,PUNKTE.meldungen,'g','Meldungen')}${seg(r.anrufe,PUNKTE.anrufe,'r','Anrufe')}</div><b class="lbn">${esc(r.uid===S.me?'Du':vorname(r.uid))}</b><small class="lbp">${r.p} P.</small></div>`).join('')}</div>
  <div class="legend"><span><i class="sg r"></i>Anrufe (1 P.)</span><span><i class="sg g"></i>Meldungen (5 P.)</span><span><i class="sg y"></i>Abschlüsse (20 P.)</span><span><span class="dot live"></span>gerade aktiv</span></div><p class="hint" style="margin:6px 0 0">Je höher die Säule, desto mehr Punkte. Die Zahl in der Farbe zeigt, wie viele es sind.</p>`}
 function lbListe(rows,per){return `<div class="rlist">${rows.map((r,i)=>{const z=zielOf(r.uid),sh=per==='woche'&&(S.admin||r.uid===S.me),rg=rangVon(r.gp);
- return `<div class="rrow${r.uid===S.me?' me':''}"><span class="rk r${i+1}">${i+1}</span>${avatar(r.uid,42)}<div class="rt"><b>${esc(nameOf(r.uid))}${r.uid===S.me?' <small>(du)</small>':''}</b><span class="rgn">${rangIcon(rg.i,16)}${esc(rg.r.name)}</span></div><b class="rp">${r.p}<small>Punkte</small></b><span class="rchips"><span class="rc rcr">${r.anrufe}${sh&&z.anrufe?' / '+z.anrufe:''} ${r.anrufe===1&&!(sh&&z.anrufe)?'Anruf':'Anrufe'}</span><span class="rc rcg">${r.meldungen}${sh&&z.meldungen?' / '+z.meldungen:''} ${r.meldungen===1&&!(sh&&z.meldungen)?'Meldung':'Meldungen'}</span><span class="rc rcy">${r.gewonnen} ${r.gewonnen===1?'Abschluss':'Abschlüsse'}</span>${r.offen?`<span class="rc">${r.offen} offen</span>`:''}</span></div>`}).join('')}</div>`}
+ return `<div class="rrow${r.uid===S.me?' me':''}"><span class="rk r${i+1}">${i+1}</span>${avatar(r.uid,42)}<div class="rt"><b>${esc(nameOf(r.uid))}${r.uid===S.me?' <small>(du)</small>':''}</b><span class="rgn">${rangIcon(rg.i,16)}${esc(rg.r.name)}${abzMini(r.uid)}</span></div><b class="rp">${r.p}<small>Punkte</small></b><span class="rchips"><span class="rc rcr">${r.anrufe}${sh&&z.anrufe?' / '+z.anrufe:''} ${r.anrufe===1&&!(sh&&z.anrufe)?'Anruf':'Anrufe'}</span><span class="rc rcg">${r.meldungen}${sh&&z.meldungen?' / '+z.meldungen:''} ${r.meldungen===1&&!(sh&&z.meldungen)?'Meldung':'Meldungen'}</span><span class="rc rcy">${r.gewonnen} ${r.gewonnen===1?'Abschluss':'Abschlüsse'}</span>${r.offen?`<span class="rc">${r.offen} offen</span>`:''}</span></div>`}).join('')}</div>`}
 function rangKarte(){const gp=gesamtPunkte(S.me),{r,nx,i}=rangVon(gp),pct=nx?Math.max(3,Math.min(100,Math.round((gp-r.ab)/Math.max(1,nx.ab-r.ab)*100))):100;
  return `<section class="card rangk"><div class="rkh">${rangIcon(i,60)}<div><small>Dein Rang</small><b>${esc(r.name)}</b><span>${gp} Punkte insgesamt</span></div><button type="button" class="avbtn" data-act="profil" aria-label="Profilbild ändern">${avatar(S.me,48)}<i>${ic('camera')}</i></button></div>${nx?`<div class="gb"><i style="width:${pct}%"></i></div><p class="meta">Noch <b>${nx.ab-gp} Punkte</b> bis ${rangIcon(i+1,16)} ${esc(nx.name)}</p>`:'<p class="meta">Höchster Rang erreicht – stark!</p>'}<p class="rv">${ic('star')}<span><b>Deine Provision: ${r.satz} %</b> auf Verkäufe${nx?' · als '+esc(nx.name)+' '+nx.satz+' %'+(nx.bonus?' (erster Abschluss dort '+nx.bonus+' %)':''):''}${r.vorteil?'<br>'+esc(r.vorteil):''}</span></p></section>`}
 function rangUebersicht(){const cur=rangVon(gesamtPunkte(S.me)).i;return `<section class="card"><div class="ch"><h2>Alle Ränge</h2>${S.admin?`<button type="button" class="lnk" data-act="raengeedit">Bearbeiten</button>`:''}</div><div class="rlv">${raenge().map((x,i)=>`<div class="rlvr${i===cur?' cur':''}${i>cur?' lock':''}">${rangIcon(i,38)}<div><b>${esc(x.name)}${i===cur?' '+pill('dein Rang','new'):''}</b><small>ab ${x.ab} Punkten</small><p><b>${x.satz} % Provision</b>${x.bonus?' · Bonus: erster Abschluss in diesem Rang '+x.bonus+' %':''}${x.vorteil?' · '+esc(x.vorteil):''}</p></div></div>`).join('')}</div><p class="hint">Auf deinen allerersten Abschluss gibt es ${pv().erster} %. Massgebend ist dein Rang in der Woche des Abschlusses.</p></section>`}
@@ -869,6 +869,7 @@ function vRang(){const per=S.lbP==='gesamt'?'gesamt':'woche',rows=lbDaten(per),{
  h+=`<section class="card lbcard"><div class="ch"><h2>${per==='woche'?`Woche ${esc(wk)} <small>${mo.getDate()}. ${esc(MONS[mo.getMonth()])} – ${su.getDate()}. ${esc(MONS[su.getMonth()])}</small>`:'Gesamt <small>seit Start</small>'}</h2><div class="seg2" role="group" aria-label="Zeitraum"><button type="button" class="${per==='woche'?'on':''}" data-act="lbp" data-id="woche">Woche</button><button type="button" class="${per==='gesamt'?'on':''}" data-act="lbp" data-id="gesamt">Gesamt</button></div></div>${lbChart(rows)}</section>`;
  h+=`<div class="g2">${rangKarte()}${liveFeed()}</div>`;
  h+=`<section class="card" style="margin-top:14px"><h2>Rangliste ${per==='woche'?'diese Woche':'gesamt'}</h2>${lbListe(rows,per)}</section>`;
+ h+=abzKarte();
  h+=rangUebersicht();
  return h}
 
@@ -990,6 +991,7 @@ async function regelnProvUpdate(){const t=String(S.rules.text||''),neu=t.replace
 async function act3(k,id,a){
  if(k==='profil'){openProfil();return true}
  if(k==='uvgedit'){if(S.admin)openUvg();return true}
+ if(k==='ton'){LS.set('ton',id!=='aus');render();if(id!=='aus'){acx();setTimeout(()=>ton('start'),60)}return true}
  if(k==='teamauf'||k==='teamzu'){if(!S.admin)return true;a.disabled=true;try{await teamSetzen(k==='teamauf')}finally{a.disabled=false}return true}
  if(k==='look'){LS.set('look',id==='klassisch'?'klassisch':'game');applyLook();render();if(id!=='klassisch')gameFx({kind:'start',t:'Game-Look an',s:'Viel Erfolg da draussen!'});return true}
  if(k==='praesan'){openPraes();return true}
@@ -1014,10 +1016,10 @@ function applyLook(){const l=lookNow();document.documentElement.dataset.look=l;c
 function gameFx(o){if(lookNow()!=='game'){if(o.toast)toast(o.toast);return}
  document.querySelectorAll('.gfx').forEach(x=>x.remove());const el=document.createElement('div');el.className='gfx '+(o.kind||'');el.setAttribute('role','status');
  el.innerHTML=`<div class="band">${o.icon||''}<div class="gt">${esc(o.t)}</div>${o.cash!=null?`<div class="gcash">+CHF 0.00</div>`:''}${o.s?`<div class="gs">${esc(o.s)}</div>`:''}</div>`;
- document.body.appendChild(el);
+ document.body.appendChild(el);ton(o.kind||'start');
  if(o.cash!=null){const c=el.querySelector('.gcash'),t0=performance.now(),D=1000,fmt=v=>(Math.round(v*100)/100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);c.textContent='+CHF '+fmt(o.cash*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
  setTimeout(()=>el.remove(),o.ms||3000)}
-function gameXP(n){if(lookNow()!=='game'||!n)return;const el=document.createElement('div');el.className='gxp';el.textContent='+'+n+(n===1?' Punkt':' Punkte');document.body.appendChild(el);setTimeout(()=>el.remove(),1600)}
+function gameXP(n){if(lookNow()!=='game'||!n)return;const el=document.createElement('div');el.className='gxp';el.textContent='+'+n+(n===1?' Punkt':' Punkte');document.body.appendChild(el);ton('xp');setTimeout(()=>el.remove(),1600)}
 function dealCheck(alt,neu){if(!S.bwOk)return;Object.keys(neu).forEach(id=>{const b=neu[id],a=alt[id]||{};if(b.status==='gewonnen'&&a.status!=='gewonnen'&&b.leadBy===S.me){const l=S.leads.find(x=>x.id===id);gameFx({kind:'cash',t:'Deal abgeschlossen',s:b.betrieb||'',cash:l?prov(l).o:rechne(b.betrag,b.kosten,pv().erster).du,toast:'Abschluss! «'+(b.betrieb||'')+'» ist gewonnen.',ms:3600})}})}
 function rangCheck(){if(!S.me||!S.statsLoaded||!S.raengeLoaded)return;const i=rangVon(gesamtPunkte(S.me)).i,k='rangI_'+S.me,last=LS.get(k,null);
  if(last===null||i<last){LS.set(k,i);return}if(i>last){LS.set(k,i);const r=raenge()[i];gameFx({kind:'rang',icon:rangIcon(i,84),t:'Befördert: '+r.name,s:r.vorteil?'Vorteil: '+r.vorteil:'Neuer Rang im Live-Board',toast:'Neuer Rang: '+r.name+'!',ms:4000})}}
@@ -1090,6 +1092,43 @@ async function teamSetzen(auf){if(auf&&!uvgOk()){toast('Zuerst die Unfallversich
  if(auf){await log('team','hat die Aufträge fürs Team freigeschaltet – los geht’s!');gameFx({kind:'rang',t:'Los geht’s!',s:'Die Aufträge sind fürs Team freigeschaltet.',toast:'Aufträge fürs Team freigegeben.'})}
  else{await logA('team','Aufträge fürs Team pausiert');toast('Aufträge pausiert. Das Team kann gerade nichts annehmen.')}}
 
+/* ---------- Abzeichen (nur zur Motivation, ohne Einfluss auf Punkte oder Provision) ---------- */
+const ABZ=[
+ {k:'anruf1',e:'📞',t:'Erster Anruf',d:'Den ersten Anruf eingetragen.',ok:x=>x.anrufe>=1},
+ {k:'anruf100',e:'🔥',t:'Telefon-Profi',d:'100 Anrufe insgesamt.',ok:x=>x.anrufe>=100},
+ {k:'anruf500',e:'🏃',t:'Dauerläufer',d:'500 Anrufe insgesamt.',ok:x=>x.anrufe>=500},
+ {k:'meld1',e:'🎯',t:'Erste Meldung',d:'Den ersten Kunden gemeldet.',ok:x=>x.meldungen>=1},
+ {k:'meld10',e:'🕵️',t:'Spürnase',d:'10 Kunden gemeldet.',ok:x=>x.meldungen>=10},
+ {k:'deal1',e:'💰',t:'Erster Deal',d:'Der erste Abschluss.',ok:x=>x.gewonnen>=1},
+ {k:'deal5',e:'🤝',t:'Deal-Maker',d:'5 Abschlüsse.',ok:x=>x.gewonnen>=5},
+ {k:'woche50',e:'⚡',t:'Starke Woche',d:'50 Punkte in einer Woche.',ok:x=>x.maxWoche>=50},
+ {k:'champ',e:'👑',t:'Wochen-Champion',d:'Platz 1 in einer abgeschlossenen Woche.',ok:x=>x.champ>0},
+ {k:'bild',e:'📸',t:'Gesicht zeigen',d:'Profilbild oder Icon gewählt.',ok:x=>x.bild},
+ {k:'start',e:'🎓',t:'Ausgebildet',d:'Start-Training abgeschlossen.',ok:x=>x.start}];
+function abzDaten(uid){const all=S.statsAll||[],st=all.filter(s=>s.uid===uid),sum=k=>st.reduce((n,s)=>n+(+s[k]||0),0),wk=isoWeek(new Date()),byW={};
+ all.forEach(s=>{if(!s.woche||s.woche>=wk)return;(byW[s.woche]=byW[s.woche]||[]).push(s)});
+ let champ=0;Object.values(byW).forEach(l=>{const r=l.slice().sort((a,b)=>punkte(b)-punkte(a));if(r[0]&&r[0].uid===uid&&punkte(r[0])>0&&(!r[1]||punkte(r[0])>punkte(r[1])))champ++});
+ const p=profOf(uid),m=uid===S.me&&!S.admin?{}:((S.members||[]).find(x=>x.id===uid)||{});
+ return{anrufe:sum('anrufe'),meldungen:sum('meldungen'),gewonnen:sum('gewonnen'),maxWoche:st.reduce((n,s)=>Math.max(n,punkte(s)),0),champ,bild:okBild(p.bild)||!!p.icon,start:startDone(uid)||m.role==='admin'||(uid===S.me&&S.admin)}}
+const abzVon=uid=>{const x=abzDaten(uid);return ABZ.map(a=>({...a,has:!!a.ok(x)}))};
+function abzKarte(){const l=abzVon(S.me),n=l.filter(a=>a.has).length;
+ return `<section class="card" style="margin-top:14px"><div class="ch"><h2>Deine Abzeichen</h2><b class="sum">${n} von ${l.length}</b></div><div class="abzg">${l.map(a=>`<div class="abz${a.has?' on':''}" title="${esc(a.d)}"><span class="abze">${a.has?esc(a.e):'🔒'}</span><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>`).join('')}</div><p class="hint">Abzeichen sind zur Motivation – sie ändern weder Punkte noch Provision.</p></section>`}
+const abzMini=uid=>{const l=abzVon(uid).filter(a=>a.has);return l.length?`<span class="abzm" title="${esc(l.map(a=>a.t).join(', '))}">${l.slice(-6).map(a=>esc(a.e)).join('')}</span>`:''};
+function abzCheck(){if(!S.me||!S.statsLoaded||!S.consentLoaded)return;const has=abzVon(S.me).filter(a=>a.has).map(a=>a.k),k='abz_'+S.me,alt=LS.get(k,null);LS.set(k,has);
+ if(!Array.isArray(alt))return;const neu=ABZ.filter(a=>has.includes(a.k)&&!alt.includes(a.k));
+ neu.slice(0,2).forEach((a,i)=>setTimeout(()=>gameFx({kind:'rang',icon:`<span class="gbadge">${esc(a.e)}</span>`,t:'Abzeichen: '+a.t,s:a.d,toast:'Neues Abzeichen: '+a.t,ms:3200}),i*3400))}
+
+/* ---------- Töne (nur im Game-Look) ---------- */
+let AC=null;const tonAn=()=>LS.get('ton',true)!==false;
+function acx(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}catch(e){return null}}
+document.addEventListener('pointerdown',()=>{if(lookNow()==='game'&&tonAn())acx()},{passive:true});
+function ton(kind){if(lookNow()!=='game'||!tonAn())return;const a=acx();if(!a||a.state!=='running')return;const t0=a.currentTime+.02;
+ const n=(f,s,d,type='square',g=.05)=>{try{const o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+s);v.gain.setValueAtTime(.0001,t0+s);v.gain.exponentialRampToValueAtTime(g,t0+s+.012);v.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(v);v.connect(a.destination);o.start(t0+s);o.stop(t0+s+d+.03)}catch(e){}};
+ if(kind==='cash'){n(1319,0,.09,'triangle',.07);n(1760,.08,.22,'triangle',.07);n(2637,.16,.35,'sine',.035);n(659,0,.18,'square',.025)}
+ else if(kind==='rang'){[523,659,784,1047].forEach((f,i)=>n(f,i*.1,.3,'sawtooth',.035));n(1047,.42,.5,'triangle',.05)}
+ else if(kind==='xp')n(988,0,.08,'sine',.04);
+ else{n(392,0,.1,'square',.035);n(587,.09,.2,'square',.035)}}
+
 /* ---------- Navigation & Darstellung ---------- */
 function fromHash(){const h=(location.hash||'').slice(1);return VIEWS[h]?h:'heute'}
 function go(v){if(v==='news')S.seenBefore=LS.get('seenNews','');if(location.hash!=='#'+v){try{location.hash=v}catch(e){S.view=v;render();window.scrollTo(0,0)}}else{S.view=v;render();window.scrollTo(0,0)}}
@@ -1134,7 +1173,7 @@ function start(backend){
  watch(db.collection(privPath()),d=>{S.priv=d});
  watch(db.collection('activity').orderBy('createdAt','desc').limit(60),d=>{S.act=d.sort(byNew)});
  if(S.admin)watch(db.collection('adminlog').orderBy('createdAt','desc').limit(60),d=>{S.actA=d.sort(byNew)});
- watch(db.collection('consent'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.consent=m;startCheck()},null,()=>{S.consentLoaded=true;startCheck()});
+ watch(db.collection('consent'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.consent=m;startCheck();abzCheck()},null,()=>{S.consentLoaded=true;startCheck();abzCheck()});
  watch(db.collection('names'),d=>{d.forEach(x=>{S.names[x.id]=x.name||''});if(S.myName)S.names[S.me]=S.myName});
  if(S.admin)watch(db.collection('members'),d=>{S.members=d;const me=d.find(x=>x.id===S.me);if(me&&me.name)S.myName=me.name});
  watchDoc(db.doc('config/regeln'),d=>{S.rules=d});
@@ -1143,8 +1182,8 @@ function start(backend){
  if(S.admin){watch(db.collection('sperrliste'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.sperre=m});watch(db.collection('intern'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.intern=m});watch(db.collection('ziele'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.zieleAll=m})}
  else watchDoc(db.doc('ziele/'+S.me),d=>{S.meinZiel=d});
  watch(S.admin?db.collection('auszahlungen'):db.collection('auszahlungen').where('uid','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.pay=m});
- watch(db.collection('stats'),d=>{S.statsAll=d;const wk=isoWeek(new Date());S.stats=d.filter(x=>x.woche===wk);rangCheck()},null,()=>{S.statsLoaded=true;rangCheck()});
- watch(db.collection('profil'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.profil=m});
+ watch(db.collection('stats'),d=>{S.statsAll=d;const wk=isoWeek(new Date());S.stats=d.filter(x=>x.woche===wk);rangCheck();abzCheck()},null,()=>{S.statsLoaded=true;rangCheck();abzCheck()});
+ watch(db.collection('profil'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.profil=m;abzCheck()});
  watchDoc(db.doc('config/praesenz'),d=>{S.praes=d||{}});
  watchDoc(db.doc('config/betrieb'),d=>{S.betrieb=d||{}});
  if(S.admin)watchDoc(db.doc('intern/_betrieb'),d=>{S.betriebIntern=d||{}});

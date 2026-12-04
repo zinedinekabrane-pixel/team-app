@@ -574,3 +574,13 @@ body.startlock main{padding-bottom:40px}
 .tci .ic{width:14px;height:14px}
 .tcl .btn{flex:0 0 auto}
 .sgr{display:block;font-size:11px;color:var(--mute);font-weight:500;white-space:normal;line-height:1.25}
+/* Abzeichen */
+.abzg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.abz{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--soft);opacity:.55}
+.abz.on{opacity:1;background:var(--surface);border-color:color-mix(in srgb,var(--amber) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--amber) 25%,transparent)}
+.abze{font-size:30px;line-height:1.1}
+.abz b{font-size:13.5px;line-height:1.25}
+.abz small{font-size:11.5px;color:var(--mute);line-height:1.3}
+.abzm{margin-left:6px;letter-spacing:1px;font-size:13px}
+.gbadge{display:block;font-size:64px;line-height:1;margin:0 auto 6px;filter:drop-shadow(0 0 18px rgba(255,194,61,.55));transform:skewY(3deg)}
+:root[data-look=game] .abz.on{background:linear-gradient(180deg,rgba(255,194,61,.12),rgba(255,79,163,.06)),var(--surface);border-color:rgba(255,194,61,.45)}
