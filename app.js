@@ -202,7 +202,7 @@ function vMelden(){
  return h}
 function vMehr(){
  const nu=newsUnread(),needR=S.rules&&!consented(),pend=S.admin?S.members.filter(m=>m.status==='pending').length:0;
- const it=[['news','news','Neuigkeiten','Infos und Ankündigungen',nu],...(S.admin?[]:[['start','check','Start-Training',startNoetig()?'Nötig, bevor du Aufträge annimmst':'Abgeschlossen – Videos und Unterlagen nochmals ansehen',startNoetig()?'!':0]]),['uebung','list','Übungsrunde','Einen Auftrag ohne echte Anrufe durchspielen',0],['rollen','star','Rollen',S.admin?'Wer was macht – Anfragen bestätigen':'Akquise oder Webdesign – was du machst',S.admin?rollenOffen().length:(S.rollenOk&&!(rolleDoc(S.me).antrag||[]).length?'!':0)],['rang','pulse','Live-Board & Rangliste','Wer gerade aktiv ist, wer vorne liegt, dein Rang',0],['provision','coin','Provision','Dein Stand und wie gerechnet wird',0],['topf','piggy','Firmen-Fonds','Für Werbung und neue Projekte – das Team stimmt ab',S.admin?0:fondsAntraege().filter(u=>fondsStatus(u)==='offen'&&!meineWahl(u.id)).length],['recht','doc','Verträge & AGB','Rahmenvertrag, Provisionsreglement, Lohn, AGB',S.admin||rechtOk(S.me)?0:'!'],['regeln','shield','Regeln & Kurzschulung','Was gilt – und was nie geht',needR?'!':0],['push','bell','Mitteilungen',S.pushState==='on'?'Eingeschaltet':'Erinnerungen und News aufs Handy',S.pushState==='off'?'!':0],['handy','phone','Aufs Handy','App auf den Startbildschirm, Erinnerungen einschalten',0],['umfragen','check','Umfragen','Abstimmen und Meinungen sammeln',offeneOhneStimme()],['aktivitaet','list','Aktivität','Wer hat was gemacht',0]];
+ const it=[['chat','chat','Chat','Team-Chat und Nachrichten zu zweit',chatUngelesenAlle()],['news','news','Neuigkeiten','Infos und Ankündigungen',nu],...(S.admin?[]:[['start','check','Start-Training',startNoetig()?'Nötig, bevor du Aufträge annimmst':'Abgeschlossen – Videos und Unterlagen nochmals ansehen',startNoetig()?'!':0]]),['uebung','list','Übungsrunde','Einen Auftrag ohne echte Anrufe durchspielen',0],['rollen','star','Rollen',S.admin?'Wer was macht – Anfragen bestätigen':'Akquise oder Webdesign – was du machst',S.admin?rollenOffen().length:(S.rollenOk&&!(rolleDoc(S.me).antrag||[]).length?'!':0)],['rang','pulse','Live-Board & Rangliste','Wer gerade aktiv ist, wer vorne liegt, dein Rang',0],['provision','coin','Provision','Dein Stand und wie gerechnet wird',0],['topf','piggy','Firmen-Fonds','Für Werbung und neue Projekte – das Team stimmt ab',S.admin?0:fondsAntraege().filter(u=>fondsStatus(u)==='offen'&&!meineWahl(u.id)).length],['recht','doc','Verträge & AGB','Rahmenvertrag, Provisionsreglement, Lohn, AGB',S.admin||rechtOk(S.me)?0:'!'],['regeln','shield','Regeln & Kurzschulung','Was gilt – und was nie geht',needR?'!':0],['push','bell','Mitteilungen',S.pushState==='on'?'Eingeschaltet':'Erinnerungen und News aufs Handy',S.pushState==='off'?'!':0],['handy','phone','Aufs Handy','App auf den Startbildschirm, Erinnerungen einschalten',0],['umfragen','check','Umfragen','Abstimmen und Meinungen sammeln',offeneOhneStimme()],['aktivitaet','list','Aktivität','Wer hat was gemacht',0]];
  if(S.admin)it.push(['team','team','Team & Zugänge','Anmeldungen freigeben, Team verwalten',pend],['abrechnung','coin','Abrechnung','Provision pro Monat, ausbezahlt, Excel-Export',0],['sperre','x','Sperrliste','Nummern, die nie mehr angerufen werden',0]);
  let h=`<div class="ph"><div><h1>Mehr</h1></div></div><section class="card" style="margin-bottom:14px"><div class="menu">${it.map(([v,i,t,s,b])=>`<button type="button" class="mi" data-go="${v}"><span class="mic">${ic(i)}</span><span class="mt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${b?`<span class="pill new">${esc(b)}</span>`:''}${ic('chev','chev')}</button>`).join('')}${S.admin?`<button type="button" class="mi" data-act="settings"><span class="mic">${ic('gear')}</span><span class="mt"><b>Einstellungen</b><small>Firmendaten, Regeln, Gesprächshilfe, Ziele, Import</small></span>${ic('chev','chev')}</button>`:''}</div></section>`;
  h+=`<section class="card"><div class="acct"><button type="button" class="avbtn" data-act="profil" aria-label="Profilbild ändern">${avatar(S.me,46)}<i>${ic('camera')}</i></button><div class="acctt"><b>${esc(S.myName||'Teammitglied')}</b><small>${esc(S.email||'')}${S.admin?' · Admin':''}</small></div><button type="button" class="btn sec sm" data-act="logout">Abmelden</button></div></section>`;
@@ -268,7 +268,7 @@ function vTeam(){
  if(blk.length)h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Gesperrt</h2>${blk.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'')}</b><small>${esc(m.email||'')}</small></div><button type="button" class="btn sec sm" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button></div>`).join('')}</section>`;
  h+=`<h2 style="margin:6px 0 10px">Seit über 3 Tagen in Arbeit</h2>${stale.length?stale.map(jobCard).join(''):empty('Alles im grünen Bereich.')}`;
  return h}
-const VIEWS={topf:vTopf,recht:vRecht,heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen,rollen:vRollen,start:vStartFertig,uebung:vUebung,projekt:vProjekt};
+const VIEWS={topf:vTopf,recht:vRecht,heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen,rollen:vRollen,start:vStartFertig,uebung:vUebung,projekt:vProjekt,chat:vChat,chatraum:vChatraum};
 const TAB_OF={topf:'mehr',recht:'mehr',news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr',rollen:'mehr',start:'heute',uebung:'heute',projekt:'melden'};
 
 /* ---------- Formulare ---------- */
@@ -377,7 +377,7 @@ async function teamAct(k,id,a){
  a.disabled=true;
  try{
   if(k==='approve'){await db.batch().update('members/'+id,{status:'active',approvedAt:now(),approvedBy:S.me}).set('names/'+id,{name:m.name||''}).commit();await log('team',`${m.name||'Neues Mitglied'} freigegeben`);toast((m.name||'Die Person')+' ist freigegeben.')}
-  else if(k==='reject'||k==='block'){const b=db.batch().update('members/'+id,{status:'blocked',role:'member',blockedAt:now()});const js=S.jobs.filter(j=>j.status==='angenommen'&&j.assignee===id);js.forEach(j=>b.update('jobs/'+j.id,{status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()}));await b.commit();await logA('team',`${m.name||'Teammitglied'} ${k==='block'?'gesperrt':'abgelehnt'}${js.length?' – '+js.length+(js.length>1?' Aufträge':' Auftrag')+' wieder offen':''}`);closeSheet();toast(k==='block'?'Gesperrt.':'Abgelehnt.')}
+  else if(k==='reject'||k==='block'){const b=db.batch().update('members/'+id,{status:'blocked',role:'member',blockedAt:now()});if(k==='block')b.set('names/'+id,{name:m.name||S.names[id]||'',aus:true});const js=S.jobs.filter(j=>j.status==='angenommen'&&j.assignee===id);js.forEach(j=>b.update('jobs/'+j.id,{status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()}));await b.commit();await logA('team',`${m.name||'Teammitglied'} ${k==='block'?'gesperrt':'abgelehnt'}${js.length?' – '+js.length+(js.length>1?' Aufträge':' Auftrag')+' wieder offen':''}`);closeSheet();toast(k==='block'?'Gesperrt.':'Abgelehnt.')}
   else if(k==='unblock'){await db.batch().update('members/'+id,{status:'active'}).set('names/'+id,{name:m.name||''}).commit();await logA('team',`${m.name||'Teammitglied'} entsperrt`);closeSheet();toast('Entsperrt.')}
   else if(k==='mkadmin'){await db.doc('members/'+id).update({role:'admin'});await logA('team',`${m.name||'Teammitglied'} ist jetzt Admin`);closeSheet();toast('Admin-Rechte vergeben.')}
   else if(k==='rmadmin'){await db.doc('members/'+id).update({role:'member'});await logA('team',`${m.name||'Teammitglied'} ist nicht mehr Admin`);closeSheet();toast('Admin-Rechte entfernt.')}
@@ -643,7 +643,7 @@ function openSperreAdd(){openSheet({title:'Nummer sperren',submit:'Sperren',body
 /* --- Mitteilungen --- */
 const PUSHMSG={on:'Auf diesem Gerät eingeschaltet.',off:'Auf diesem Gerät noch aus.',denied:'Blockiert. Erlaube Mitteilungen für diese App in den Einstellungen deines Handys oder Browsers.',unsupported:'Dieses Gerät oder dieser Browser kann keine Mitteilungen empfangen.',install:'Auf dem iPhone zuerst die App auf den Home-Bildschirm legen (Mehr → Aufs Handy) und von dort öffnen.',unconfigured:'Die Mitteilungen sind noch nicht eingerichtet.',unknown:'Wird geprüft …'};
 function vPush(){const st=S.pushState||'unknown',pr=S.pushPrefs||{};
- const opts=[['erinnerungen','Erinnerungen an Termine und Rückrufe'],['auftraege','Neue Aufträge'],['news','News'],['umfragen','Neue Umfragen'],...(S.admin?[['meldungen','Neue Meldungen aus dem Team'],['anmeldungen','Neue Anmeldungen']]:[])];
+ const opts=[['erinnerungen','Erinnerungen an Termine und Rückrufe'],['auftraege','Neue Aufträge'],['news','News'],['umfragen','Neue Umfragen'],['chat','Chat: Nachrichten an dich und @Erwähnungen'],...(S.admin?[['meldungen','Neue Meldungen aus dem Team'],['anmeldungen','Neue Anmeldungen']]:[])];
  let h=backTo()+`<div class="ph"><div><h1>Mitteilungen</h1><p>Dein Handy erinnert dich an Rückrufe und meldet neue Aufträge und News.</p></div></div>`;
  h+=`<section class="card" style="margin-bottom:14px"><div class="acct"><span class="mic">${ic('bell')}</span><div class="acctt"><b>${st==='on'?'Eingeschaltet':'Mitteilungen'}</b><small>${esc(PUSHMSG[st]||'')}</small></div>${st==='off'?`<button type="button" class="btn sm" data-act="pushon">Einschalten</button>`:st==='on'?`<button type="button" class="btn sec sm" data-act="pushoff">Ausschalten</button>`:st==='install'?`<button type="button" class="btn sec sm" data-go="handy">Anleitung</button>`:''}</div></section>`;
  h+=`<section class="card"><h2 style="margin-bottom:6px">Was du bekommst</h2>${opts.map(([k,t])=>`<label class="check" style="padding:9px 0"><input type="checkbox" data-pref="${k}"${pr[k]===false?'':' checked'}><span>${esc(t)}</span></label>`).join('')}<p class="hint">Gilt für alle deine Geräte. Erinnerungen kommen zu der Zeit, die du beim Termin wählst (normalerweise 15 Minuten vorher), bei ganztägigen Terminen um 7.30 Uhr.</p></section>`;
@@ -725,6 +725,7 @@ document.addEventListener('click',e=>{
  const lf=e.target.closest('[data-lf]');if(lf){S.lf=lf.dataset.lf;render();return}
  const dy=e.target.closest('[data-day]');if(dy){S.calSel=dy.dataset.day;const d=pday(S.calSel);if(d.getMonth()!==S.calM){S.calY=d.getFullYear();S.calM=d.getMonth()}render();return}
  const cm=e.target.closest('[data-cal]');if(cm){const v=+cm.dataset.cal;if(!v){const d=new Date();S.calY=d.getFullYear();S.calM=d.getMonth();S.calSel=today()}else{const d=new Date(S.calY,S.calM+v,1);S.calY=d.getFullYear();S.calM=d.getMonth()}render();return}
+ {const ln=e.target.closest('a[href]');if(ln&&ln.closest('.mb'))return}
  const a=e.target.closest('[data-act]');if(a){e.preventDefault();act(a)}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='jq'){S.q=e.target.value;S.more=30;render()}else if(e.target&&e.target.id==='sq'){S.sq=e.target.value;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='jq')e.target.blur()});
@@ -760,8 +761,8 @@ function vUmfragen(){const op=S.umfragen.filter(umfOffen),zu=S.umfragen.filter(u
  h+=op.length?op.map(umfrageCard).join(''):empty('Gerade läuft keine Umfrage.');
  if(zu.length)h+=`<h2 class="umfsect">Beendet</h2>`+zu.slice(0,n).map(umfrageCard).join('')+(zu.length>n?`<button type="button" class="btn sec block" data-act="umfmore">Ältere anzeigen</button>`:'');
  return h}
-function openUmfrageNeu(){openSheet({title:'Umfrage starten',submit:'Umfrage starten',body:`<label class="f"><span>Frage *</span><input name="q" id="u_q" required maxlength="140" autocomplete="off" placeholder="z. B. Wann passt euch der Team-Call?"></label>${[0,1,2,3,4,5].map(i=>`<label class="f"><span>Antwort ${i+1}${i<2?' *':' (optional)'}</span><input name="o${i}" id="u_o${i}" maxlength="80" autocomplete="off"${i<2?' required':''}></label>`).join('')}<label class="check" style="margin-top:14px"><input type="checkbox" name="m" id="u_m"><span>Mehrere Antworten erlaubt</span></label><label class="check" style="margin-top:10px"><input type="checkbox" name="r" id="u_r" checked><span>Ergebnis fürs Team sichtbar (nur Zahlen, ohne Namen)</span></label><label class="f"><span>Läuft bis (optional)</span><input type="date" name="e" id="u_e" min="${today()}"></label><p class="hint">Alle im Team bekommen eine Mitteilung. Du siehst, wer was gewählt hat – das steht auch bei der Umfrage.</p>`,
- onSubmit:async f=>{const E=f.elements,q=E.q.value.trim(),opts=[0,1,2,3,4,5].map(i=>E['o'+i].value.trim()).filter(Boolean);
+function openUmfrageNeu(){openSheet({title:'Umfrage starten',submit:'Umfrage starten',body:`<label class="f"><span>Frage *</span><input name="q" id="u_q" required maxlength="140" autocomplete="off" placeholder="z. B. Wann passt euch der Team-Call?"></label>${[0,1,2,3,4,5,6,7].map(i=>`<label class="f"><span>Antwort ${i+1}${i<2?' *':' (optional)'}</span><input name="o${i}" id="u_o${i}" maxlength="80" autocomplete="off"${i<2?' required':''}></label>`).join('')}<label class="check" style="margin-top:14px"><input type="checkbox" name="m" id="u_m"><span>Mehrere Antworten erlaubt</span></label><label class="check" style="margin-top:10px"><input type="checkbox" name="r" id="u_r" checked><span>Ergebnis fürs Team sichtbar (nur Zahlen, ohne Namen)</span></label><label class="f"><span>Läuft bis (optional)</span><input type="date" name="e" id="u_e" min="${today()}"></label><p class="hint">Alle im Team bekommen eine Mitteilung. Du siehst, wer was gewählt hat – das steht auch bei der Umfrage.</p>`,
+ onSubmit:async f=>{const E=f.elements,q=E.q.value.trim(),opts=[0,1,2,3,4,5,6,7].map(i=>E['o'+i].value.trim()).filter(Boolean);
   if(q.length<3){toast('Bitte eine Frage eingeben.');return false}
   if(opts.length<2){toast('Bitte mindestens zwei Antworten eingeben.');return false}
   if(new Set(opts.map(o=>o.toLowerCase())).size!==opts.length){toast('Zwei Antworten sind gleich.');return false}
@@ -1023,6 +1024,7 @@ async function regelnProvUpdate(){const t=String(S.rules.text||''),neu=t.replace
 
 /* ---------- Aktionen der neuen Bereiche ---------- */
 async function act3(k,id,a){
+ if(/^chat/.test(k))return chatAct(k,id,a);
  if(k==='profil'){openProfil();return true}
  if(k==='ums'){const l=S.leads.find(x=>x.id===id);if(l)openUms(l);return true}
  if(/^(rollensave|rolleok|rollenein|rolleaus)$/.test(k))return rollenAct(k,id,a);
@@ -1351,7 +1353,7 @@ function vProjekt(){const id=S.projId,l=S.leads.find(x=>x.id===id),p=projOf(id)|
  h+=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Checkliste</h2>${pill(done+' von '+cl.length,done===cl.length?'won':'open')}</div><div class="pcl">${cl.map((x,i)=>`<label class="check"><input type="checkbox" data-act="projcl" data-id="${i}"${x.ok?' checked':''}><span>${esc(x.t)}</span></label>`).join('')}</div></section>`;
  h+=`<section class="card" style="margin-bottom:14px"><h2>Links</h2>${(p.links||[]).length?(p.links||[]).map((x,i)=>`<div class="mini"><div><b>${esc(x.t)}</b><small>${esc(x.url)}</small></div><div class="row-btns"><a class="btn sec sm" href="${esc(x.url)}" target="_blank" rel="noopener">Öffnen</a><button type="button" class="lnk danger" data-act="projlinkdel" data-id="${i}">Entfernen</button></div></div>`).join(''):'<p class="meta">Noch keine Links – z. B. Entwurf, Vorschau oder Ordner mit Bildern.</p>'}
   <div class="f2" style="margin-top:10px"><label class="f"><span>Titel</span><input id="pl_t" maxlength="60" placeholder="z. B. Vorschau"></label><label class="f"><span>Link (https://…)</span><input id="pl_u" type="url" maxlength="300" placeholder="https://"></label></div><div class="row-btns"><button type="button" class="btn sec sm" data-act="projlink">Link hinzufügen</button></div></section>`;
- h+=`<section class="card"><h2>Notizen</h2><label class="f"><span>Für dich und ${esc(S.admin?(u?who(u.uid):'wer baut'):firm().chef)}</span><textarea id="pn_t" maxlength="3000" placeholder="Wünsche des Kunden, Farben, offene Fragen …" style="min-height:140px">${esc(p.notiz||'')}</textarea></label><div class="row-btns"><button type="button" class="btn sec sm" data-act="projnotiz">Notiz speichern</button></div><p class="hint">Passwörter und Zugangsdaten nie hier speichern – die gibt dir ${esc(firm().chef)} direkt.</p></section>`;
+ h+=`<section class="card"><h2>Notizen</h2><label class="f"><span>Für dich und ${esc(S.admin?(u?who(u.uid):'wer baut'):firm().chef)}</span><textarea id="pn_t" data-keep maxlength="3000" placeholder="Wünsche des Kunden, Farben, offene Fragen …" style="min-height:140px">${esc(p.notiz||'')}</textarea></label><div class="row-btns"><button type="button" class="btn sec sm" data-act="projnotiz">Notiz speichern</button></div><p class="hint">Passwörter und Zugangsdaten nie hier speichern – die gibt dir ${esc(firm().chef)} direkt.</p></section>`;
  return h}
 async function projSave(patch){const id=S.projId,l=S.leads.find(x=>x.id===id),u=umsOf(id),p=projOf(id);
  const base={uid:(u&&u.uid)||(p&&p.uid)||'',betrieb:(l&&l.betrieb)||(u&&u.betrieb)||(p&&p.betrieb)||'',updatedAt:now(),by:S.me};
@@ -1385,24 +1387,139 @@ function openZielSet(){const z=S.teamziel||{},M=mkey(new Date()),cur=z.monat===M
   await db.doc('config/teamziel').set(zz);await log('ziel',`Team-Ziel ${mlabel(M)}: ${n} ${(ZIEL_ART[zz.art]||ZIEL_ART.abschluesse)[0]}${zz.belohnung?' – Belohnung: '+zz.belohnung:''}`);toast('Team-Ziel gespeichert.')}})}
 let zielAlt=null;function zielCheck(z){if(!z||!z.monat||!(+z.ziel>0)){zielAlt=null;return}const ok=(+z.stand||0)>=+z.ziel,key=z.monat+'_'+z.ziel;if(zielAlt&&zielAlt.key===key&&!zielAlt.ok&&ok)gameFx({kind:'rang',t:'Team-Ziel erreicht!',s:z.belohnung?'Belohnung: '+z.belohnung:'Stark gemacht, Team!',toast:'Team-Ziel erreicht!',ms:3800});zielAlt={key,ok}}
 
+/* ---------- Chat: Team-Chat für alle und Nachrichten zu zweit ---------- */
+Object.assign(S,{teamchat:[],tcOk:false,direkt:[],dmMsgs:{},dmSub:null,chatGel:{},chatGelOk:false,chatGelPend:{},chatId:null,chatSel:null,chatDraft:{},chatStick:true,namesAus:{},namesDocs:null});
+P.chat='<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-8.5L6 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6.5A1.5 1.5 0 0 1 5 5z"/><path d="M8 9.5h8M8 12.5h5"/>';
+const CHAT_MAX=1000;
+const dmId=(a,b)=>[String(a),String(b)].sort().join('~');
+const dmPartner=cid=>String(cid||'').split('~').find(u=>u&&u!==S.me)||'';
+const chatKey=cid=>cid==='team'?'team':'d_'+cid;
+const reEsc=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* @Vorname im Text? (gleiche Regel wie in der Cloud Function) */
+const chatErwaehnt=(t,name)=>{const v=String(name||'').trim().split(/\s+/)[0];return !!v&&new RegExp('(^|[^\\p{L}\\d])@'+reEsc(v)+'(?![\\p{L}\\d])','iu').test(String(t||''))};
+function chatLeute(){const ids=S.admin?(S.members||[]).filter(m=>m.status==='active').map(m=>m.id):Object.keys(S.names).filter(u=>S.names[u]&&!S.namesAus[u]);
+ return [...new Set(ids)].filter(u=>u&&u!==S.me).sort((a,b)=>String(nameOf(a)).localeCompare(String(nameOf(b)),'de'))}
+const chatAktiv=u=>chatLeute().includes(u);
+const chatErw=t=>chatLeute().filter(u=>chatErwaehnt(t,nameOf(u))).slice(0,20);
+const chatKurz=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t};
+function chatZeit(at){const d=new Date(at);if(isNaN(d))return '';const s=dstr(d),t=today();return s===t?pad(d.getHours())+':'+pad(d.getMinutes()):s===addDays(t,-1)?'Gestern':pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'}
+function chatHTML(t){let h=esc(t).replace(/https:\/\/[^\s<]+/g,u=>{const m=u.match(/[.,;:!?)]+$/),tail=m?m[0]:'',url=tail?u.slice(0,-tail.length):u;return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${tail}`});
+ h=h.replace(/(^|[\s(])@([\p{L}][\p{L}\d-]*)/gu,(m,a,b)=>`${a}<b class="men">@${b}</b>`);return h.replace(/\n/g,'<br>')}
+function chatLetzte(cid){if(cid==='team')return S.teamchat.reduce((a,m)=>String(m.at||'')>a?String(m.at):a,'');const l=S.dmMsgs[cid];if(l&&l.length)return String(l[l.length-1].at||'');const d=S.direkt.find(x=>x.id===cid);return d&&d.zuletzt?String(d.zuletzt.at||''):''}
+function chatUngelesen(cid){if(!S.chatGelOk)return 0;const g=S.chatGel[chatKey(cid)]||'';
+ if(cid==='team')return S.teamchat.filter(m=>m.by!==S.me&&String(m.at||'')>g).length;
+ const d=S.direkt.find(x=>x.id===cid);return d&&d.zuletzt&&d.zuletzt.by!==S.me&&String(d.zuletzt.at||'')>g?1:0}
+const chatUngelesenAlle=()=>chatUngelesen('team')+S.direkt.reduce((n,d)=>n+chatUngelesen(d.id),0);
+const chatMichErwaehnt=()=>S.chatGelOk&&S.teamchat.some(m=>m.by!==S.me&&String(m.at||'')>(S.chatGel.team||'')&&chatErwaehnt(m.text,nameOf(S.me)));
+function chatGelesen(cid,at){const k=chatKey(cid);if(!at||String(S.chatGel[k]||'')>=at||S.chatGelPend[k]===at)return;S.chatGelPend[k]=at;S.chatGel[k]=at;
+ db.doc('data/users/'+S.me+'/chat').set({[k]:at},{merge:true}).catch(e=>console.error(e));updateChrome()}
+function chatSub(cid){if(S.dmSub&&S.dmSub.cid===cid)return;if(S.dmSub){try{S.dmSub.un()}catch(e){}}
+ let un=()=>{};try{un=db.collection('direkt/'+cid+'/nachrichten').orderBy('at','desc').limit(150).onSnapshot(s=>{S.dmMsgs[cid]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));schedule()},e=>{console.error(e);if(!S.dmMsgs[cid])S.dmMsgs[cid]=[];schedule()})}catch(e){console.error(e);S.dmMsgs[cid]=[]}
+ S.dmSub={cid,un:typeof un==='function'?un:()=>{}}}
+/* nach jedem Aufbau: Abo für das offene Gespräch, gelesen markieren, nach unten scrollen */
+function chatHook(){const inRoom=S.view==='chatraum'&&!!S.chatId;
+ if(S.dmSub&&(!inRoom||S.dmSub.cid!==S.chatId)){try{S.dmSub.un()}catch(e){}S.dmSub=null}
+ if(!inRoom)return;const cid=S.chatId,ok=cid==='team'||cid.split('~').includes(S.me);if(!ok)return;
+ if(cid!=='team')chatSub(cid);
+ if(document.visibilityState==='visible'){const l=chatLetzte(cid);if(l)setTimeout(()=>{if(S.view==='chatraum'&&S.chatId===cid)chatGelesen(cid,l)},0)}
+ const ta=document.getElementById('chat_in');if(ta&&ta.value){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,160)+'px'}
+ if(S.chatStick)setTimeout(()=>{if(S.view==='chatraum')window.scrollTo(0,document.documentElement.scrollHeight)},0)}
+window.addEventListener('scroll',()=>{if(S.view!=='chatraum')return;const el=document.documentElement;S.chatStick=el.scrollHeight-(window.scrollY+window.innerHeight)<160},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.view==='chatraum')schedule()});
+function chatOpen(cid){S.chatSel=null;S.chatStick=true;if(location.hash==='#chat/'+cid){S.chatId=cid;S.view='chatraum';render()}else location.hash='chat/'+cid}
+
+function vChat(){const tl=S.teamchat.reduce((a,m)=>!a||String(m.at||'')>String(a.at||'')?m:a,null);
+ const row=(cid,av,titel,vorschau,at,n,men)=>`<button type="button" class="chrow${n?' neu':''}" data-act="chatopen" data-id="${esc(cid)}">${av}<span class="chrt"><b>${esc(titel)}</b><small>${esc(vorschau||'Noch keine Nachrichten')}</small></span><span class="chrm">${at?`<small>${esc(chatZeit(at))}</small>`:''}${n?`<i class="chn">${men?'@':n>9?'9+':n}</i>`:''}</span></button>`;
+ let h=`<button class="back" data-go="heute">${ic('left')}Heute</button><div class="ph"><div><h1>Chat</h1><p>Team-Chat für alle und Nachrichten zu zweit.</p></div><button type="button" class="btn sm" data-act="chatneu">${ic('plus')}Neue Nachricht</button></div>`;
+ h+=`<section class="card chcard">`+row('team',`<span class="avt chgrp" style="width:46px;height:46px">${ic('team')}</span>`,'Team-Chat',tl?(tl.by===S.me?'Du':vorname(tl.by))+': '+chatKurz(tl.text,80):'Alle im Team lesen mit',tl&&tl.at,chatUngelesen('team'),chatMichErwaehnt());
+ const dms=S.direkt.slice().sort((a,b)=>String((b.zuletzt&&b.zuletzt.at)||b.at||'').localeCompare(String((a.zuletzt&&a.zuletzt.at)||a.at||'')));
+ dms.forEach(d=>{const p=dmPartner(d.id),z=d.zuletzt||{};h+=row(d.id,avatar(p,46),nameOf(p)+(chatAktiv(p)?'':' (nicht mehr im Team)'),z.text?(z.by===S.me?'Du: ':'')+chatKurz(z.text,80):'',z.at,chatUngelesen(d.id),false)});
+ h+=`</section>`;
+ if(!dms.length)h+=`<p class="hint" style="margin-top:10px">Noch keine Nachrichten zu zweit. Tippe auf «Neue Nachricht» und wähle jemanden aus dem Team.</p>`;
+ h+=`<p class="hint" style="margin-top:10px">Nachrichten zu zweit sehen nur die beiden Beteiligten – auch Admins nicht. Keine Passwörter oder Zugangsdaten in den Chat.</p>`;
+ return h}
+
+function vChatraum(){const cid=S.chatId||'',team=cid==='team',ok=team||cid.split('~').includes(S.me);
+ const back=`<button class="back" data-go="chat">${ic('left')}Chat</button>`;
+ if(!ok)return back+empty('Dieses Gespräch gibt es nicht.');
+ const p=team?'':dmPartner(cid),aktiv=team||chatAktiv(p),list=team?(S.tcOk?S.teamchat.slice().sort((a,b)=>String(a.at||'').localeCompare(String(b.at||''))):null):(S.dmMsgs[cid]||null);
+ let h=back+`<div class="chhead">${team?`<span class="avt chgrp" style="width:44px;height:44px">${ic('team')}</span>`:avatar(p,44)}<div><h1>${esc(team?'Team-Chat':nameOf(p))}</h1><p>${esc(team?(chatLeute().length+1)+(chatLeute().length?' Personen':' Person')+' · mit @Name bekommt jemand eine Mitteilung':aktiv?'Nur ihr zwei seht diese Nachrichten':'Nicht mehr im Team')}</p></div></div>`;
+ if(list===null)h+=`<div class="boot" style="min-height:120px"><div class="spin"></div></div>`;
+ else if(!list.length)h+=empty(team?'Noch keine Nachrichten im Team-Chat. Schreib die erste!':'Noch keine Nachrichten. Schreib die erste!');
+ else{h+='<div class="chlist">';let lastD='',lastBy='',lastT=0;const ich=nameOf(S.me);
+  list.forEach(m=>{const dt=m.at?new Date(m.at):null,d=dt&&!isNaN(dt)?dstr(dt):'',t=d?dt.getTime():0,mine=m.by===S.me;
+   if(d!==lastD){h+=`<div class="day">${esc(d?relDay(d):'')}</div>`;lastD=d;lastBy=''}
+   const gr=m.by!==lastBy||t-lastT>5*60000;lastBy=m.by;lastT=t;
+   const darf=mine||(team&&S.admin),menMe=team&&!mine&&chatErwaehnt(m.text,ich);
+   h+=`<div class="msg${mine?' me':''}${gr?' gr':''}">${!mine&&team?(gr?avatar(m.by,30,'mav'):'<span class="mav sp"></span>'):''}<div class="mb${menMe?' menme':''}${S.chatSel===m.id?' sel':''}" data-act="chatsel" data-id="${esc(m.id)}">${!mine&&team&&gr?`<b class="mn">${esc(nameOf(m.by))}</b>`:''}<span class="mt">${chatHTML(m.text)}</span><small>${esc(t?pad(dt.getHours())+':'+pad(dt.getMinutes()):'')}</small></div></div>`;
+   if(S.chatSel===m.id&&darf)h+=`<div class="msga${mine?' me':''}"><button type="button" class="lnk danger" data-act="chatdel" data-id="${esc(m.id)}">${mine?'Nachricht löschen':'Nachricht entfernen'}</button></div>`});
+  h+='</div>'}
+ if(aktiv){const leute=team?chatLeute():[];
+  h+=`<div class="chin">${leute.length?`<div class="chat-at" aria-label="Jemanden erwähnen">${leute.map(u=>`<button type="button" data-act="chatat" data-id="${esc(u)}">@${esc(vorname(u))}</button>`).join('')}</div>`:''}<div class="chbar"><textarea id="chat_in" data-keep rows="1" maxlength="${CHAT_MAX}" placeholder="${esc(team?'Nachricht ans Team …':'Nachricht an '+vorname(p)+' …')}" aria-label="Nachricht">${esc(S.chatDraft[cid]||'')}</textarea><button type="button" class="btn chsend" data-act="chatsend" aria-label="Senden">${ic('send')}</button></div><p class="hint">Keine Passwörter oder Zugangsdaten in den Chat.</p></div>`}
+ else if(list&&list.length)h+=`<p class="hint">Diese Person ist nicht mehr im Team – du kannst nur noch lesen.</p>`;
+ return h}
+
+function openChatNeu(){const l=chatLeute();
+ openSheet({title:'Neue Nachricht',body:l.length?`<p class="shsub">Wem willst du schreiben? Nur ihr zwei seht die Nachrichten.</p><div class="chpick">${l.map(u=>`<button type="button" class="chrow" data-act="chatmit" data-id="${esc(u)}">${avatar(u,40)}<span class="chrt"><b>${esc(nameOf(u))}</b></span>${ic('chev')}</button>`).join('')}</div>`:'<p class="shsub">Noch niemand sonst im Team.</p>'})}
+
+async function chatSend(){const ta=document.getElementById('chat_in'),cid=S.chatId;if(!ta||!cid)return;
+ const t=ta.value.trim();if(!t){ta.focus();return}if(t.length>CHAT_MAX){toast('Höchstens '+CHAT_MAX+' Zeichen pro Nachricht.');return}
+ if(S.chatBusy)return;S.chatBusy=true;const at=now(),msg={by:S.me,text:t,at};
+ try{if(cid==='team'){msg.erw=chatErw(t);await db.collection('teamchat').add(msg)}
+  else{const mit=cid.split('~');if(!mit.includes(S.me)||mit.length!==2)return;
+   await db.doc('direkt/'+cid).set({mit,zuletzt:{by:S.me,text:chatKurz(t,120),at},at},{merge:true});
+   await db.collection('direkt/'+cid+'/nachrichten').add(msg)}
+  S.chatDraft[cid]='';const el=document.getElementById('chat_in');if(el){el.value='';el.style.height=''}S.chatStick=true;chatGelesen(cid,at);render()}
+ catch(err){console.error(err);toast(err&&err.code==='not_granted'?'Senden ging nicht – ist die Person noch im Team?':errMsg(err))}
+ finally{S.chatBusy=false}}
+
+async function chatAct(k,id,a){
+ if(k==='chatopen'){chatOpen(id);return true}
+ if(k==='chatneu'){openChatNeu();return true}
+ if(k==='chatmit'){closeSheet();chatOpen(dmId(S.me,id));return true}
+ if(k==='chatsend'){await chatSend();return true}
+ if(k==='chatsel'){if(window.getSelection&&String(window.getSelection())){return true}S.chatSel=S.chatSel===id?null:id;render();return true}
+ if(k==='chatat'){const ta=document.getElementById('chat_in');if(!ta)return true;const ins='@'+vorname(id)+' ',s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s,pre=ta.value.slice(0,s);
+  const v=pre+(pre&&!/\s$/.test(pre)?' ':'')+ins+ta.value.slice(e);ta.value=v.slice(0,CHAT_MAX);S.chatDraft[S.chatId]=ta.value;ta.focus();const pos=Math.min(ta.value.length,(pre+(pre&&!/\s$/.test(pre)?' ':'')+ins).length);try{ta.setSelectionRange(pos,pos)}catch(x){}return true}
+ if(k==='chatdel'){if(!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent='Wirklich löschen? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return true}
+  const cid=S.chatId;a.disabled=true;
+  try{if(cid==='team')await db.doc('teamchat/'+id).delete();
+   else{const l=S.dmMsgs[cid]||[],m=l.find(x=>x.id===id);await db.doc('direkt/'+cid+'/nachrichten/'+id).delete();
+    const d=S.direkt.find(x=>x.id===cid);if(m&&d&&d.zuletzt&&d.zuletzt.by===S.me&&d.zuletzt.at===m.at)await db.doc('direkt/'+cid).set({zuletzt:{by:S.me,text:'Nachricht gelöscht',at:m.at}},{merge:true}).catch(()=>{})}
+   S.chatSel=null;toast('Gelöscht.')}catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}return true}
+ return false}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='chat_in'){S.chatDraft[S.chatId]=t.value;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px'}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='chat_in'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){e.preventDefault();chatSend()}});
+
+/* Namen fürs Team: wer nicht mehr aktiv ist, wird markiert (nur Admins schreiben) */
+let namesSynced=false;
+async function namesSync(){if(namesSynced||!S.admin||!S.namesDocs||!(S.members||[]).length)return;namesSynced=true;const b=db.batch();let n=0;
+ for(const m of S.members){if(m.status==='pending')continue;const aus=m.status!=='active',has=S.namesDocs.has(m.id),nm=m.name||S.names[m.id]||'';
+  if(!has&&!aus){b.set('names/'+m.id,{name:nm});n++}
+  else if(has&&aus!==!!S.namesAus[m.id]){b.set('names/'+m.id,aus?{name:nm,aus:true}:{name:nm});n++}}
+ if(n){try{await b.commit()}catch(e){console.error(e)}}}
+
 /* ---------- Navigation & Darstellung ---------- */
-function fromHash(){const h=(location.hash||'').slice(1);return VIEWS[h]?h:'heute'}
+function fromHash(){const h=(location.hash||'').slice(1);if(/^chat\/[A-Za-z0-9_~-]{1,130}$/.test(h)){const c=h.slice(5);if(S.chatId!==c){S.chatId=c;S.chatSel=null;S.chatStick=true}return 'chatraum'}return VIEWS[h]&&h!=='chatraum'?h:'heute'}
 function go(v){if(v==='news')S.seenBefore=LS.get('seenNews','');if(location.hash!=='#'+v){try{location.hash=v}catch(e){S.view=v;render();window.scrollTo(0,0)}}else{S.view=v;render();window.scrollTo(0,0)}}
 window.addEventListener('hashchange',()=>{const v=fromHash();if(v==='news')S.seenBefore=LS.get('seenNews','');S.view=v;closeSheet();render();window.scrollTo(0,0)});
-function renderTabs(){$('#tabs').innerHTML=[['heute','home','Heute'],['auftraege','list','Aufträge'],['kalender','cal','Kalender'],['melden','plus','Melden'],['mehr','more','Mehr']].map(([v,i,t])=>`<button type="button" data-go="${v}" data-tab="${v}">${ic(i)}<span>${t}</span><i class="bdg" id="bg-${v}" hidden></i></button>`).join('')}
+function renderTabs(){{const me=$('#me');if(me&&!document.getElementById('hchat'))me.insertAdjacentHTML('beforebegin',`<button type="button" class="hchat" id="hchat" data-go="chat" aria-label="Chat">${ic('chat')}<i class="bdg hbdg" id="bg-chat" hidden></i></button>`)}$('#tabs').innerHTML=[['heute','home','Heute'],['auftraege','list','Aufträge'],['kalender','cal','Kalender'],['melden','plus','Melden'],['mehr','more','Mehr']].map(([v,i,t])=>`<button type="button" data-go="${v}" data-tab="${v}">${ic(i)}<span>${t}</span><i class="bdg" id="bg-${v}" hidden></i></button>`).join('')}
 function setB(k,n){const b=document.getElementById('bg-'+k);if(!b)return;b.hidden=!n;b.textContent=typeof n==='number'?(n>9?'9+':String(n)):String(n)}
 function updateChrome(){const fm=firm();$('#firmName').textContent=fm.name;$('#logo').textContent=(fm.name.trim()[0]||'K').toUpperCase();{const me=$('#me'),pr=profOf(S.me);if(okBild(pr.bild)||pr.icon)me.innerHTML=avatar(S.me,40,'hd');else me.textContent=initials(S.myName)||'···'}
  const tab=TAB_OF[S.view]||S.view;document.querySelectorAll('#tabs [data-tab]').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- const t=today();setB('heute',myJobs().filter(j=>j.wiedervorlage&&j.wiedervorlage.date&&j.wiedervorlage.date<=t).length);setB('kalender',dayEvents(t).length);setB('melden',S.admin?S.leads.filter(l=>bewOf(l).status==='neu').length:0);setB('mehr',newsUnread()+offeneOhneStimme()+(S.rules&&!consented()?1:0)+(S.admin?S.members.filter(m=>m.status==='pending').length:0))}
-function render(){const main=$('#main');if(!main||!S.ready)return;updateChrome();if(S.admin){topfSync();zielSync()}
+ const t=today();setB('heute',myJobs().filter(j=>j.wiedervorlage&&j.wiedervorlage.date&&j.wiedervorlage.date<=t).length);setB('kalender',dayEvents(t).length);setB('melden',S.admin?S.leads.filter(l=>bewOf(l).status==='neu').length:0);setB('chat',chatUngelesenAlle());setB('mehr',newsUnread()+offeneOhneStimme()+(S.rules&&!consented()?1:0)+(S.admin?S.members.filter(m=>m.status==='pending').length:0))}
+function render(){const main=$('#main');if(!main||!S.ready)return;updateChrome();if(S.admin){topfSync();zielSync();namesSync()}
  if(!S.admin&&!S.consentLoaded){main.innerHTML='<div class="boot" style="min-height:200px"><div class="spin"></div></div>';return}
  if(S.view==='start'&&startNoetig()){const sig=startSig();if(main.dataset.startSig===sig&&main.querySelector('.steps'))return;main.dataset.startSig=sig;main.innerHTML=`<button class="back" data-go="heute">${ic('left')}Heute</button>`+vStart();startBind();return}
  delete main.dataset.startSig;
- const ae=document.activeElement,keep=ae&&ae.id&&main.contains(ae)&&ae.tagName==='INPUT'?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null,y=window.scrollY;
+ const ae=document.activeElement,keep=ae&&ae.id&&main.contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null,y=window.scrollY;
+ const kv={};main.querySelectorAll('[data-keep][id]').forEach(el=>{if(el.value!==el.defaultValue)kv[el.id]=el.value});
  let html='';try{html=(VIEWS[S.view]||vHeute)()}catch(err){console.error(err);html=empty('Diese Ansicht konnte nicht geladen werden. Bitte die Seite neu laden.')}
  main.innerHTML=(S.err?banner('Verbindung unterbrochen – die Daten sind vielleicht nicht aktuell.','','','warn'):'')+html;
+ Object.entries(kv).forEach(([id,v])=>{const el=document.getElementById(id);if(el&&el.hasAttribute('data-keep'))el.value=v});
  if(keep){const el=document.getElementById(keep.id);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
- if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
+ if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
+ chatHook()}
 let rq=0,nt=0;
 function schedule(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()});clearTimeout(nt);nt=setTimeout(resolveNames,200)}
 function resolveNames(){}
@@ -1435,7 +1552,10 @@ function start(backend){
  watch(db.collection('activity').orderBy('createdAt','desc').limit(60),d=>{S.act=d.sort(byNew)});
  if(S.admin)watch(db.collection('adminlog').orderBy('createdAt','desc').limit(60),d=>{S.actA=d.sort(byNew)});
  watch(db.collection('consent'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.consent=m;startCheck();abzCheck()},null,()=>{S.consentLoaded=true;startCheck();abzCheck()});
- watch(db.collection('names'),d=>{d.forEach(x=>{S.names[x.id]=x.name||''});if(S.myName)S.names[S.me]=S.myName});
+ watch(db.collection('names'),d=>{const aus={};d.forEach(x=>{S.names[x.id]=x.name||'';if(x.aus)aus[x.id]=true});S.namesAus=aus;S.namesDocs=new Set(d.map(x=>x.id));if(S.myName)S.names[S.me]=S.myName});
+ watch(db.collection('teamchat').orderBy('at','desc').limit(150),d=>{S.teamchat=d},null,()=>{S.tcOk=true});
+ watch(db.collection('direkt').where('mit','array-contains',S.me),d=>{S.direkt=d});
+ watchDoc(db.doc('data/users/'+S.me+'/chat'),d=>{const g=d||{};Object.keys(S.chatGel).forEach(k=>{if(String(S.chatGel[k]||'')>String(g[k]||''))g[k]=S.chatGel[k]});S.chatGel=g;S.chatGelOk=true});
  if(S.admin)watch(db.collection('members'),d=>{S.members=d;const me=d.find(x=>x.id===S.me);if(me&&me.name)S.myName=me.name});
  watchDoc(db.doc('config/regeln'),d=>{S.rules=d});
  watchDoc(db.doc('config/firma'),d=>{S.firma=d||{}});
