@@ -157,6 +157,19 @@ service cloud.firestore {
       }
     }
 
+    // Profilbilder: alle Freigegebenen sehen sie; jede Person ändert nur ihr eigenes (kleines Bild oder Icon).
+    match /profil/{id} {
+      allow read: if isActive();
+      allow create, update: if isActive() && myUid() == id
+        && newData().keys().hasOnly(['bild', 'icon', 'farbe', 'updatedAt'])
+        && (newData().get('bild', null) == null
+            || (newData().bild is string && newData().bild.size() < 60000
+                && newData().bild.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')))
+        && (newData().get('icon', null) == null || (newData().icon is string && newData().icon.size() <= 8))
+        && (newData().get('farbe', null) == null || (newData().farbe is string && newData().farbe.matches('^#[0-9a-fA-F]{6}$')));
+      allow delete: if isAdmin() || (isActive() && myUid() == id);
+    }
+
     // Private Termine: nur die Person selbst.
     match /data/users/{id}/{rest=**} {
       allow read, write: if isActive() && myUid() == id;

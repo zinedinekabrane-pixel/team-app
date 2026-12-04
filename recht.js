@@ -1,0 +1,239 @@
+/* Verträge, Reglemente und AGB der Team-App.
+   Format: «# » Titel, «## » Abschnitt, «- » Punkt, «> » hervorgehoben, «= » Rechenzeile,
+   «_ » Unterschriftenzeile, «~» Seitenumbruch (nur beim Drucken), **fett**. {NAME} wird ersetzt.
+   Vorlagen nach Schweizer Recht (OR, AHVG, UVG, UWG, DSG). Keine Rechtsberatung: vor dem ersten
+   Einsatz von einer Fachperson (Treuhand, Anwalt) prüfen lassen. */
+window.KABRA_RECHT = {
+  version: '2026-12-04',
+  docs: [
+    {
+      id: 'reglement', titel: 'Provisionsreglement und Team-Topf', kurz: 'Wie die Provision gerechnet wird, was in den Team-Topf geht und wann ausbezahlt wird.', fuer: 'team', bestaetigen: true,
+      text: `# Provisionsreglement
+Anhang 1 zum Arbeitsvertrag · {FIRMA} · Stand {STAND}
+
+## 1. Wofür es Provision gibt
+- Für Geschäfte mit Betrieben, die du über einen Auftrag in der Team-App kontaktiert und in der App gemeldet hast – wenn {FIRMA} mit dem Betrieb innert 6 Monaten nach deiner Meldung einen Vertrag abschliesst.
+- Massgebend ist die Meldung in der App. Haben mehrere Personen denselben Betrieb gemeldet, zählt die erste Meldung.
+- Verträge mit Kunden schliesst nur {FIRMA} ab. Preise, Rabatte und Zahlungen klärt nur {INHABER}.
+
+## 2. So wird gerechnet
+Für jedes Geschäft, in dieser Reihenfolge:
+- **Verkaufspreis** gemäss Rechnung an den Kunden
+- **minus MWST**, falls {FIRMA} MWST-pflichtig ist. Aktuell: {MWST_TEXT}
+- **minus direkte Kosten**, die nur für diesen Auftrag anfallen und belegt sind (z. B. gekaufte Bilder oder Schriften, Fremdleistungen, Druckkosten). Die eigene Arbeitszeit von {FIRMA} ist keine solche Kost.
+- = **Nettoerlös**
+- **{TOPF} % davon gehen in den Team-Topf** (Ziffer 6).
+- = **Provisionsbasis**
+- Davon erhältst du **{ANTEIL} % bei einmaligen Verkäufen** und **{ABOANTEIL} % bei Abos**. Der Rest bleibt bei {FIRMA} für Umsetzung, Verwaltung, Arbeitgeberbeiträge und Risiko.
+
+Beispiel mit den aktuellen Sätzen: Website für CHF {BSP_PREIS}, direkte Kosten CHF {BSP_KOSTEN}.
+= Nettoerlös CHF {BSP_NETTO} → Team-Topf CHF {BSP_TOPF} → Provisionsbasis CHF {BSP_BASIS} → deine Provision CHF {BSP_DU} brutto.
+
+## 3. Abos
+- Abos (z. B. Website-Betreuung) werden gleich gerechnet, für jede bezahlte Monatsrate, mit {ABOANTEIL} %.
+- Provision gibt es {ABOMONATE_TEXT}.
+- Der Anspruch entsteht mit jeder Rate, die der Kunde bezahlt (Art. 322b Abs. 2 OR). Das gilt auch nach dem Ende des Arbeitsverhältnisses für Abos, die während des Arbeitsverhältnisses abgeschlossen wurden.
+
+## 4. Wann die Provision entsteht und ausbezahlt wird
+- Bei einmaligen Verkäufen entsteht der Anspruch, sobald der Vertrag mit dem Kunden gültig abgeschlossen ist (Art. 322b Abs. 1 OR). Abgerechnet wird im Monat des Abschlusses.
+- Bezahlt der Kunde nicht oder nur teilweise, oder wird der Auftrag ohne Verschulden von {FIRMA} nicht ausgeführt, fällt die Provision ganz oder anteilig weg (Art. 322b Abs. 3 OR). Bereits ausbezahlte Provision wird mit späteren Provisionen verrechnet.
+- Die Provision eines Monats wird bis zum 10. des Folgemonats überwiesen.
+
+## 5. Brutto und Netto
+- Die Provision ist dein **Bruttolohn**. Darin ist die Ferienentschädigung enthalten ({FERIEN} %, bei Anspruch auf 5 Wochen 10.64 %); sie steht auf jeder Abrechnung separat.
+- Vom Bruttolohn werden abgezogen: AHV/IV/EO {AHV} % und ALV {ALV} %, die Prämie für den Nichtberufsunfall (falls du 8 Stunden oder mehr pro Woche arbeitest) und die Quellensteuer (falls geschuldet). Was übrig bleibt, ist dein **Nettolohn**.
+- Bei einem Jahreslohn bis CHF 2'500 bei {FIRMA} werden AHV-Beiträge nur auf deinen Wunsch abgerechnet. Details stehen im Merkblatt «Lohn, AHV und Steuern».
+- Die Arbeitgeberbeiträge bezahlt {FIRMA} zusätzlich. Sie werden nie von deinem Lohn abgezogen.
+
+## 6. Team-Topf
+> Jeder einzelne Rappen im Team-Topf wird nur für Zwecke verwendet, die dem Team zugutekommen.
+- **Woher:** {TOPF} % von jedem Nettoerlös, bevor die Provision verteilt wird – bei allen Abschlüssen, auch bei denen des Inhabers.
+- **Wofür:** für die nächsten Projekte des Teams, zum Beispiel Werkzeuge und Weiterbildung, Teamanlässe oder Prämien. Nie für private Ausgaben des Inhabers.
+- **Sichtbar für alle:** Stand, Eingänge pro Monat und jede Ausgabe mit Datum, Betrag und Zweck stehen in der Team-App unter «Team-Topf». Das Team kann Vorschläge machen, zum Beispiel über eine Umfrage in der App. Entscheiden tut {INHABER}.
+- Der Team-Topf gehört {FIRMA} und wird getrennt vom übrigen Geld geführt (eigenes Konto oder eigene Buchhaltungsposition). Einzelne Personen haben keinen persönlichen Anspruch auf eine Auszahlung. Prämien aus dem Team-Topf sind Lohn und werden mit den üblichen Abzügen ausbezahlt.
+- Wird der Team-Topf aufgelöst oder stellt {FIRMA} den Betrieb ein, wird der Rest an die Mitarbeitenden verteilt, die in den letzten 12 Monaten Provision erhalten haben – im Verhältnis zu ihrer Provision in dieser Zeit.
+
+## 7. Abrechnung und Einsicht
+- Du bekommst jeden Monat eine schriftliche Abrechnung mit allen Geschäften, Preisen, Abzügen und dem Anteil für den Team-Topf (Art. 322c OR). Du siehst sie in der Team-App unter «Provision».
+- Du kannst die Belege einsehen, die für die Abrechnung nötig sind. Fehler werden in der nächsten Abrechnung korrigiert.
+
+## 8. Änderungen
+- Änderungen dieses Reglements werden in der Team-App angekündigt. Änderungen zu deinen Ungunsten gelten frühestens nach Ablauf deiner Kündigungsfrist und nur für Geschäfte, die danach gemeldet werden.`
+    },
+    {
+      id: 'merkblatt', titel: 'Lohn, AHV und Steuern', kurz: 'Brutto und Netto einfach erklärt: was abgezogen wird und was du selbst erledigst.', fuer: 'team', bestaetigen: true,
+      text: `# Lohn, AHV und Steuern – kurz erklärt
+Merkblatt (Anhang 2 zum Arbeitsvertrag) · {FIRMA} · Stand {STAND}
+
+## Brutto und Netto
+- Deine Provision ist dein **Bruttolohn**. **Netto** ist, was nach den Abzügen auf dein Konto kommt – wie bei jedem Lohn.
+- Bevor deine Provision gerechnet wird, gehen schon die MWST (falls geschuldet), die direkten Kosten und der Team-Topf weg. Das steht im Provisionsreglement.
+
+Beispiel mit AHV-Abzug: Provision brutto CHF {BSP_DU}
+= minus AHV/IV/EO {AHV} % (CHF {BSP_AHV}) und ALV {ALV} % (CHF {BSP_ALV}) → Nettolohn CHF {BSP_NETTOLOHN}
+
+## Was abgezogen wird
+- **AHV/IV/EO {AHV} %** – für Rente, Invalidität und Erwerbsersatz. {FIRMA} bezahlt noch einmal gleich viel dazu.
+- **ALV {ALV} %** – Arbeitslosenversicherung (bis CHF 148'200 Jahreslohn). {FIRMA} bezahlt noch einmal gleich viel dazu.
+- **Nichtberufsunfall (NBU)** – nur wenn du 8 Stunden oder mehr pro Woche für {FIRMA} arbeitest. Sonst bist du über deine Krankenkasse gegen Unfall versichert. Der Berufsunfall ist immer über {FIRMA} versichert und kostet dich nichts.
+- **Quellensteuer** – nur wenn du in der Schweiz wohnst, aber keinen Schweizer Pass und keine Niederlassungsbewilligung C hast (mit Ausnahmen). Dann zieht {FIRMA} die Steuer vom Lohn ab und rechnet sie mit dem Kanton ab.
+
+## Kleine Löhne: die Grenze von CHF 2'500
+- Verdienst du in einem Kalenderjahr bei {FIRMA} **höchstens CHF 2'500**, werden AHV-Beiträge nur abgerechnet, wenn du das willst. Sag es {INHABER} – die Beiträge zählen für deine spätere Rente.
+- Verdienst du **mehr**, sind die Beiträge auf dem ganzen Lohn geschuldet. Darum zieht {FIRMA} sie ab, sobald absehbar ist, dass du über CHF 2'500 kommst.
+- Eine Pensionskasse (BVG) braucht es erst ab einem Jahreslohn von rund CHF 23'000 bei {FIRMA}.
+
+## Steuern
+- Deinen Lohn gibst du in deiner Steuererklärung an. Ende Jahr bekommst du von {FIRMA} einen **Lohnausweis**.
+- Bei Quellensteuer erledigt {FIRMA} das über den Lohn (siehe oben).
+- Die **MWST** betrifft nur den Verkauf an den Kunden. Sie ist erst ab CHF 100'000 Umsatz pro Jahr Pflicht und wird – falls geschuldet – abgezogen, bevor die Provision gerechnet wird.
+
+## Ferien
+- Du hast 4 Wochen Ferien pro Jahr, bis zum 20. Geburtstag 5 Wochen. Weil du deine Zeit frei einteilst, ist der Ferienlohn in der Provision enthalten ({FERIEN} %, bei 5 Wochen 10.64 %). Plane deine Ferien trotzdem ein.
+
+## Was du selbst tun musst
+- Deine AHV-Nummer und Bankverbindung {INHABER} geben (nicht in der App, sondern auf dem Vertrag).
+- Melden, wenn sich etwas ändert: Adresse, Bewilligung, Zivilstand, eine zweite Stelle.
+- Deine Abrechnungen in der App prüfen und Fragen sofort stellen.
+
+## Fragen
+- {INHABER}, {TEL}. Offizielle Auskünfte geben die AHV-Ausgleichskasse (SVA St. Gallen) und das Steueramt deines Kantons.`
+    },
+    {
+      id: 'vertrag', titel: 'Arbeitsvertrag (Muster)', kurz: 'Der Vertrag, den du mit {FIRMA} auf Papier unterschreibst.', fuer: 'team', bestaetigen: true,
+      text: `# Arbeitsvertrag
+Telefonakquise in Teilzeit mit Provisionslohn
+
+Zwischen **{INHABER}**, Inhaber von {FIRMA}, {ADRESSE} {ORT}
+– nachfolgend «Arbeitgeber» –
+und **{MA}**
+Adresse: ____________________________________________
+Geburtsdatum: ________________ AHV-Nummer: ______________________
+Staatsangehörigkeit / Bewilligung: ______________________
+Bankverbindung (IBAN): ____________________________________________
+– nachfolgend «Mitarbeiter/in» –
+
+## 1. Beginn, Probezeit, Kündigung
+- Das Arbeitsverhältnis beginnt am **{BEGINN}** und gilt auf unbestimmte Zeit.
+- Die ersten **{PROBE}** sind Probezeit. In der Probezeit können beide Seiten mit einer Frist von 7 Tagen kündigen.
+- Danach gelten die gesetzlichen Fristen (Art. 335c OR): im 1. Dienstjahr 1 Monat, im 2. bis 9. Dienstjahr 2 Monate, danach 3 Monate, jeweils auf das Ende eines Monats. Gekündigt wird schriftlich.
+
+## 2. Aufgaben
+- Der/die Mitarbeiter/in ruft Betriebe an, die der Arbeitgeber in der Team-App als Aufträge bereitstellt, stellt die Leistungen von {FIRMA} vor (z. B. Websites, Website-Betreuung, Google-Profil) und meldet Interesse, Infowünsche und Abschlüsse in der App.
+- Verträge mit Kunden schliesst nur der Arbeitgeber ab. Der/die Mitarbeiter/in vereinbart keine Preise oder Rabatte, sagt keine Leistungen zu und nimmt kein Geld an – weder bar noch per TWINT noch auf ein eigenes Konto.
+- Der/die Mitarbeiter/in hält sich an die Weisungen des Arbeitgebers (Art. 321d OR), insbesondere an die Regeln und die Gesprächshilfe in der Team-App.
+
+## 3. Arbeitszeit, Arbeitsort, Arbeitsmittel
+- Teilzeit. Der/die Mitarbeiter/in teilt die Arbeitszeit selbst ein. Richtwert: **{STUNDEN} Stunden pro Woche**. Angerufen wird nur zu den Zeiten, die in den Regeln stehen.
+- Gearbeitet wird von zu Hause oder einem anderen geeigneten Ort aus.
+- Der/die Mitarbeiter/in benutzt das eigene Handy. Die Nutzung des Geräts ist mit dem Lohn abgegolten (Art. 327 Abs. 2 OR).
+- Notwendige Auslagen ersetzt der Arbeitgeber (Art. 327a OR): {SPESEN}
+
+## 4. Lohn
+- Der Lohn besteht aus Provision nach dem **Provisionsreglement (Anhang 1)**. Es ist Teil dieses Vertrags.
+- Kurz: Vom Verkaufspreis gehen die MWST (falls geschuldet) und die direkten Kosten des Auftrags weg. Davon kommen {TOPF} % in den Team-Topf. Vom Rest erhält der/die Mitarbeiter/in {ANTEIL} % bei Verkäufen und {ABOANTEIL} % bei Abos.
+- Die Parteien vereinbaren den reinen Provisionslohn ausdrücklich schriftlich. Der Arbeitgeber stellt laufend genügend Aufträge bereit.
+- Die Provision ist Bruttolohn. Abgezogen werden die Arbeitnehmerbeiträge an die Sozialversicherungen und, falls geschuldet, die Quellensteuer (**Merkblatt, Anhang 2**). Die Arbeitgeberbeiträge bezahlt der Arbeitgeber.
+- Der Lohn wird monatlich abgerechnet und bis zum 10. des Folgemonats überwiesen. Ende Jahr erhält der/die Mitarbeiter/in einen Lohnausweis.
+
+## 5. Abrechnung und Einsicht
+- Der Arbeitgeber erstellt jeden Monat eine schriftliche Abrechnung mit allen provisionspflichtigen Geschäften, Preisen, Abzügen und dem Anteil für den Team-Topf (Art. 322c OR). Sie ist in der Team-App unter «Provision» einsehbar.
+- Der/die Mitarbeiter/in kann die Belege einsehen, die für die Abrechnung nötig sind.
+
+## 6. Ferien
+- Anspruch: **{FERIEN_WO} Wochen** pro Jahr (Art. 329a OR).
+- Weil die Arbeitszeit unregelmässig ist, wird der Ferienlohn mit dem Lohn ausbezahlt: **{FERIEN} %**. Er ist in der Provision enthalten und wird auf jeder Abrechnung separat ausgewiesen. Die Ferien sind trotzdem zu beziehen.
+
+## 7. Verhinderung
+- Ist der/die Mitarbeiter/in ohne eigenes Verschulden an der Arbeit verhindert (z. B. Krankheit, Unfall), gilt Art. 324a OR. Massgebend ist der durchschnittliche Lohn der letzten 12 Monate (oder der kürzeren Dauer des Arbeitsverhältnisses).
+- Eine Verhinderung wird sofort gemeldet; ab dem 3. Tag mit Arztzeugnis.
+
+## 8. Versicherungen
+- Der Arbeitgeber versichert den/die Mitarbeiter/in gegen Berufsunfall (UVG). Ab 8 Stunden pro Woche ist auch der Nichtberufsunfall versichert; diese Prämie trägt der/die Mitarbeiter/in (Lohnabzug). Unter 8 Stunden pro Woche läuft die Unfalldeckung für die Freizeit über die eigene Krankenkasse.
+- Eine Pensionskasse (BVG) ist erst ab einem Jahreslohn von rund CHF 23'000 beim Arbeitgeber nötig.
+
+## 9. Sorgfalt, Treue, Verhalten am Telefon
+- Der/die Mitarbeiter/in arbeitet sorgfältig und wahrt die Interessen des Arbeitgebers (Art. 321a OR).
+- Am Telefon gilt: ehrlich, freundlich und ohne Druck; keine falschen oder irreführenden Angaben; ein «Nein» gilt; wer keine Werbung will, kommt sofort auf die Sperrliste; Nummern mit Stern (*) im Telefonbuch werden nicht angerufen (Art. 3 Abs. 1 lit. u UWG); die eigene Nummer wird nie unterdrückt; Gespräche werden nicht aufgenommen.
+- Während des Arbeitsverhältnisses arbeitet der/die Mitarbeiter/in nicht für Konkurrenten von {FIRMA} und bietet die gleichen Leistungen nicht selbst an.
+
+## 10. Kunden, Daten und Geheimhaltung
+- Alle Kunden, Interessenten, Aufträge, Listen, Notizen, Texte und Daten, die bei der Arbeit entstehen oder zugänglich werden, gehören {FIRMA}. Sie werden nur für diese Arbeit und nur in der Team-App bearbeitet – keine Kopien in private Listen, Chats oder Cloud-Dienste.
+- Geschäftsgeheimnisse (z. B. Kundenliste, Preise, Abschlüsse, Gesprächshilfe, Zahlen aus der App) bleiben auch nach dem Ende vertraulich, soweit es zur Wahrung der berechtigten Interessen des Arbeitgebers nötig ist (Art. 321a Abs. 4 OR).
+- Der/die Mitarbeiter/in überträgt dem Arbeitgeber alle Rechte an Arbeitsergebnissen (z. B. Texte, Gesprächsleitfäden, Ideen für Angebote), soweit das Gesetz es zulässt.
+- Der persönliche Zugang zur App wird nicht weitergegeben.
+- Am Ende des Arbeitsverhältnisses gibt der/die Mitarbeiter/in alle Unterlagen zurück und löscht Kopien. Der Zugang zur App wird gesperrt (Art. 321b und 339a OR).
+
+## 11. Kundenschutz nach dem Ende
+- Der/die Mitarbeiter/in erhält Einblick in den Kundenkreis von {FIRMA}. Während **{KS_MONATE} Monaten** nach dem Ende des Arbeitsverhältnisses wirbt er/sie weder selbst noch für Dritte Kunden oder Interessenten von {FIRMA} ab, mit denen er/sie in den letzten 12 Monaten über die App zu tun hatte, und bietet ihnen keine Websites, Website-Betreuung oder Online-Werbung an. Das Verbot gilt nur für diese Betriebe, unabhängig von ihrem Standort.
+- Bei einer Verletzung schuldet der/die Mitarbeiter/in eine Konventionalstrafe von **CHF {KS_STRAFE}** pro Fall. Die Bezahlung befreit nicht vom Verbot. Der Arbeitgeber kann zusätzlich Ersatz für weiteren Schaden und die Beseitigung des vertragswidrigen Zustands verlangen (Art. 340b OR).
+- Das Verbot fällt weg, wenn der Arbeitgeber kündigt, ohne dass der/die Mitarbeiter/in dazu begründeten Anlass gegeben hat, oder wenn der/die Mitarbeiter/in aus einem begründeten, vom Arbeitgeber zu verantwortenden Anlass kündigt (Art. 340c OR).
+- Für Mitarbeitende unter 18 Jahren gilt diese Ziffer nicht.
+
+## 12. Datenschutz
+- Der Arbeitgeber bearbeitet Daten des/der Mitarbeiter/in nur, soweit sie für das Arbeitsverhältnis nötig sind (Art. 328b OR).
+- In der Team-App gespeichert werden: Name, E-Mail, Profilbild (freiwillig), Anrufe, Meldungen, Ergebnisse, Termine und Provision. Admins sehen diese Angaben. Das Team sieht Name, Profilbild, Wochenzahlen, Punkte und Rang.
+- Die Daten der App liegen in einer Datenbank in Zürich. Für Anmeldung und Mitteilungen nutzt die App Dienste von Google (Firebase).
+
+## 13. Schluss
+- Änderungen und Ergänzungen dieses Vertrags brauchen die Schriftform. Für Änderungen des Provisionsreglements gilt dessen Ziffer 8.
+- Im Übrigen gilt das Obligationenrecht (Art. 319 ff. OR). Ist eine Bestimmung ungültig, gelten die übrigen weiter.
+- Der Vertrag wird zweimal ausgefertigt. Jede Seite erhält ein unterschriebenes Exemplar. Anhang 1: Provisionsreglement. Anhang 2: Merkblatt «Lohn, AHV und Steuern».
+
+_ Ort, Datum
+_ Arbeitgeber: {INHABER}
+_ Mitarbeiter/in: {MA}
+_ Bei Minderjährigen: gesetzliche Vertretung`
+    },
+    {
+      id: 'agb', titel: 'AGB für Kunden', kurz: 'Allgemeine Geschäftsbedingungen für Websites, Betreuung und weitere Leistungen.', fuer: 'kunden',
+      text: `# Allgemeine Geschäftsbedingungen (AGB)
+{FIRMA} · {INHABER} · {ADRESSE} {ORT} · Stand {STAND}
+
+## 1. Geltung
+- Diese AGB gelten für alle Leistungen von {FIRMA} für Geschäftskunden, insbesondere Websites, Website-Betreuung, Google-Unternehmensprofil und Flyer.
+- Abweichungen gelten nur, wenn sie schriftlich vereinbart sind. Eine E-Mail genügt.
+
+## 2. Offerte und Vertrag
+- Offerten gelten bis zum angegebenen Datum. Der Vertrag entsteht, wenn der Kunde die Offerte bestätigt (schriftlich oder per E-Mail).
+- Bei Websites ist der erste Entwurf gratis und unverbindlich.
+
+## 3. Preise und Zahlung
+- Alle Preise in CHF. {MWST_TEXT}
+- Websites: 50 % bei Auftragsbeginn, 50 % beim Livegang. Andere Leistungen gemäss Offerte. Abos werden monatlich oder gemäss Offerte verrechnet.
+- Rechnungen sind innert 30 Tagen zahlbar. Bei Verzug kann {FIRMA} nach einer Mahnung Verzugszins von 5 % verlangen (Art. 104 OR) und laufende Arbeiten oder die Betreuung unterbrechen.
+- Die Domain (ca. 15–20 Fr. pro Jahr) läuft auf den Namen des Kunden.
+
+## 4. Mitwirkung des Kunden
+- Der Kunde liefert Texte, Bilder, Logos und Angaben rechtzeitig. Er bestätigt, dass er die Rechte daran hat, und ist für ihre Richtigkeit verantwortlich. Fehlen Inhalte, verschieben sich die Termine.
+- Für die rechtlichen Angaben auf seiner Website (z. B. Impressum, Datenschutzerklärung) ist der Kunde verantwortlich. {FIRMA} hilft mit Vorlagen, ersetzt aber keine Rechtsberatung.
+
+## 5. Abnahme und Korrekturen
+- Korrekturen im Rahmen der Offerte sind inbegriffen. Weitergehende Wünsche verrechnet {FIRMA} nach Absprache.
+- Mit dem Livegang auf Wunsch des Kunden gilt die Website als abgenommen.
+
+## 6. Rechte an der Website
+- Nach vollständiger Bezahlung gehört die Website dem Kunden. Er darf alle Inhalte, die {FIRMA} dafür erstellt hat, für seinen Betrieb frei nutzen.
+- Für Inhalte und Software von Dritten (z. B. Schriften, Bilder, Plugins) gelten deren Lizenzen.
+- {FIRMA} darf die Website als Referenz zeigen, ausser der Kunde wünscht es nicht.
+
+## 7. Website-Betreuung (Abo)
+- Inhalt und Preis gemäss Offerte. Die Betreuung ist nach den ersten 3 Monaten monatlich kündbar, auf das Ende eines Monats.
+- Preisänderungen kündigt {FIRMA} mindestens 2 Monate im Voraus an. Der Kunde kann dann auf den Zeitpunkt der Änderung kündigen.
+
+## 8. Drittanbieter und Ergebnisse
+- Websites laufen bei Drittanbietern (Hosting, Domain). {FIRMA} wählt sie sorgfältig aus, haftet aber nicht für deren Ausfälle.
+- {FIRMA} garantiert keine bestimmten Platzierungen bei Google, Besucherzahlen oder Umsätze.
+
+## 9. Mängel und Haftung
+- Mängel meldet der Kunde sofort nach der Entdeckung. {FIRMA} behebt Mängel an der eigenen Arbeit kostenlos.
+- {FIRMA} haftet nur für Schäden, die absichtlich oder grobfahrlässig verursacht wurden. Die Haftung für leichte Fahrlässigkeit, entgangenen Gewinn und Folgeschäden ist ausgeschlossen, soweit das Gesetz es erlaubt (Art. 100 OR).
+
+## 10. Datenschutz
+- {FIRMA} bearbeitet Personendaten nach dem Datenschutzgesetz (DSG), nur für den Auftrag und die Kundenbetreuung, und gibt sie nicht zu Werbezwecken an Dritte weiter.
+
+## 11. Recht und Gerichtsstand
+- Es gilt Schweizer Recht. Gerichtsstand ist {ORT_KURZ}, soweit das Gesetz nichts anderes zwingend vorschreibt.`
+    }
+  ]
+};

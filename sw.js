@@ -1,6 +1,6 @@
 /* Team-App – Offline-Grundlage. Online wird immer die neueste Version geladen. */
-const V = 'team-v2';
-const SHELL = ['./', './index.html', './app.css', './app.js', './fb.js', './config.js', './manifest.webmanifest', './icons/icon-192.png'];
+const V = 'team-v3';
+const SHELL = ['./', './index.html', './app.css', './app.js', './recht.js', './fb.js', './config.js', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => { })) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())) });
 self.addEventListener('fetch', e => {

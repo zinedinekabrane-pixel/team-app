@@ -18,7 +18,7 @@ const chf=n=>{n=Math.round((+n||0)*100)/100;const whole=n%1===0;const s=n.toLoca
 const now=()=>new Date().toISOString();
 const initials=n=>{const p=String(n||'').trim().split(/\s+/).filter(Boolean);return p.length?(p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase():''};
 const telHref=t=>String(t||'').replace(/[^\d+]/g,'');
-const P={
+const P={camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',piggy:'<path d="M5 10.5C5 7.5 8 5.5 12 5.5s7 2 7 5V16a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M9 5.5V3.5h6v2M12 10v5.5M9.5 12.7h5"/>',office:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
 home:'<path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4.5V15h-5v5.5H5A1.5 1.5 0 0 1 3.5 19z"/>',
 list:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
 cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -52,7 +52,7 @@ const RES=[['interesse','Interesse – Rückruf gewünscht','Kunde möchte mehr 
 const firm=()=>({name:(S.firma&&S.firma.name)||CFG.firma||'Team',tel:(S.firma&&S.firma.telefon)||CFG.telefon||'',chef:(S.firma&&S.firma.inhaber)||CFG.chef||'die Teamleitung'});
 const who=id=>!id?'–':id===S.me?'Du':(S.names[id]||'Teammitglied');
 const bewOf=l=>S.bew[l.id]||{status:'neu'};
-const prov=l=>{const b=bewOf(l);return b.status==='gewonnen'?{o:(+b.betrag||0)*.5,m:(+b.aboBetrag||0)*.25}:{o:0,m:0}};
+const prov=l=>{const b=bewOf(l);if(b.status!=='gewonnen')return{o:0,m:0};const c=pv();return{o:rechne(b.betrag,b.kosten,c.anteil).du,m:(+b.aboBetrag||0)>0?rechne(b.aboBetrag,b.aboKosten,c.aboAnteil).du:0}};
 const sumProv=ls=>ls.reduce((a,l)=>{const p=prov(l);a.o+=p.o;a.m+=p.m;return a},{o:0,m:0});
 const rulesV=()=>(S.rules&&+S.rules.version)||0;
 const consented=()=>{if(!S.rules||!S.me||S.admin)return true;const c=S.consent[S.me]||{};return (c.version||0)>=rulesV()&&!!(c.quiz&&c.quiz.ok)};
@@ -134,6 +134,8 @@ function vHeute(){
  const mine=myJobs(),evs=dayEvents(t),lim=new Date(Date.now()-7*864e5).toISOString();
  const doneWk=S.jobs.filter(j=>S.me&&j.doneBy===S.me&&String(j.doneAt||'')>=lim).length;
  let h=`<section class="hello"><p class="kick">${WDL[d.getDay()]}, ${d.getDate()}. ${MONL[d.getMonth()]}</p><h1>${esc(gr)}${first?', '+esc(first):''}</h1></section>`;
+ h+=praesBanner();if(S.admin&&!binDrin())h+=`<div class="praes off sm"><span class="dot"></span><div class="pt"><b>Im Büro?</b><small>Zeig dem Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`;
+ if(S.admin&&regelnAlt())h+=`<div class="banner warn"><p>Die Regeln nennen noch die alte Provision (50 % vom Verkaufspreis). Aktualisiere den Abschnitt – danach bestätigt das Team die Regeln neu.</p><button type="button" class="btn sm" data-act="regelnprov">Regeln aktualisieren</button></div>`;
  if(S.rules&&!consented())h+=banner('Bitte lies die Regeln und bestätige sie. Danach kannst du Aufträge annehmen.','Regeln lesen','go:regeln','warn');
  {const ou=S.umfragen.filter(u=>umfOffen(u)&&!meineWahl(u.id));if(ou.length)h+=banner(ou.length>1?ou.length+' Umfragen warten auf deine Stimme.':'Neue Umfrage: «'+ou[0].frage+'»','Abstimmen','go:umfragen')}
  if(S.admin){const nl=S.leads.filter(l=>bewOf(l).status==='neu').length,cb=S.events.filter(e=>e.fuer==='admin'&&e.date===t).length;if(nl||cb)h+=banner([nl?nl+(nl>1?' neue Meldungen':' neue Meldung'):'',cb?cb+(cb>1?' Rückrufe':' Rückruf')+' für dich heute':''].filter(Boolean).join(' · '),'Ansehen',nl?'go:melden':'go:kalender')}if(S.admin){const pn=S.members.filter(m=>m.status==='pending').length;if(pn)h+=banner(pn+(pn>1?' neue Anmeldungen warten':' neue Anmeldung wartet')+' auf deine Freigabe.','Ansehen','go:team','warn')}
@@ -196,10 +198,10 @@ function vMelden(){
  return h}
 function vMehr(){
  const nu=newsUnread(),needR=S.rules&&!consented(),pend=S.admin?S.members.filter(m=>m.status==='pending').length:0;
- const it=[['news','news','Neuigkeiten','Infos und Ankündigungen',nu],['rang','pulse','Rangliste','Wer diese Woche vorne liegt',0],['provision','coin','Provision','Dein Stand und wie gerechnet wird',0],['regeln','shield','Regeln & Kurzschulung','Was gilt – und was nie geht',needR?'!':0],['push','bell','Mitteilungen',S.pushState==='on'?'Eingeschaltet':'Erinnerungen und News aufs Handy',S.pushState==='off'?'!':0],['handy','phone','Aufs Handy','App auf den Startbildschirm, Erinnerungen einschalten',0],['umfragen','check','Umfragen','Abstimmen und Meinungen sammeln',offeneOhneStimme()],['aktivitaet','list','Aktivität','Wer hat was gemacht',0]];
+ const it=[['news','news','Neuigkeiten','Infos und Ankündigungen',nu],['rang','pulse','Live-Board & Rangliste','Wer gerade aktiv ist, wer vorne liegt, dein Rang',0],['provision','coin','Provision','Dein Stand und wie gerechnet wird',0],['topf','piggy','Team-Topf','Gespart fürs Team – jeder Rappen sichtbar',0],['recht','doc','Verträge & AGB','Arbeitsvertrag, Provisionsreglement, Lohn, AGB',S.admin||rechtOk(S.me)?0:'!'],['regeln','shield','Regeln & Kurzschulung','Was gilt – und was nie geht',needR?'!':0],['push','bell','Mitteilungen',S.pushState==='on'?'Eingeschaltet':'Erinnerungen und News aufs Handy',S.pushState==='off'?'!':0],['handy','phone','Aufs Handy','App auf den Startbildschirm, Erinnerungen einschalten',0],['umfragen','check','Umfragen','Abstimmen und Meinungen sammeln',offeneOhneStimme()],['aktivitaet','list','Aktivität','Wer hat was gemacht',0]];
  if(S.admin)it.push(['team','team','Team & Zugänge','Anmeldungen freigeben, Team verwalten',pend],['abrechnung','coin','Abrechnung','Provision pro Monat, ausbezahlt, Excel-Export',0],['sperre','x','Sperrliste','Nummern, die nie mehr angerufen werden',0]);
  let h=`<div class="ph"><div><h1>Mehr</h1></div></div><section class="card" style="margin-bottom:14px"><div class="menu">${it.map(([v,i,t,s,b])=>`<button type="button" class="mi" data-go="${v}"><span class="mic">${ic(i)}</span><span class="mt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${b?`<span class="pill new">${esc(b)}</span>`:''}${ic('chev','chev')}</button>`).join('')}${S.admin?`<button type="button" class="mi" data-act="settings"><span class="mic">${ic('gear')}</span><span class="mt"><b>Einstellungen</b><small>Firmendaten, Regeln, Gesprächshilfe, Ziele, Import</small></span>${ic('chev','chev')}</button>`:''}</div></section>`;
- h+=`<section class="card"><div class="acct"><span class="fav">${esc(initials(S.myName)||'?')}</span><div class="acctt"><b>${esc(S.myName||'Teammitglied')}</b><small>${esc(S.email||'')}${S.admin?' · Admin':''}</small></div><button type="button" class="btn sec sm" data-act="logout">Abmelden</button></div></section>`;
+ h+=`<section class="card"><div class="acct"><button type="button" class="avbtn" data-act="profil" aria-label="Profilbild ändern">${avatar(S.me,46)}<i>${ic('camera')}</i></button><div class="acctt"><b>${esc(S.myName||'Teammitglied')}</b><small>${esc(S.email||'')}${S.admin?' · Admin':''}</small></div><button type="button" class="btn sec sm" data-act="logout">Abmelden</button></div></section>`;
  h+=`<p class="foot">${esc(firm().name)} · Fragen? ${esc(firm().chef)}${firm().tel?', '+esc(firm().tel):''}</p>`;
  return h}
 function vNews(){
@@ -217,12 +219,12 @@ function vAkt(){
  return h+`<section class="card feed">${body}</section>`}
 
 function vProv(){
- const ml=myLeads(),won=ml.filter(l=>bewOf(l).status==='gewonnen'),p=sumProv(ml);
- let h=backTo()+`<div class="ph"><div><h1>Provision</h1><p>Zählt, sobald ${esc(firm().chef)} deine Meldung auf «Gewonnen» setzt.</p></div></div>`;
+ const c=pv(),ml=myLeads(),won=ml.filter(l=>bewOf(l).status==='gewonnen'),p=sumProv(ml);
+ let h=backTo()+`<div class="ph"><div><h1>Provision</h1><p>Zählt, sobald ${esc(firm().chef)} deine Meldung auf «Gewonnen» setzt. Beträge brutto – netto nach den Lohnabzügen.</p></div></div>`;
  h+=`<div class="kpis"><div class="kpi"><b>${chf(p.o)}</b><span>Einmalig</span></div><div class="kpi"><b>${chf(p.m)}</b><span>Pro Monat aus Abos</span></div><div class="kpi"><b>${won.length}</b><span>Abschlüsse</span></div></div>`;
  const cur=mkey(new Date()),months=[0,-1,-2,-3,-4,-5].map(n=>addM(cur,n)).map(M=>({M,r:(calcAbr(M)[S.me])||null,pay:S.pay[M+'_'+S.me]||null})).filter(x=>x.r||x.pay);
- h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Pro Monat</h2>${months.length?months.map(x=>`<div class="mini"><div><b>${esc(mlabel(x.M))}</b><small>${x.r?x.r.items.map(i=>esc(i.betrieb)+' ('+esc(i.art)+')').join(' · '):''}</small></div><div style="text-align:right"><b>${chf(x.r?x.r.total:(x.pay&&x.pay.betrag)||0)}</b><small style="display:block;color:var(--mute);font-size:12.5px">${x.pay?'ausbezahlt '+esc(fdate(x.pay.bezahltAm)):'offen'}</small></div></div>`).join(''):`<p class="meta">Noch keine Provision. Die erste kommt mit dem ersten Abschluss!</p>`}</section>`;
- h+=`<div class="g2"><section class="card"><h2>So wird gerechnet</h2><p class="meta" style="margin-bottom:8px"><b>50 %</b> auf Verkäufe (Website, Google-Profil, Flyer …), im Monat des Abschlusses<br><b>25 %</b> auf Abos wie die Website-Betreuung, für jeden Monat, in dem das Abo läuft. 75 % bleiben bei ${esc(firm().name)} für Verwaltung und Bau.</p><div class="scroll"><table><thead><tr><th>Beispiel</th><th class="r">Kunde zahlt</th><th class="r">Du</th></tr></thead><tbody><tr><td>Website Start</td><td class="r">490.–</td><td class="r">245.–</td></tr><tr><td>Website Business</td><td class="r">890.–</td><td class="r">445.–</td></tr><tr><td>Website Business Plus</td><td class="r">1’390.–</td><td class="r">695.–</td></tr><tr><td>Betreuung Basis</td><td class="r">39.–/Mt.</td><td class="r">9.75/Mt.</td></tr><tr><td>Betreuung Plus</td><td class="r">79.–/Mt.</td><td class="r">19.75/Mt.</td></tr><tr><td>Betreuung Premium</td><td class="r">149.–/Mt.</td><td class="r">37.25/Mt.</td></tr></tbody></table></div></section>
+ h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Pro Monat</h2>${months.length?months.map(x=>{const br=x.r?x.r.total:(x.pay&&x.pay.betrag)||0,L=lohn(br,S.me),net=x.pay&&x.pay.netto!=null?x.pay.netto:L.netto;return `<div class="mini"><div><b>${esc(mlabel(x.M))}</b><small>${x.r?x.r.items.map(i=>esc(i.betrieb)+' ('+esc(i.art)+')').join(' · '):''}</small></div><div style="text-align:right"><b>${chf(br)}</b><small style="display:block;color:var(--mute);font-size:12.5px">${L.inhaber?'':net!==br?'netto '+chf(net)+' · ':''}${x.pay?'ausbezahlt '+esc(fdate(x.pay.bezahltAm)):'offen'}</small></div></div>`}).join(''):`<p class="meta">Noch keine Provision. Die erste kommt mit dem ersten Abschluss!</p>`}</section>`;
+ h+=`<div class="g2"><section class="card"><h2>So wird gerechnet</h2><ol class="calc"><li><b>Verkaufspreis</b> des Kunden</li><li>minus MWST${c.mwst>0?' ('+c.mwst+' %)':' (zurzeit keine)'} und <b>direkte Kosten</b> des Auftrags</li><li>davon <b>${c.topf} % in den Team-Topf</b></li><li>vom Rest bekommst du <b>${c.anteil} %</b> bei Verkäufen und <b>${c.aboAnteil} %</b> bei Abos${c.aboMonate?' (höchstens '+c.aboMonate+' Monatsraten pro Abo)':''}</li></ol>${provBeispiel()}<div class="row-btns"><button type="button" class="btn sec sm" data-act="rechtdoc" data-id="reglement">Provisionsreglement</button><button type="button" class="btn ghost sm" data-go="topf">Team-Topf ansehen</button></div></section>
  <section class="card"><h2>Deine Abschlüsse</h2>${won.length?won.map(l=>{const q=prov(l);return `<div class="mini"><div><b>${esc(l.betrieb)}</b><small>${esc([l.paket,l.abo&&('Abo '+l.abo)].filter(Boolean).join(' · '))}</small></div><b style="white-space:nowrap">${chf(q.o)}${q.m?' + '+chf(q.m)+'/Mt.':''}</b></div>`}).join(''):empty('Noch keine Abschlüsse – das kommt!')}</section></div>`;
  if(S.admin)h+=`<div class="row-btns"><button type="button" class="btn sec" data-go="abrechnung">Zur Abrechnung fürs ganze Team</button></div>`;
  return h}
@@ -236,6 +238,7 @@ function vRegeln(){
  if(S.admin&&!c)box=`<div class="okline">${ic('check')}Als Admin musst du die Regeln nicht bestätigen.</div>`;
  else if(consented()&&c)box=`<div class="okline">${ic('check')}Bestätigt am ${esc(fdate(dstr(new Date(c.at))))}${q?' · Kurzschulung bestanden':''}.</div>`;
  else box=`<div class="consent"><p style="margin:0">Lies die Regeln unten. Danach beantwortest du 5 kurze Fragen – dann kannst du Aufträge annehmen.</p><label class="check"><input type="checkbox" id="cons_ck"><span>Ich habe die Regeln gelesen und halte mich daran.</span></label><button type="button" class="btn block" data-act="quiz">Weiter zur Kurzschulung</button></div>`;
+ if(S.admin&&regelnAlt())h+=`<div class="banner warn"><p>Der Abschnitt «Provision» nennt noch 50 % vom Verkaufspreis. Mit einem Tipp steht dort die neue Rechnung mit Team-Topf.</p><button type="button" class="btn sm" data-act="regelnprov">Regeln aktualisieren</button></div>`;
  h+=`<section class="card" style="margin-bottom:14px">${box}<p class="hint">Version ${esc(rulesV())}${S.rules.updatedAt?' · Stand '+esc(fdate(dstr(new Date(S.rules.updatedAt)))):''}</p></section>`;
  h+=`<section class="card rules">${rulesHTML(S.rules.text)}</section>`;
  return h}
@@ -258,8 +261,8 @@ function vTeam(){
  if(blk.length)h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Gesperrt</h2>${blk.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'')}</b><small>${esc(m.email||'')}</small></div><button type="button" class="btn sec sm" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button></div>`).join('')}</section>`;
  h+=`<h2 style="margin:6px 0 10px">Seit über 3 Tagen in Arbeit</h2>${stale.length?stale.map(jobCard).join(''):empty('Alles im grünen Bereich.')}`;
  return h}
-const VIEWS={heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen};
-const TAB_OF={news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr'};
+const VIEWS={topf:vTopf,recht:vRecht,heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen};
+const TAB_OF={topf:'mehr',recht:'mehr',news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr'};
 
 /* ---------- Formulare ---------- */
 function openResult(j){
@@ -307,12 +310,13 @@ function openBew(l){const b=bewOf(l),it=S.intern[l.id]||{},st=stOf(l),dE=b.betra
  <p class="lbl" style="margin-top:6px">Stufe</p><div class="opts two">${STUFEN.map(k=>`<label class="opt"><input type="radio" name="st" value="${k}"${k===st?' checked':''}><span><b>${esc(STL[k])}</b></span></label>`).join('')}</div>
  <p class="lbl">Nächster Schritt</p><div class="f2"><label class="f" style="margin-top:0"><span>Was</span><input name="nt" id="b_nt" value="${esc(nx.text||'')}" placeholder="z. B. Entwurf schicken"></label><label class="f" style="margin-top:0"><span>Bis wann</span><input type="date" name="nd" id="b_nd" value="${esc(nx.date||'')}"></label></div>
  <div class="f2"><label class="f"><span>Einmalig (CHF)</span><input type="number" inputmode="decimal" min="0" step="0.05" name="e" id="b_e" value="${esc(dE)}"></label><label class="f"><span>Abo pro Monat (CHF)</span><input type="number" inputmode="decimal" min="0" step="0.05" name="m" id="b_m" value="${esc(dM)}"></label></div>
+ <div class="f2"><label class="f"><span>Direkte Kosten einmalig (CHF)</span><input type="number" inputmode="decimal" min="0" step="0.05" name="k" id="b_k" value="${esc(b.kosten||0)}"></label><label class="f"><span>Kosten Abo pro Monat (CHF)</span><input type="number" inputmode="decimal" min="0" step="0.05" name="km" id="b_km" value="${esc(b.aboKosten||0)}"></label></div>
  <div id="b_won"${st==='gewonnen'?'':' hidden'}><div class="f2"><label class="f"><span>Gewonnen am</span><input type="date" name="gw" id="b_gw" value="${esc(b.gewonnenAm||today())}"></label><label class="f"><span>Abo ab (Monat)</span><input type="month" name="as" id="b_as" value="${esc(b.aboStart||addM(mkey(new Date()),1))}"></label></div><label class="f"><span>Abo gekündigt per (leer = läuft)</span><input type="month" name="ae" id="b_ae" value="${esc(b.aboEnde||'')}"></label></div>
  <p class="hint" id="b_h"></p><label class="f"><span>Interne Notiz (nur Admins)</span><textarea name="n" id="b_n">${esc(it.notiz||b.notiz||'')}</textarea></label>${(it.verlauf||[]).length?`<p class="hint">Verlauf: ${it.verlauf.slice(-6).map(v=>esc(STL[v.status]||v.status)+' '+esc(fdate(dstr(new Date(v.at))))).join(' → ')}</p>`:''}`,
- onOpen:f=>{const u=()=>{f.querySelector('#b_won').hidden=f.elements.st.value!=='gewonnen';f.querySelector('#b_h').textContent='Provision bei «Gewonnen»: '+chf((+f.elements.e.value||0)*.5)+' einmalig'+((+f.elements.m.value||0)?' + '+chf((+f.elements.m.value||0)*.25)+' pro Monat':'')};u();f.addEventListener('input',u);f.addEventListener('change',u)},
+ onOpen:f=>{const u=()=>{f.querySelector('#b_won').hidden=f.elements.st.value!=='gewonnen';const c=pv(),E=f.elements,x=rechne(E.e.value,E.k.value,c.anteil),y=rechne(E.m.value,E.km.value,c.aboAnteil);f.querySelector('#b_h').textContent='Bei «Gewonnen»: Team-Topf '+chf(x.topf)+', Provision '+chf(x.du)+' einmalig'+((+E.m.value||0)?' · pro Monat Team-Topf '+chf(y.topf)+', Provision '+chf(y.du):'')+'. Direkte Kosten nur mit Beleg.'};u();f.addEventListener('input',u);f.addEventListener('change',u)},
  onSubmit:async f=>{const E=f.elements,ns=E.st.value||'neu',won=ns==='gewonnen',ym=/^\d{4}-\d{2}$/;
   const as=E.as.value.trim(),ae=E.ae.value.trim();if((won&&as&&!ym.test(as))||(ae&&!ym.test(ae))){toast('Monat bitte als JJJJ-MM angeben, z. B. 2027-01.');return false}
-  await saveStage(l,ns,{betrag:+E.e.value||0,aboBetrag:+E.m.value||0,gewonnenAm:won?(E.gw.value||today()):(b.gewonnenAm||null),aboStart:won?(as||null):(b.aboStart||null),aboEnde:ae||null},{notiz:E.n.value.trim(),naechster:E.nt.value.trim()?{text:E.nt.value.trim(),date:E.nd.value||''}:null});toast('Gespeichert.')}})}
+  await saveStage(l,ns,{betrag:+E.e.value||0,aboBetrag:+E.m.value||0,kosten:Math.max(0,+E.k.value||0),aboKosten:Math.max(0,+E.km.value||0),gewonnenAm:won?(E.gw.value||today()):(b.gewonnenAm||null),aboStart:won?(as||null):(b.aboStart||null),aboEnde:ae||null},{notiz:E.n.value.trim(),naechster:E.nt.value.trim()?{text:E.nt.value.trim(),date:E.nd.value||''}:null});toast('Gespeichert.')}})}
 function openNewEvent(date){
  openSheet({title:'Termin eintragen',submit:'Termin speichern',body:`<label class="f"><span>Titel *</span><input name="title" id="e_t" required autocomplete="off" placeholder="z. B. Rückruf Coiffeur Rolly"></label>
  <div class="f2"><label class="f"><span>Datum *</span><input type="date" name="d" id="e_d" required value="${esc(date||S.calSel||today())}"></label><label class="f"><span>Uhrzeit</span><input type="time" name="tm" id="e_tm"></label></div>
@@ -351,10 +355,14 @@ function openRulesEdit(){openSheet({title:'Regeln bearbeiten',submit:'Regeln spe
 
 /* ---------- Team & Zugänge ---------- */
 function openMember(m){const st=memberStats(m.id),self=m.id===S.me;
- openSheet({title:m.name||'Teammitglied',submit:'Namen speichern',body:`<p class="shsub">${esc(m.email||'')}</p><dl class="dl"><div><dt>Status</dt><dd>${m.status==='active'?'Freigegeben':m.status==='blocked'?'Gesperrt':'Wartet auf Freigabe'}${m.role==='admin'?' · Admin':''}</dd></div><div><dt>Dabei seit</dt><dd>${esc(m.createdAt?fdate(dstr(new Date(m.createdAt))):'–')}</dd></div><div><dt>Regeln</dt><dd>${st.ok&&st.quiz?'bestätigt, Kurzschulung bestanden':st.ok?'bestätigt, Kurzschulung fehlt':'noch nicht bestätigt'}</dd></div><div><dt>In Arbeit</dt><dd>${st.bei} ${st.bei===1?'Auftrag':'Aufträge'}</dd></div><div><dt>Meldungen</dt><dd>${st.leads}, davon ${st.won} gewonnen</dd></div></dl>
+ openSheet({title:m.name||'Teammitglied',submit:'Namen speichern',body:`<p class="shsub">${esc(m.email||'')}</p><dl class="dl"><div><dt>Status</dt><dd>${m.status==='active'?'Freigegeben':m.status==='blocked'?'Gesperrt':'Wartet auf Freigabe'}${m.role==='admin'?' · Admin':''}</dd></div><div><dt>Dabei seit</dt><dd>${esc(m.createdAt?fdate(dstr(new Date(m.createdAt))):'–')}</dd></div><div><dt>Regeln</dt><dd>${st.ok&&st.quiz?'bestätigt, Kurzschulung bestanden':st.ok?'bestätigt, Kurzschulung fehlt':'noch nicht bestätigt'}</dd></div><div><dt>In Arbeit</dt><dd>${st.bei} ${st.bei===1?'Auftrag':'Aufträge'}</dd></div><div><dt>Meldungen</dt><dd>${st.leads}, davon ${st.won} gewonnen</dd></div><div><dt>Verträge gelesen</dt><dd>${rechtOk(m.id)?'ja, am '+esc(fdate(dstr(new Date(S.consent[m.id].recht.at)))):'noch nicht'}</dd></div><div><dt>Vertrag unterschrieben</dt><dd>${m.vertragAm?esc(fdate(m.vertragAm)):'noch nicht'}</dd></div></dl>
  <label class="f"><span>Name</span><input name="nm" id="m_nm" required maxlength="60" value="${esc(m.name||'')}"></label>
+ ${istInhaber(m.id)?'':`<p class="lbl">Lohn und Vertrag</p><label class="check"><input type="checkbox" name="ab"${m.abzug?' checked':''}><span>Sozialabzüge AHV/IV/EO und ALV (ab CHF 2'500 Jahreslohn oder auf Wunsch)</span></label><label class="check"><input type="checkbox" name="nb"${m.nbu?' checked':''}><span>Nichtberufsunfall abziehen (8 Std. oder mehr pro Woche)</span></label><label class="check"><input type="checkbox" name="f5"${m.ferien5?' checked':''}><span>5 Wochen Ferien (unter 20 Jahren)</span></label><div class="f2"><label class="f"><span>Quellensteuer in %</span><input type="number" inputmode="decimal" min="0" max="40" step="0.01" name="qs" value="${esc(m.qst||'')}" placeholder="0"></label><label class="f"><span>Vertrag unterschrieben am</span><input type="date" name="va" value="${esc(m.vertragAm||'')}"></label></div><button type="button" class="btn sec block" data-act="vertragneu" data-id="${esc(m.id)}">${ic('doc')}Arbeitsvertrag erstellen</button>`}
  ${self?'<p class="hint">Das bist du.</p>':`<div class="btnstack">${m.role==='admin'?`<button type="button" class="btn sec block" data-act="rmadmin" data-id="${esc(m.id)}">Admin-Rechte entfernen</button>`:`<button type="button" class="btn sec block" data-act="mkadmin" data-id="${esc(m.id)}">Zum Admin machen</button>`}${m.status==='blocked'?`<button type="button" class="btn sec block" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button>`:`<button type="button" class="btn ghost danger block" data-act="block" data-id="${esc(m.id)}">Zugang sperren</button>`}</div><p class="hint">Sperren: Die Person sieht sofort nichts mehr. Ihre offenen Aufträge gehen zurück in die Liste. Admins können alles bearbeiten, auch Regeln und Provisionen.</p>`}`,
- onSubmit:async f=>{const nm=f.elements.nm.value.trim();if(nm.length<2){toast('Bitte einen Namen angeben.');return false}if(nm===m.name)return;await db.batch().update('members/'+m.id,{name:nm}).set('names/'+m.id,{name:nm}).commit();if(m.id===S.me)S.myName=nm;toast('Gespeichert.')}})}
+ onSubmit:async f=>{const E=f.elements,nm=E.nm.value.trim();if(nm.length<2){toast('Bitte einen Namen angeben.');return false}
+  const lo=E.ab?{abzug:E.ab.checked,nbu:E.nb.checked,ferien5:E.f5.checked,qst:Math.min(40,Math.max(0,+E.qs.value||0)),vertragAm:E.va.value||null}:{};
+  const ch=nm!==m.name,lc=Object.keys(lo).some(k=>(m[k]??(k==='qst'?0:k==='vertragAm'?null:false))!==lo[k]);if(!ch&&!lc)return;
+  const b=db.batch().update('members/'+m.id,{name:nm,...lo});if(ch)b.set('names/'+m.id,{name:nm});await b.commit();if(lc)await logA('lohn',`Lohneinstellungen für ${nm} geändert`);if(m.id===S.me)S.myName=nm;toast('Gespeichert.')}})}
 async function teamAct(k,id,a){
  const m=S.members.find(x=>x.id===id);if(!m)return;
  if((k==='block'||k==='reject')&&!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent=k==='block'?'Wirklich sperren? Nochmals tippen':'Wirklich ablehnen? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return}
@@ -483,13 +491,13 @@ const QUIZ=[
  ['Ein Kunde will einen Rabatt, der nicht auf dem Flyer steht.',['«Das klärt Herr Kabrane gern direkt mit Ihnen.»','10 % zusagen, damit er zusagt.','Sagen, dass es nie Rabatt gibt.'],'Du versprichst nichts, was nicht auf dem Flyer steht.'],
  ['Wann darfst du anrufen?',['Montag bis Freitag, 8–12 und 13.30–18 Uhr','Jeden Tag bis 20 Uhr','Auch am Samstagvormittag'],'Nicht am Wochenende und nicht an Feiertagen.'],
  ['Ein Kunde möchte Infos per WhatsApp. Was tust du?',['«Infos per Mail» eintragen – Infos verschickt nur {chef}.','Den Flyer selbst per WhatsApp schicken.','Den Flyer per SMS schicken.'],'Du schickst keine Werbung per E-Mail, SMS oder WhatsApp.'],
- ['Wie viel Provision bekommst du, wenn ein Kunde die Website Business (890 Fr.) kauft?',['445 Fr. (50 %)','222.50 Fr. (25 %)','89 Fr. (10 %)'],'50 % auf Verkäufe, 25 % auf Abos.'],
+ ['Ein Kunde kauft die Website Business für 890 Fr., ohne Zusatzkosten. Wie viel Provision bekommst du (brutto)?',['{p890} Fr. – {anteil} % nach dem Team-Topf','445 Fr. – die Hälfte vom Preis','89 Fr. – 10 % vom Preis'],'Zuerst gehen Kosten und {topf} % Team-Topf weg, vom Rest bekommst du {anteil} %.'],
  ['Die Person fragt: «Woher haben Sie meine Nummer?»',['«Aus Ihrem öffentlichen Eintrag bei local.ch.»','«Das darf ich nicht sagen.»','«Von Google.»'],'Ehrlich und kurz antworten.']];
 
 /* ---------- Erweiterungen: Funktionen ---------- */
 const stOf=l=>{const s=bewOf(l).status||'neu';return s==='in Arbeit'?'kontakt':s};
 function firmFull(){const f=S.firma||{},b=firm();const ort=f.ort||CFG.ort||'';return{...b,voll:f.inhaberVoll||CFG.inhaberVoll||'',adresse:f.adresse||'',ort,ortKurz:ort.replace(/^\d{4}\s*/,''),email:f.email||CFG.email||'',web:f.web||CFG.web||'',mwst:f.mwst||''}}
-function bumpStat(f,uid,n){uid=uid||S.me;if(!db||!uid||!db.inc)return;const wk=isoWeek(new Date());db.doc('stats/'+wk+'_'+uid).set({uid,woche:wk,[f]:db.inc(n||1)},{merge:true}).catch(e=>console.warn('stats',e))}
+function bumpStat(f,uid,n){uid=uid||S.me;if(!db||!uid||!db.inc)return;const wk=isoWeek(new Date());db.doc('stats/'+wk+'_'+uid).set({uid,woche:wk,[f]:db.inc(n||1),...(uid===S.me?{at:now()}:{})},{merge:true}).catch(e=>console.warn('stats',e))}
 async function gesperrt(t){const k=telNorm(t);if(!k)return null;if(S.admin)return S.sperre[k]||null;try{const s=await db.doc('sperrliste/'+k).get();return s&&s.exists?s.data():null}catch(e){return null}}
 async function addSperre(j,grund){const k=telNorm(j.telefon);if(!k)return;try{await db.doc('sperrliste/'+k).set({telefon:j.telefon||'',betrieb:j.betrieb||'',grund,by:S.me,createdAt:now(),jobId:j.id||null})}catch(e){/* steht schon drauf */}}
 
@@ -513,13 +521,14 @@ function openLeitfadenEdit(){openSheet({title:'Gesprächshilfe bearbeiten',submi
 
 /* --- Kurzschulung --- */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const qv=s=>{const c=pv();return String(s).replace(/\{chef\}/g,firm().chef).replace(/\{p890\}/g,chf(rechne(890,0,c.anteil).du)).replace(/\{anteil\}/g,c.anteil).replace(/\{topf\}/g,c.topf)};
 function openQuiz(){
- const qs=shuffle(QUIZ.map((q,i)=>i)).slice(0,5),fill=s=>esc(s).replace(/\{chef\}/g,esc(firm().chef));
+ const qs=shuffle(QUIZ.map((q,i)=>i)).slice(0,5),fill=s=>esc(qv(s));
  openSheet({title:'Kurzschulung',submit:'Auswerten',body:`<p class="shsub">5 Fragen zu Regeln und Angebot. Alle richtig = bestanden. Du kannst es beliebig oft versuchen.</p>${qs.map((qi,n)=>{const q=QUIZ[qi];return `<fieldset class="qz" data-q="${qi}"><legend>${n+1}. ${fill(q[0])}</legend>${shuffle(q[1].map((t,i)=>[t,i])).map(([t,i])=>`<label class="opt"><input type="radio" name="q${n}" value="${i}" required><span><b>${fill(t)}</b></span></label>`).join('')}<p class="qx" hidden></p></fieldset>`}).join('')}`,
  onSubmit:async f=>{if(f.dataset.retried){closeSheet();openQuiz();return false}let ok=0;const sets=[...f.querySelectorAll('.qz')];
-  sets.forEach((fs,n)=>{const v=(f.elements['q'+n]||{}).value,q=QUIZ[+fs.dataset.q],x=fs.querySelector('.qx'),right=v==='0';if(right)ok++;fs.classList.toggle('bad',!right);fs.classList.toggle('good',right);x.hidden=right;x.textContent=right?'':'Richtig wäre: '+q[1][0].replace(/\{chef\}/g,firm().chef)+' – '+q[2].replace(/\{chef\}/g,firm().chef)});
+  sets.forEach((fs,n)=>{const v=(f.elements['q'+n]||{}).value,q=QUIZ[+fs.dataset.q],x=fs.querySelector('.qx'),right=v==='0';if(right)ok++;fs.classList.toggle('bad',!right);fs.classList.toggle('good',right);x.hidden=right;x.textContent=right?'':'Richtig wäre: '+qv(q[1][0])+' – '+qv(q[2])});
   if(ok<sets.length){toast(`${ok} von ${sets.length} richtig. Lies die Hinweise – dann gibt es neue Fragen.`);const b=f.querySelector('[type=submit]');if(b)b.textContent='Neue Fragen';f.dataset.retried='1';f.querySelectorAll('input[type=radio]').forEach(i=>i.disabled=true);return false}
-  await db.doc('consent/'+S.me).set({version:rulesV(),at:now(),quiz:{ok:true,at:now(),n:sets.length}});
+  await db.doc('consent/'+S.me).set({version:rulesV(),at:now(),quiz:{ok:true,at:now(),n:sets.length},...((S.consent[S.me]||{}).recht?{recht:S.consent[S.me].recht}:{})});
   await log('consent',`Regeln bestätigt und Kurzschulung bestanden (Version ${rulesV()})`);
   toast('Bestanden! Du kannst jetzt Aufträge annehmen.')}})}
 
@@ -542,8 +551,8 @@ function offerHTML(of){const fm=firmFull(),web=of.pos.some(p=>/^Website /.test(p
  <div class="ometa">${fm.ortKurz?esc(fm.ortKurz)+', ':''}${esc(fdateLong(of.datum))}</div><h1 class="otitle">Offerte ${esc(of.nr)}</h1>
  <p>Guten Tag${of.empf.kontakt?' '+esc(of.empf.kontakt):''}</p><p>Vielen Dank für Ihr Interesse. Gerne offeriere ich Ihnen:</p>
  <table class="otab"><thead><tr><th>Leistung</th><th class="r">Einmalig</th><th class="r">Pro Monat</th></tr></thead><tbody>${rows}${of.rabatt?`<tr><td>Rabatt</td><td class="r">– ${chf(of.rabatt)}</td><td></td></tr>`:''}</tbody><tfoot><tr><td>Total</td><td class="r">${chf(of.einmalig)}</td><td class="r">${of.monatlich?chf(of.monatlich):''}</td></tr></tfoot></table>
- ${of.bem?`<p>${esc(of.bem)}</p>`:''}<ul class="oterms"><li>Alle Preise in CHF.${fm.mwst?' '+esc(fm.mwst):''}</li>${web?'<li>Der erste Entwurf ist gratis und unverbindlich. Zahlung: 50 % zu Beginn, 50 % beim Livegang.</li><li>Die Website gehört Ihnen. Dazu kommt nur die Domain (ca. 15–20 Fr. pro Jahr), auf Ihren Namen.</li>':''}${abo?'<li>Die Website-Betreuung ist nach 3 Monaten monatlich kündbar.</li>':''}${of.gueltig?`<li>Diese Offerte ist gültig bis ${esc(fdateLong(of.gueltig))}.</li>`:''}</ul>
- <p>Freundliche Grüsse</p><p><b>${esc(fm.voll||fm.chef)}</b><br>${esc(fm.name)}</p></div>`}
+ ${of.bem?`<p>${esc(of.bem)}</p>`:''}<ul class="oterms"><li>Alle Preise in CHF.${fm.mwst?' '+esc(fm.mwst):''}</li>${web?'<li>Der erste Entwurf ist gratis und unverbindlich. Zahlung: 50 % zu Beginn, 50 % beim Livegang.</li><li>Die Website gehört Ihnen. Dazu kommt nur die Domain (ca. 15–20 Fr. pro Jahr), auf Ihren Namen.</li>':''}${abo?'<li>Die Website-Betreuung ist nach 3 Monaten monatlich kündbar.</li>':''}<li>Es gelten die beiliegenden Allgemeinen Geschäftsbedingungen (AGB).</li>${of.gueltig?`<li>Diese Offerte ist gültig bis ${esc(fdateLong(of.gueltig))}.</li>`:''}</ul>
+ <p>Freundliche Grüsse</p><p><b>${esc(fm.voll||fm.chef)}</b><br>${esc(fm.name)}</p><div class="pgbrk"></div><div class="rdoc agbdoc">${(()=>{const d=RECHT().docs.find(x=>x.id==='agb');return d?rechtHTML(d.text,rvars()):''})()}</div></div>`}
 function showOffer(l,of){closeSheet();let ov=document.getElementById('printArea');if(ov)ov.remove();ov=document.createElement('div');ov.id='printArea';ov.className='pa';
  const fm=firmFull(),mail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(l.kontaktinfo||'').trim())?String(l.kontaktinfo).trim():'';
  const body=`Guten Tag${of.empf.kontakt?' '+of.empf.kontakt:''}\n\nVielen Dank für das Gespräch. Im Anhang finden Sie meine Offerte ${of.nr}.\n\nTotal einmalig: ${chf(of.einmalig)}${of.monatlich?'\nPro Monat: '+chf(of.monatlich):''}\n\nBei Fragen bin ich gern für Sie da.\n\nFreundliche Grüsse\n${fm.voll||fm.chef}\n${fm.name}${fm.tel?'\n'+fm.tel:''}`;
@@ -572,22 +581,24 @@ function openOffer(l){const j=l.jobId?S.jobs.find(x=>x.id===l.jobId):null,pre=ne
   showOffer(l,of);return false}})}
 
 /* --- Abrechnung --- */
-function calcAbr(M){const res={};S.leads.forEach(l=>{const b=bewOf(l);if(b.status!=='gewonnen')return;const r=res[l.by]=res[l.by]||{items:[],o:0,m:0};
+function calcAbr(M){const c=pv(),res={};S.leads.forEach(l=>{const b=bewOf(l);if(b.status!=='gewonnen')return;const r=res[l.by]=res[l.by]||{items:[],o:0,m:0,topf:0};
  const gm=String(b.gewonnenAm||b.updatedAt||'').slice(0,7);
- if(gm===M&&(+b.betrag||0)>0){const v=Math.round((+b.betrag)*50)/100;r.items.push({art:'Verkauf',betrieb:l.betrieb,basis:+b.betrag,satz:'50 %',v});r.o+=v}
- const st=b.aboStart||(gm?addM(gm,1):'');
- if((+b.aboBetrag||0)>0&&st&&M>=st&&(!b.aboEnde||M<=b.aboEnde)){const v=Math.round((+b.aboBetrag)*25)/100;r.items.push({art:'Abo',betrieb:l.betrieb,basis:+b.aboBetrag,satz:'25 %',v});r.m+=v}});
- Object.keys(res).forEach(k=>{const r=res[k];r.total=Math.round((r.o+r.m)*100)/100;if(!r.items.length)delete res[k]});return res}
-function vAbr(){if(!S.admin)return backTo()+empty('Nur für Admins.');const M=S.abrM,res=calcAbr(M),ids=Object.keys(res).sort((a,b)=>who(a).localeCompare(who(b)));
- const tot=ids.reduce((s,id)=>s+res[id].total,0),open=ids.filter(id=>!S.pay[M+'_'+id]);
- let h=backTo()+`<div class="ph"><div><h1>Abrechnung</h1><p>50 % auf Verkäufe im Monat des Abschlusses, 25 % auf Abos für jeden Monat, in dem das Abo läuft.</p></div><button type="button" class="btn sec" data-act="csv">Excel-Export</button></div>`;
+ if(gm===M&&(+b.betrag||0)>0){const x=rechne(b.betrag,b.kosten,c.anteil);r.items.push({art:'Verkauf',betrieb:l.betrieb,...x,v:x.du});r.o+=x.du;r.topf+=x.topf}
+ if(aboMitProv(b,M)){const x=rechne(b.aboBetrag,b.aboKosten,c.aboAnteil);r.items.push({art:'Abo',betrieb:l.betrieb,...x,v:x.du});r.m+=x.du;r.topf+=x.topf}});
+ Object.keys(res).forEach(k=>{const r=res[k];r.o=rd(r.o);r.m=rd(r.m);r.total=rd(r.o+r.m);r.topf=rd(r.topf);if(!r.items.length)delete res[k]});return res}
+function lohnBlock(id,r,M){const L=lohn(r.total,id);if(L.inhaber)return `<p class="hint">Inhaber – kein Lohn, keine Lohnabzüge.</p>`;
+ const jb=jahrBrutto(id,M),warn=!L.abzug&&jb>2500?`<div class="banner warn" style="margin:10px 0 0"><p>Lohn ${esc(M.slice(0,4))} bis jetzt ${chf(jb)} – über CHF 2'500. Die AHV-Beiträge sind auf dem ganzen Jahreslohn geschuldet. Sozialabzüge einschalten?</p><button type="button" class="btn sm" data-act="member" data-id="${esc(id)}">Einstellungen</button></div>`:'';
+ return `<div class="lohn"><div><span>Provision brutto</span><b>${chf(L.brutto)}</b></div><div class="sub"><span>davon Ferienentschädigung ${L.fs} %</span><span>${chf(L.ferien)}</span></div>${L.lines.map(x=>`<div><span>− ${esc(x.t)} ${x.p} %</span><span>− ${chf(x.v)}</span></div>`).join('')}<div class="tot"><span>Auszahlung netto</span><b>${chf(L.netto)}</b></div>${L.lines.length?'':`<p class="hint" style="margin:6px 0 0">Ohne Lohnabzüge (Jahreslohn bis CHF 2'500, AHV nur auf Wunsch). Ändern unter Team & Zugänge.</p>`}</div>${warn}`}
+function vAbr(){if(!S.admin)return backTo()+empty('Nur für Admins.');const c=pv(),M=S.abrM,res=calcAbr(M),ids=Object.keys(res).sort((a,b)=>who(a).localeCompare(who(b)));
+ const tot=ids.reduce((s,id)=>s+res[id].total,0),open=ids.filter(id=>!S.pay[M+'_'+id]),tm=(topfMonate()[M]||{ein:0}).ein;
+ let h=backTo()+`<div class="ph"><div><h1>Abrechnung</h1><p>Preis minus MWST und direkte Kosten, davon ${c.topf} % in den Team-Topf. Vom Rest ${c.anteil} % bei Verkäufen, ${c.aboAnteil} % bei Abos${c.aboMonate?' (höchstens '+c.aboMonate+' Monate)':''}.</p></div><div class="row-btns"><button type="button" class="btn sec" data-act="provset">Sätze</button><button type="button" class="btn sec" data-act="csv">Excel-Export</button></div></div>`;
  h+=`<div class="calbar"><button type="button" class="iconbtn" data-act="abr" data-v="-1" aria-label="Vorheriger Monat">${ic('left')}</button><b>${esc(mlabel(M))}</b><button type="button" class="iconbtn" data-act="abr" data-v="1" aria-label="Nächster Monat">${ic('chev')}</button></div>`;
- h+=`<div class="kpis"><div class="kpi"><b>${chf(tot)}</b><span>Total Provision</span></div><div class="kpi"><b>${ids.length-open.length}/${ids.length}</b><span>Ausbezahlt</span></div><div class="kpi"><b>${chf(open.reduce((s,id)=>s+res[id].total,0))}</b><span>Noch offen</span></div></div>`;
+ h+=`<div class="kpis"><div class="kpi"><b>${chf(tot)}</b><span>Provision brutto</span></div><div class="kpi"><b>${ids.length-open.length}/${ids.length}</b><span>Ausbezahlt</span></div><div class="kpi"><b>${chf(tm)}</b><span>In den Team-Topf</span></div></div>`;
  if(!ids.length)return h+empty('In diesem Monat gibt es keine Provision.');
- h+=ids.map(id=>{const r=res[id],p=S.pay[M+'_'+id];return `<section class="card" style="margin-bottom:12px"><div class="ch"><h2>${esc(who(id))}</h2><b class="sum">${chf(r.total)}</b></div><div class="scroll"><table class="stack"><thead><tr><th>Art</th><th>Betrieb</th><th class="r">Basis</th><th class="r">Satz</th><th class="r">Provision</th></tr></thead><tbody>${r.items.map(i=>`<tr><td class="nm" data-l="">${esc(i.betrieb)}</td><td data-l="Art">${esc(i.art)}</td><td class="r" data-l="Basis">${chf(i.basis)}</td><td class="r" data-l="Satz">${esc(i.satz)}</td><td class="r" data-l="Provision">${chf(i.v)}</td></tr>`).join('')}</tbody></table></div><div class="row-btns">${p?`<span class="okline" style="flex:1 1 auto">${ic('check')}Ausbezahlt am ${esc(fdate(p.bezahltAm))}</span><button type="button" class="btn ghost sm danger" data-act="unpay" data-id="${esc(M+'_'+id)}">Rückgängig</button>`:`<button type="button" class="btn sm" data-act="pay" data-id="${esc(id)}">Als ausbezahlt markieren</button>`}</div></section>`}).join('');
+ h+=ids.map(id=>{const r=res[id],p=S.pay[M+'_'+id],L=lohn(r.total,id);return `<section class="card" style="margin-bottom:12px"><div class="ch"><h2>${esc(who(id))}</h2><b class="sum">${chf(r.total)}</b></div><div class="scroll"><table class="stack"><thead><tr><th>Betrieb</th><th>Art</th><th class="r">Preis</th><th class="r">MWST/Kosten</th><th class="r">Team-Topf</th><th class="r">Basis</th><th class="r">Satz</th><th class="r">Provision</th></tr></thead><tbody>${r.items.map(i=>`<tr><td class="nm" data-l="">${esc(i.betrieb)}</td><td data-l="Art">${esc(i.art)}</td><td class="r" data-l="Preis">${chf(i.preis)}</td><td class="r" data-l="MWST/Kosten">− ${chf(rd(i.mwst+i.kosten))}</td><td class="r" data-l="Team-Topf">− ${chf(i.topf)}</td><td class="r" data-l="Basis">${chf(i.basis)}</td><td class="r" data-l="Satz">${esc(i.satz)} %</td><td class="r" data-l="Provision"><b>${chf(i.v)}</b></td></tr>`).join('')}</tbody></table></div>${lohnBlock(id,r,M)}<div class="row-btns">${p?`<span class="okline" style="flex:1 1 auto">${ic('check')}Ausbezahlt am ${esc(fdate(p.bezahltAm))}${p.netto!=null&&p.netto!==p.betrag?' · netto '+chf(p.netto):''}</span><button type="button" class="btn ghost sm danger" data-act="unpay" data-id="${esc(M+'_'+id)}">Rückgängig</button>`:`<button type="button" class="btn sm" data-act="pay" data-id="${esc(id)}">Als ausbezahlt markieren${L.inhaber?'':' (netto '+chf(L.netto)+')'}</button>`}</div></section>`}).join('');
  return h}
-function csvExport(){const M=S.abrM,res=calcAbr(M),rows=[['Monat','Person','Art','Betrieb','Basis CHF','Satz','Provision CHF','Status']];
- Object.keys(res).forEach(id=>{const p=S.pay[M+'_'+id];res[id].items.forEach(i=>rows.push([M,who(id),i.art,i.betrieb,i.basis.toFixed(2),i.satz,i.v.toFixed(2),p?'ausbezahlt '+p.bezahltAm:'offen']))});
+function csvExport(){const M=S.abrM,res=calcAbr(M),rows=[['Monat','Person','Art','Betrieb','Preis CHF','MWST CHF','Direkte Kosten CHF','Team-Topf CHF','Basis CHF','Satz %','Provision brutto CHF','Status']];
+ Object.keys(res).forEach(id=>{const p=S.pay[M+'_'+id];res[id].items.forEach(i=>rows.push([M,who(id),i.art,i.betrieb,i.preis.toFixed(2),i.mwst.toFixed(2),i.kosten.toFixed(2),i.topf.toFixed(2),i.basis.toFixed(2),String(i.satz),i.v.toFixed(2),p?'ausbezahlt '+p.bezahltAm:'offen']));const L=lohn(res[id].total,id);if(!L.inhaber)rows.push([M,who(id),'Lohn','Netto nach Abzügen ('+(L.lines.map(x=>x.t+' '+x.p+' %').join(', ')||'keine')+')','','','','','','',L.netto.toFixed(2),''])});
  const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='Provision_'+M+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Export erstellt: Provision_'+M+'.csv')}
@@ -599,11 +610,7 @@ function weekCard(){const st=(S.stats.find(s=>s.uid===S.me))||{},z=zielOf(S.me),
  const bar=(v,g,t)=>`<div class="goal"><div class="gl"><span>${esc(t)}</span><b>${v}${g?' / '+g:''}</b></div>${g?`<div class="gb"><i style="width:${Math.min(100,Math.round(v/g*100))}%"></i></div>`:''}</div>`;
  if(S.admin&&!st.uid){const t=S.stats.reduce((a,s)=>({a:a.a+(+s.anrufe||0),m:a.m+(+s.meldungen||0),g:a.g+(+s.gewonnen||0)}),{a:0,m:0,g:0});
   return `<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Team diese Woche</h2><button type="button" class="lnk" data-go="rang">Rangliste</button></div><div class="kpis" style="margin:4px 0 0"><div class="kpi"><b>${t.a}</b><span>Anrufe</span></div><div class="kpi"><b>${t.m}</b><span>Meldungen</span></div><div class="kpi"><b>${t.g}</b><span>Abschlüsse</span></div></div></section>`}
- return `<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Deine Woche</h2><button type="button" class="lnk" data-go="rang">Rangliste</button></div>${bar(+st.anrufe||0,z.anrufe,'Anrufe')}${bar(+st.meldungen||0,z.meldungen,'Meldungen')}<p class="meta">${rank?`Platz ${rank} von ${ranked.length} · ${punkte(st)} Punkte`:'Noch keine Punkte diese Woche – der erste Anruf zählt!'}</p></section>`}
-function vRang(){const {mo,su}=weekRange(),st=S.stats.slice().sort((a,b)=>punkte(b)-punkte(a)||who(a.uid).localeCompare(who(b.uid)));
- let h=backTo()+`<div class="ph"><div><h1>Rangliste</h1><p>Woche ${esc(isoWeek(new Date()).split('-W')[1])}, ${mo.getDate()}. ${esc(MONS[mo.getMonth()])} bis ${su.getDate()}. ${esc(MONS[su.getMonth()].replace(/\.$/,''))}. Punkte: Anruf 1 · Meldung 5 · Abschluss 20.</p></div>${S.admin?`<button type="button" class="btn sec" data-act="ziele">Ziele festlegen</button>`:''}</div>`;
- if(!st.length)return h+empty('Diese Woche hat noch niemand Punkte. Der erste Anruf zählt!');
- return h+`<section class="card"><div class="scroll"><table class="stack rang"><thead><tr><th>Platz</th><th>Person</th><th class="r">Anrufe</th><th class="r">Meldungen</th><th class="r">Abschlüsse</th><th class="r">Punkte</th></tr></thead><tbody>${st.map((s,i)=>{const z=zielOf(s.uid);return `<tr class="${s.uid===S.me?'me':''}"><td class="nm" data-l=""><span class="rk r${i+1}">${i+1}</span>${esc(who(s.uid))}</td><td class="hidem"></td><td class="r" data-l="Anrufe">${+s.anrufe||0}${z.anrufe&&(S.admin||s.uid===S.me)?' / '+z.anrufe:''}</td><td class="r" data-l="Meldungen">${+s.meldungen||0}${z.meldungen&&(S.admin||s.uid===S.me)?' / '+z.meldungen:''}</td><td class="r" data-l="Abschlüsse">${+s.gewonnen||0}</td><td class="r" data-l="Punkte"><b>${punkte(s)}</b></td></tr>`}).join('')}</tbody></table></div></section>`}
+ return `<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Deine Woche</h2><button type="button" class="lnk" data-go="rang">Rangliste</button></div>${bar(+st.anrufe||0,z.anrufe,'Anrufe')}${bar(+st.meldungen||0,z.meldungen,'Meldungen')}<p class="meta">${rank?`Platz ${rank} von ${ranked.length} · ${punkte(st)} Punkte`:'Noch keine Punkte diese Woche – der erste Anruf zählt!'}</p><p class="rgline">${(()=>{const g=rangVon(gesamtPunkte(S.me));return rangIcon(g.i,20)+'<span>Rang <b>'+esc(g.r.name)+'</b>'+(g.nx?' · noch '+(g.nx.ab-gesamtPunkte(S.me))+' Punkte bis '+esc(g.nx.name):'')+'</span>'})()}</p></section>`}
 function openZiele(){const t=S.ziele||{},act=S.members.filter(m=>m.status==='active');
  openSheet({title:'Wochenziele',submit:'Speichern',body:`<p class="shsub">Ziel pro Person und Woche. Leer lassen = Teamziel.</p><p class="lbl">Teamziel</p><div class="f2"><label class="f" style="margin-top:0"><span>Anrufe</span><input type="number" min="0" step="1" name="ta" value="${esc(t.anrufe||'')}"></label><label class="f" style="margin-top:0"><span>Meldungen</span><input type="number" min="0" step="1" name="tm" value="${esc(t.meldungen||'')}"></label></div>
  ${act.map(m=>{const z=S.zieleAll[m.id]||{};return `<p class="lbl">${esc(m.name||'')}</p><div class="f2"><label class="f" style="margin-top:0"><span>Anrufe</span><input type="number" min="0" step="1" name="a_${esc(m.id)}" value="${esc(z.anrufe||'')}"></label><label class="f" style="margin-top:0"><span>Meldungen</span><input type="number" min="0" step="1" name="m_${esc(m.id)}" value="${esc(z.meldungen||'')}"></label></div>`}).join('')}`,
@@ -657,7 +664,7 @@ async function act2(k,id,a){
  a.disabled=true;
  try{
   if(k==='adv'){const l=S.leads.find(x=>x.id===id);if(l)await advance(l)}
-  else if(k==='pay'){const r=calcAbr(S.abrM)[id];if(!r)return true;await db.doc('auszahlungen/'+S.abrM+'_'+id).set({uid:id,monat:S.abrM,betrag:r.total,bezahltAm:today(),by:S.me,createdAt:now()});await logA('pay',`Provision ${mlabel(S.abrM)} für ${who(id)} ausbezahlt: ${chf(r.total)}`);toast('Als ausbezahlt markiert.')}
+  else if(k==='pay'){const r=calcAbr(S.abrM)[id];if(!r)return true;const L=lohn(r.total,id);await db.doc('auszahlungen/'+S.abrM+'_'+id).set({uid:id,monat:S.abrM,betrag:r.total,netto:L.netto,abzuege:L.lines,topf:r.topf,bezahltAm:today(),by:S.me,createdAt:now()});await logA('pay',`Provision ${mlabel(S.abrM)} für ${who(id)} ausbezahlt: brutto ${chf(r.total)}, netto ${chf(L.netto)}`);toast('Als ausbezahlt markiert.')}
   else if(k==='unpay'){await db.doc('auszahlungen/'+id).delete();toast('Zurückgesetzt.')}
   else if(k==='umfclose'){await db.doc('umfragen/'+id).update({offen:false,beendetAm:now()});toast('Umfrage beendet.')}
   else if(k==='umfopen'){await db.doc('umfragen/'+id).update({offen:true,endet:null,beendetAm:null});toast('Die Umfrage ist wieder offen.')}
@@ -685,6 +692,7 @@ async function act(a){
  if(k==='import')return openImport();
  if(k==='member'){const m=S.members.find(x=>x.id===id);if(m)openMember(m);return}
  if(['approve','reject','block','unblock','mkadmin','rmadmin'].includes(k))return teamAct(k,id,a);
+ {const r3=await act3(k,id,a);if(r3)return}
  {const r2=await act2(k,id,a);if(r2)return}
  if(k==='result'){const j=S.jobs.find(x=>x.id===id);if(j)openResult(j);return}
  if(k==='bew'){const l=S.leads.find(x=>x.id===id);if(l)openBew(l);return}
@@ -696,13 +704,13 @@ async function act(a){
    try{await ref.update({status:'angenommen',assignee:S.me,claimedAt:now(),updatedAt:now()})}catch(err){if(err&&err.code==='not_granted'){toast('Den hat gerade jemand anders genommen.');return}throw err}await log('claim',`Auftrag «${d.betrieb}» angenommen`);toast('Angenommen. Viel Erfolg beim Anruf!')}
   else if(k==='release'){const j=S.jobs.find(x=>x.id===id);await db.doc('jobs/'+id).update({status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()});await log('release',`Auftrag «${j?j.betrieb:''}» ${j&&j.assignee!==S.me?'freigegeben':'zurückgegeben'}`);toast('Der Auftrag ist wieder offen.')}
   else if(k==='reopen'){const j=S.jobs.find(x=>x.id===id);await db.doc('jobs/'+id).update({status:'offen',assignee:null,claimedAt:null,ergebnis:'',doneBy:null,doneAt:null,versuche:0,wiedervorlage:null,updatedAt:now()});await log('reopen',`Auftrag «${j?j.betrieb:''}» wieder geöffnet`);toast('Wieder geöffnet.')}
-  else if(k==='consent'){const ck=$('#cons_ck');if(!ck||!ck.checked){toast('Bitte zuerst das Häkchen setzen.');return}await db.doc('consent/'+S.me).set({version:rulesV(),at:now()});await log('consent',`Regeln bestätigt (Version ${rulesV()})`);toast('Danke! Du kannst jetzt Aufträge annehmen.')}
+  else if(k==='consent'){const ck=$('#cons_ck');if(!ck||!ck.checked){toast('Bitte zuerst das Häkchen setzen.');return}await db.doc('consent/'+S.me).set({version:rulesV(),at:now(),...((S.consent[S.me]||{}).recht?{recht:S.consent[S.me].recht}:{})});await log('consent',`Regeln bestätigt (Version ${rulesV()})`);toast('Danke! Du kannst jetzt Aufträge annehmen.')}
   else if(k==='evdel'){await db.doc((a.dataset.p==='1'?privPath():'events')+'/'+id).delete();closeSheet();toast('Termin gelöscht.')}
   else if(k==='newsdel'){await db.doc('news/'+id).delete();toast('News gelöscht.')}
  }catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}}
 
 document.addEventListener('click',e=>{
- const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.dataset.jf){S.jf=g.dataset.jf;S.jfTouched=true;S.more=30}closeSheet();go(g.dataset.go);return}
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.dataset.jf){S.jf=g.dataset.jf;S.jfTouched=true;S.more=30}if(g.dataset.go==='recht')S.rechtSel=null;closeSheet();go(g.dataset.go);return}
  const x=e.target.closest('[data-x]');if(x){const p=x.dataset.x.split(':');if(p[0]==='go')go(p[1]);return}
  const c=e.target.closest('[data-jf]');if(c){S.jf=c.dataset.jf;S.jfTouched=true;S.more=30;render();return}
  const lf=e.target.closest('[data-lf]');if(lf){S.lf=lf.dataset.lf;render();return}
@@ -758,16 +766,245 @@ document.addEventListener('submit',async e=>{const f=e.target&&e.target.closest&
  try{await db.doc('umfragen/'+id+'/stimmen/'+S.me).set({wahl:u.mehrfach?wahl:wahl.slice(0,1),uid:S.me,at:now()});S.stimmen[id]=u.mehrfach?wahl:wahl.slice(0,1);delete S.umfSel[id];S.umfEdit=null;toast('Danke für deine Stimme!');schedule()}
  catch(err){console.error(err);toast(err&&err.code==='not_granted'?'Diese Umfrage ist schon beendet.':errMsg(err))}finally{if(bt&&bt.isConnected)bt.disabled=false}});
 
+/* ---------- Profilbilder ---------- */
+Object.assign(S,{profil:{},praes:{},raenge:null,provCfg:null,topf:null,topfExists:false,topfLoaded:false,statsAll:[],lbP:'woche',rechtSel:null,meMember:{}});
+const AV_ICONS=['🦁','🐺','🦅','🐯','🦊','🐻','🦈','🐉','🚀','⚡','🔥','⭐','🎯','💎','👑','🎧','📞','💪','🏆','🛡️','⚔️','🌙'];
+const AV_COL=['#123528','#1d6247','#b42318','#c2410c','#e0a526','#2f5fbf','#7a3fb5','#0f766e','#374151'];
+const safeCol=c=>/^#[0-9a-f]{6}$/i.test(String(c||''))?c:'#1d6247';
+const okBild=b=>typeof b==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b);
+const profOf=uid=>S.profil[uid]||{};
+const nameOf=uid=>uid===S.me?(S.myName||'Du'):(S.names[uid]||'Teammitglied');
+const vorname=uid=>String(nameOf(uid)).trim().split(/\s+/)[0]||'?';
+function avatar(uid,size=36,cls=''){const p=profOf(uid),st=`width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px`;
+ if(okBild(p.bild))return `<span class="avt ${cls}" style="${st}"><img src="${esc(p.bild)}" alt=""></span>`;
+ if(p.icon)return `<span class="avt ${cls}" style="${st};background:${esc(safeCol(p.farbe))};font-size:${Math.round(size*.56)}px">${esc(String(p.icon).slice(0,8))}</span>`;
+ return `<span class="avt ${cls}" style="${st}">${esc(initials(nameOf(uid))||'?')}</span>`}
+function shrinkBild(file,px){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=()=>{try{const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,px,px);x.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,px,px);URL.revokeObjectURL(u);let q=.86,d=c.toDataURL('image/jpeg',q);while(d.length>40000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}if(!okBild(d))throw new Error('bild');res(d)}catch(e){rej(e)}};
+ img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bild'))};img.src=u})}
+function openProfil(){const p=profOf(S.me);let neu={bild:okBild(p.bild)?p.bild:null,icon:p.icon||null,farbe:safeCol(p.farbe||AV_COL[1])};
+ openSheet({title:'Profilbild',submit:'Speichern',body:`<div class="pfprev" id="pf_prev"></div>
+ <div class="row-btns"><label class="btn sec" style="flex:1 1 auto">${ic('camera')}Foto wählen<input type="file" accept="image/*" id="pf_file" hidden></label><button type="button" class="btn ghost" id="pf_del">Entfernen</button></div>
+ <p class="lbl">Oder ein Icon</p><div class="icgrid">${AV_ICONS.map(i=>`<button type="button" class="icb" data-i="${esc(i)}" aria-label="Icon ${esc(i)}">${esc(i)}</button>`).join('')}</div>
+ <p class="lbl">Farbe fürs Icon</p><div class="colgrid">${AV_COL.map(c=>`<button type="button" class="colb" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}</div>
+ <p class="hint">Das ganze Team sieht dein Bild im Live-Board und in der Rangliste. Fotos werden verkleinert gespeichert.</p>`,
+ onOpen:f=>{const pv=f.querySelector('#pf_prev'),draw=()=>{pv.innerHTML=neu.bild?`<span class="avt" style="width:104px;height:104px"><img src="${esc(neu.bild)}" alt=""></span>`:neu.icon?`<span class="avt" style="width:104px;height:104px;background:${esc(safeCol(neu.farbe))};font-size:58px">${esc(neu.icon)}</span>`:`<span class="avt" style="width:104px;height:104px;font-size:38px">${esc(initials(S.myName)||'?')}</span>`;
+   f.querySelectorAll('.icb').forEach(b=>b.classList.toggle('on',!neu.bild&&b.dataset.i===neu.icon));f.querySelectorAll('.colb').forEach(b=>b.classList.toggle('on',b.dataset.c===neu.farbe))};draw();
+  f.querySelector('#pf_file').addEventListener('change',async e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;try{neu.bild=await shrinkBild(fl,160);neu.icon=null;draw()}catch(err){toast('Dieses Bild geht leider nicht. Versuch ein anderes (JPG oder PNG).')}});
+  f.querySelector('#pf_del').addEventListener('click',()=>{neu={bild:null,icon:null,farbe:neu.farbe};draw()});
+  f.addEventListener('click',e=>{const b=e.target.closest('.icb,.colb');if(!b)return;if(b.dataset.i){neu.icon=b.dataset.i;neu.bild=null}if(b.dataset.c)neu.farbe=b.dataset.c;draw()})},
+ onSubmit:async()=>{const d={bild:neu.bild||null,icon:neu.bild?null:(neu.icon||null),farbe:neu.farbe||null,updatedAt:now()};
+  try{await db.doc('profil/'+S.me).set(d)}catch(e){if(e&&e.code==='not_granted'){toast('Profilbilder werden gerade freigeschaltet. Versuch es in ein paar Minuten nochmals.');return false}throw e}
+  S.profil[S.me]=d;toast('Profilbild gespeichert.')}})}
+
+/* ---------- Im Büro (Präsenz) ---------- */
+const hm=iso=>{const d=new Date(iso);if(isNaN(d))return'';const t=pad(d.getHours())+':'+pad(d.getMinutes());return dstr(d)===today()?t:relDay(dstr(d))+' '+t};
+function praesAktiv(){const t=Date.now();return Object.entries(S.praes||{}).filter(([u,x])=>x&&x.an&&(!x.bis||Date.parse(x.bis)>t)).map(([uid,x])=>({uid,...x}))}
+const binDrin=()=>praesAktiv().some(x=>x.uid===S.me);
+function praesBanner(){return praesAktiv().map(x=>`<div class="praes on">${avatar(x.uid,42)}<div class="pt"><b><span class="dot live"></span>${esc(x.uid===S.me?'Du bist':vorname(x.uid)+' ist')} im Büro – erreichbar</b><small>seit ${esc(hm(x.seit))}${x.bis?' · bis '+esc(hm(x.bis)):' · bis auf Weiteres'}</small></div>${x.uid!==S.me&&x.tel?`<a class="btn sm" href="tel:${esc(telHref(x.tel))}">${ic('phone')}Anrufen</a>`:x.uid===S.me?`<button type="button" class="btn sec sm" data-act="praesaus">Beenden</button>`:''}</div>`).join('')}
+function praesBox(){const b=praesBanner();if(b)return b;return S.admin?`<div class="praes off"><span class="dot"></span><div class="pt"><b>Du bist gerade nicht als «im Büro» angezeigt</b><small>Schalte es ein, dann sieht das Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`:`<div class="praes off"><span class="dot"></span><div class="pt"><b>${esc(firm().chef)} ist gerade nicht im Büro</b><small>Melde Kunden in der App oder trag einen Rückruf ein – ${esc(firm().chef)} übernimmt.</small></div></div>`}
+function openPraes(){openSheet({title:'Im Büro – erreichbar',submit:'Jetzt einschalten',body:`<p class="shsub">Das Team sieht sofort im Live-Board und auf «Heute»: ${esc(vorname(S.me))} ist im Büro und erreichbar.</p>
+ <label class="f"><span>Wie lange?</span><select name="d" id="pr_d"><option value="0" selected>Bis ich es beende</option><option value="60">1 Stunde</option><option value="120">2 Stunden</option><option value="240">4 Stunden</option><option value="480">8 Stunden</option></select></label>
+ <label class="f"><span>Telefon fürs Team</span><input name="t" id="pr_t" inputmode="tel" value="${esc(firm().tel||'')}"></label>`,
+ onSubmit:async f=>{const E=f.elements,m=+E.d.value||0,x={an:true,seit:now(),bis:m?new Date(Date.now()+m*6e4).toISOString():null,name:S.myName||'',tel:E.t.value.trim()};
+  await db.doc('config/praesenz').set({[S.me]:x},{merge:true});S.praes={...(S.praes||{}),[S.me]:x};await log('buero','ist jetzt im Büro – erreichbar');toast('Eingeschaltet. Das Team sieht, dass du erreichbar bist.')}})}
+async function praesAus(){const old=(S.praes||{})[S.me]||{};const x={...old,an:false,ende:now()};await db.doc('config/praesenz').set({[S.me]:x},{merge:true});S.praes={...(S.praes||{}),[S.me]:x};await log('buero','ist nicht mehr im Büro');toast('Ausgeschaltet.')}
+
+/* ---------- Ränge ---------- */
+const RANG_DEF=[{name:'Scout',ab:0},{name:'Battle Brother',ab:50},{name:'Veteran',ab:150},{name:'Sergeant',ab:300},{name:'Lieutenant',ab:600},{name:'Captain',ab:1000},{name:'Chapter Master',ab:2000},{name:'Primarch',ab:4000}];
+const RANG_FARBE=['#7d8a83','#a8693a','#b8773f','#8e9aa6','#a9b4be','#d39b1f','#e0b03a','#b3261e'];
+function raenge(){const c=(S.raenge&&Array.isArray(S.raenge.stufen))?S.raenge.stufen:[];let prev=-1;
+ return RANG_DEF.map((d,i)=>{const x=c[i]||{};let ab=i===0?0:(Number.isFinite(+x.ab)&&x.ab!==''&&x.ab!=null?Math.max(0,Math.round(+x.ab)):d.ab);if(ab<=prev)ab=prev+1;prev=ab;return{name:String(x.name||'').trim()||d.name,ab,vorteil:String(x.vorteil||'').trim(),i}})}
+const gesamtPunkte=uid=>(S.statsAll||[]).filter(s=>s.uid===uid).reduce((n,s)=>n+punkte(s),0);
+function rangVon(p){const r=raenge();let k=0;r.forEach((x,i)=>{if(p>=x.ab)k=i});return{r:r[k],nx:r[k+1]||null,i:k}}
+function rangIcon(i,size=28){const c=RANG_FARBE[i]||RANG_FARBE[0],rim=i>=6?'#f6d77a':'rgba(0,0,0,.25)';
+ const star=(cx,cy,r)=>{let p='';for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,rr=k%2?r*.45:r;p+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2)}return `<path d="${p}Z" fill="#fff"/>`};
+ const chev=n=>[...Array(n)].map((_,k)=>{const cy=15.5+(k-(n-1)/2)*4.6;return `<path d="M10.5 ${(cy-2).toFixed(1)}l5.5 3.6 5.5-3.6" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`}).join('');
+ let ins='';
+ if(i===0)ins=`<circle cx="16" cy="15.5" r="2.6" fill="#fff"/>`;
+ else if(i<=3)ins=chev(i);
+ else if(i===4)ins=star(16,15.5,5.2);
+ else if(i===5)ins=star(12.2,15.5,3.9)+star(19.8,15.5,3.9);
+ else if(i===6)ins=star(16,14.2,4.6)+`<path d="M9.6 13.5c.2 4.3 2.9 7 6.4 7.6M22.4 13.5c-.2 4.3-2.9 7-6.4 7.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`;
+ else ins=`<path d="M10.2 19.6l-1.4-8.2 4.3 3.4L16 9l2.9 5.8 4.3-3.4-1.4 8.2z" fill="#fff"/><circle cx="16" cy="22.2" r="1.3" fill="#fff"/>`;
+ return `<svg class="rgi" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 27 6.5v8.2c0 7.1-4.6 12.2-11 14.8C9.6 26.9 5 21.8 5 14.7V6.5z" fill="${c}" stroke="${rim}" stroke-width="1.6"/>${ins}</svg>`}
+function openRaengeEdit(){const r=raenge();openSheet({title:'Ränge bearbeiten',submit:'Speichern',body:`<p class="shsub">Punkte: Anruf 1 · Meldung 5 · Abschluss 20. Die Punkte zählen ab dem ersten Tag.</p>${r.map((x,i)=>`<div class="rged"><p class="lbl">${rangIcon(i,22)} Rang ${i+1}</p><div class="f2"><label class="f" style="margin-top:0"><span>Name</span><input name="n${i}" maxlength="30" value="${esc(x.name)}"></label><label class="f" style="margin-top:0"><span>Ab Punkten</span><input type="number" min="0" step="1" name="a${i}" value="${x.ab}"${i===0?' disabled':''}></label></div><label class="f"><span>Vorteil (sieht das Team)</span><input name="v${i}" maxlength="160" value="${esc(x.vorteil)}" placeholder="z. B. Bonus, Vorrang bei neuen Aufträgen …"></label></div>`).join('')}`,
+ onSubmit:async f=>{const E=f.elements,st=r.map((x,i)=>({name:E['n'+i].value.trim()||RANG_DEF[i].name,ab:i===0?0:Math.max(0,Math.round(+E['a'+i].value||0)),vorteil:E['v'+i].value.trim()}));
+  await db.doc('config/raenge').set({stufen:st,updatedAt:now()});toast('Ränge gespeichert.')}})}
+
+/* ---------- Live-Board und Rangliste ---------- */
+function lbDaten(per){const wk=isoWeek(new Date()),m={},add=uid=>m[uid]=m[uid]||{uid,anrufe:0,meldungen:0,gewonnen:0,offen:0,at:''};
+ (S.statsAll||[]).forEach(s=>{if(!s.uid||(per==='woche'&&s.woche!==wk))return;const x=add(s.uid);x.anrufe+=+s.anrufe||0;x.meldungen+=+s.meldungen||0;x.gewonnen+=+s.gewonnen||0;if(s.at&&s.at>x.at)x.at=s.at});
+ S.jobs.forEach(j=>{if(j.status==='angenommen'&&j.assignee)add(j.assignee).offen++});
+ add(S.me);
+ if(S.admin)S.members.filter(x=>x.status==='active').forEach(x=>add(x.id));
+ const gesperrt=new Set(S.admin?S.members.filter(x=>x.status!=='active').map(x=>x.id):[]);
+ return Object.values(m).filter(x=>!gesperrt.has(x.uid)).map(x=>({...x,p:punkte(x),gp:gesamtPunkte(x.uid),sum:x.anrufe+x.meldungen+x.offen}))
+  .sort((a,b)=>b.p-a.p||b.sum-a.sum||nameOf(a.uid).localeCompare(nameOf(b.uid)))}
+const liveJetzt=r=>!!r.at&&Date.now()-Date.parse(r.at)<15*6e4;
+function lbChart(rows){const max=Math.max(1,...rows.map(r=>r.p)),H=180,drin=new Set(praesAktiv().map(x=>x.uid));
+ const seg=(n,pt,c,t)=>{if(!n)return '';const v=n*pt,h=Math.max(5,Math.round(v/max*H));return `<i class="sg ${c}" style="height:${h}px" title="${esc(t+': '+n+' ('+v+' Punkte)')}">${h>=20?`<em>${n}</em>`:''}</i>`};
+ return `<div class="lbc" role="img" aria-label="Säulendiagramm: Punkte pro Person aus Anrufen, Meldungen und Abschlüssen">${rows.map((r,i)=>`<div class="lbcol${r.uid===S.me?' me':''}"><span class="rk r${i+1}">${i+1}</span><span class="lbav">${avatar(r.uid,46)}${liveJetzt(r)||drin.has(r.uid)?'<span class="dot live" title="gerade aktiv"></span>':''}<span class="lbrg">${rangIcon(rangVon(r.gp).i,20)}</span></span><div class="lbbar" style="height:${H}px">${r.p?'':'<i class="sg nil"></i>'}${seg(r.gewonnen,PUNKTE.gewonnen,'y','Abschlüsse')}${seg(r.meldungen,PUNKTE.meldungen,'g','Meldungen')}${seg(r.anrufe,PUNKTE.anrufe,'r','Anrufe')}</div><b class="lbn">${esc(r.uid===S.me?'Du':vorname(r.uid))}</b><small class="lbp">${r.p} P.</small></div>`).join('')}</div>
+ <div class="legend"><span><i class="sg r"></i>Anrufe (1 P.)</span><span><i class="sg g"></i>Meldungen (5 P.)</span><span><i class="sg y"></i>Abschlüsse (20 P.)</span><span><span class="dot live"></span>gerade aktiv</span></div><p class="hint" style="margin:6px 0 0">Je höher die Säule, desto mehr Punkte. Die Zahl in der Farbe zeigt, wie viele es sind.</p>`}
+function lbListe(rows,per){return `<div class="rlist">${rows.map((r,i)=>{const z=zielOf(r.uid),sh=per==='woche'&&(S.admin||r.uid===S.me),rg=rangVon(r.gp);
+ return `<div class="rrow${r.uid===S.me?' me':''}"><span class="rk r${i+1}">${i+1}</span>${avatar(r.uid,42)}<div class="rt"><b>${esc(nameOf(r.uid))}${r.uid===S.me?' <small>(du)</small>':''}</b><span class="rgn">${rangIcon(rg.i,16)}${esc(rg.r.name)}</span></div><b class="rp">${r.p}<small>Punkte</small></b><span class="rchips"><span class="rc rcr">${r.anrufe}${sh&&z.anrufe?' / '+z.anrufe:''} ${r.anrufe===1&&!(sh&&z.anrufe)?'Anruf':'Anrufe'}</span><span class="rc rcg">${r.meldungen}${sh&&z.meldungen?' / '+z.meldungen:''} ${r.meldungen===1&&!(sh&&z.meldungen)?'Meldung':'Meldungen'}</span><span class="rc rcy">${r.gewonnen} ${r.gewonnen===1?'Abschluss':'Abschlüsse'}</span>${r.offen?`<span class="rc">${r.offen} offen</span>`:''}</span></div>`}).join('')}</div>`}
+function rangKarte(){const gp=gesamtPunkte(S.me),{r,nx,i}=rangVon(gp),pct=nx?Math.max(3,Math.min(100,Math.round((gp-r.ab)/Math.max(1,nx.ab-r.ab)*100))):100;
+ return `<section class="card rangk"><div class="rkh">${rangIcon(i,60)}<div><small>Dein Rang</small><b>${esc(r.name)}</b><span>${gp} Punkte insgesamt</span></div><button type="button" class="avbtn" data-act="profil" aria-label="Profilbild ändern">${avatar(S.me,48)}<i>${ic('camera')}</i></button></div>${nx?`<div class="gb"><i style="width:${pct}%"></i></div><p class="meta">Noch <b>${nx.ab-gp} Punkte</b> bis ${rangIcon(i+1,16)} ${esc(nx.name)}</p>`:'<p class="meta">Höchster Rang erreicht – stark!</p>'}<p class="rv">${ic('star')}<span><b>Vorteil:</b> ${r.vorteil?esc(r.vorteil):'folgt bald'}</span></p></section>`}
+function rangUebersicht(){const cur=rangVon(gesamtPunkte(S.me)).i;return `<section class="card"><div class="ch"><h2>Alle Ränge</h2>${S.admin?`<button type="button" class="lnk" data-act="raengeedit">Bearbeiten</button>`:''}</div><div class="rlv">${raenge().map((x,i)=>`<div class="rlvr${i===cur?' cur':''}${i>cur?' lock':''}">${rangIcon(i,38)}<div><b>${esc(x.name)}${i===cur?' '+pill('dein Rang','new'):''}</b><small>ab ${x.ab} Punkten</small><p>${x.vorteil?esc(x.vorteil):'Vorteile folgen bald.'}</p></div></div>`).join('')}</div></section>`}
+function liveFeed(){const l=(S.act||[]).slice(0,6);return `<section class="card"><div class="ch"><h2><span class="dot live"></span> Live</h2><button type="button" class="lnk" data-go="aktivitaet">Alle</button></div>${l.length?l.map(a=>`<div class="lf">${avatar(a.by,32)}<p><b>${esc(a.by===S.me?'Du':vorname(a.by))}</b> – ${esc(a.text)}</p><small>${esc(ago(a.createdAt))}</small></div>`).join(''):empty('Noch nichts los – der erste Anruf zählt!')}</section>`}
+function vRang(){const per=S.lbP==='gesamt'?'gesamt':'woche',rows=lbDaten(per),{mo,su}=weekRange(),wk=isoWeek(new Date()).split('-W')[1];
+ let h=backTo()+`<div class="ph"><div><h1>Live-Board</h1><p>Wer gerade aktiv ist, wer vorne liegt und welchen Rang du hast. Punkte: Anruf 1 · Meldung 5 · Abschluss 20.</p></div>${S.admin?`<div class="row-btns">${binDrin()?`<button type="button" class="btn sec" data-act="praesaus">Büro beenden</button>`:`<button type="button" class="btn" data-act="praesan">${ic('office')}Ich bin im Büro</button>`}<button type="button" class="btn sec" data-act="ziele">Ziele festlegen</button></div>`:''}</div>`;
+ h+=praesBox();
+ h+=`<section class="card lbcard"><div class="ch"><h2>${per==='woche'?`Woche ${esc(wk)} <small>${mo.getDate()}. ${esc(MONS[mo.getMonth()])} – ${su.getDate()}. ${esc(MONS[su.getMonth()])}</small>`:'Gesamt <small>seit Start</small>'}</h2><div class="seg2" role="group" aria-label="Zeitraum"><button type="button" class="${per==='woche'?'on':''}" data-act="lbp" data-id="woche">Woche</button><button type="button" class="${per==='gesamt'?'on':''}" data-act="lbp" data-id="gesamt">Gesamt</button></div></div>${lbChart(rows)}</section>`;
+ h+=`<div class="g2">${rangKarte()}${liveFeed()}</div>`;
+ h+=`<section class="card" style="margin-top:14px"><h2>Rangliste ${per==='woche'?'diese Woche':'gesamt'}</h2>${lbListe(rows,per)}</section>`;
+ h+=rangUebersicht();
+ return h}
+
+/* ---------- Provision, Lohn und Team-Topf ---------- */
+const PROVDEF={mwst:0,topf:10,anteil:50,aboAnteil:25,aboMonate:24,ahv:5.3,alv:1.1,nbu:0,ferien:8.33,ferien5:10.64};
+function pv(){const c=S.provCfg||{},o={...PROVDEF};Object.keys(PROVDEF).forEach(k=>{const v=c[k];if(v!=null&&v!==''&&Number.isFinite(+v))o[k]=+v});o.topf=Math.min(50,Math.max(0,o.topf));o.anteil=Math.min(100,Math.max(0,o.anteil));o.aboAnteil=Math.min(100,Math.max(0,o.aboAnteil));o.aboMonate=Math.max(0,Math.round(o.aboMonate));return o}
+const rd=n=>Math.round((+n||0)*100)/100;
+function rechne(preis,kosten,satz){const c=pv(),p=Math.max(0,+preis||0),netto=c.mwst>0?p/(1+c.mwst/100):p,k=Math.max(0,+kosten||0),nettoerl=Math.max(0,rd(netto-k)),topf=rd(nettoerl*c.topf/100),basis=rd(nettoerl-topf),du=rd(basis*satz/100);return{preis:p,mwst:rd(p-netto),kosten:k,nettoerl,topf,basis,satz,du,firma:rd(basis-du)}}
+const aboStartOf=b=>{const gm=String(b.gewonnenAm||b.updatedAt||'').slice(0,7);return b.aboStart||(gm?addM(gm,1):'')};
+const aboLaeuft=(b,M)=>{const st=aboStartOf(b);return (+b.aboBetrag||0)>0&&!!st&&M>=st&&(!b.aboEnde||M<=b.aboEnde)};
+const aboMitProv=(b,M)=>{const c=pv();return aboLaeuft(b,M)&&(!c.aboMonate||M<=addM(aboStartOf(b),c.aboMonate-1))};
+const istInhaber=uid=>{if(uid===S.me&&S.admin&&String(S.email||'').toLowerCase()===String(CFG.email||'kabrane.studio@gmx.ch').toLowerCase())return true;const m=(S.members||[]).find(x=>x.id===uid);return !!m&&String(m.email||'').toLowerCase()===String(CFG.email||'kabrane.studio@gmx.ch').toLowerCase()};
+const lohnDaten=uid=>uid===S.me&&!S.admin?(S.meMember||{}):((S.members||[]).find(x=>x.id===uid)||{});
+function lohn(brutto,uid){const c=pv(),m=lohnDaten(uid),fs=m.ferien5?c.ferien5:c.ferien,ab=[];
+ if(!istInhaber(uid)){if(m.abzug)ab.push(['AHV/IV/EO',c.ahv],['ALV',c.alv]);if(m.nbu&&c.nbu>0)ab.push(['Nichtberufsunfall',c.nbu]);if(+m.qst>0)ab.push(['Quellensteuer',+m.qst])}
+ const lines=ab.map(([t,p])=>({t,p,v:rd(brutto*p/100)})),sum=rd(lines.reduce((s,x)=>s+x.v,0));
+ return{brutto:rd(brutto),ferien:rd(brutto*fs/(100+fs)),fs,lines,netto:rd(brutto-sum),abzug:!!m.abzug,inhaber:istInhaber(uid)}}
+function jahrBrutto(uid,M){const y=M.slice(0,4);let s=0;for(let k=1;k<=12;k++){const mm=y+'-'+pad(k);if(mm>M)break;const r=calcAbr(mm)[uid];if(r)s+=r.total}return rd(s)}
+function topfMonate(){const c=pv(),cur=mkey(new Date()),o={},bump=(M,v,f)=>{const x=o[M]=o[M]||{ein:0,n:0,abo:0};x.ein=rd(x.ein+v);x[f]++};
+ S.leads.forEach(l=>{const b=bewOf(l);if(b.status!=='gewonnen')return;const gm=String(b.gewonnenAm||b.updatedAt||'').slice(0,7);
+  if(gm&&gm<=cur&&(+b.betrag||0)>0)bump(gm,rechne(b.betrag,b.kosten,c.anteil).topf,'n');
+  if((+b.aboBetrag||0)>0){const st=aboStartOf(b);if(st){let M=st,guard=0;while(M<=cur&&(!b.aboEnde||M<=b.aboEnde)&&guard++<240){bump(M,rechne(b.aboBetrag,b.aboKosten,c.aboAnteil).topf,'abo');M=addM(M,1)}}}});
+ Object.keys(o).forEach(k=>{if(!(o[k].ein>0))delete o[k]});return o}
+function topfDaten(){const t=S.topf||{},mon=S.admin&&S.ldOk&&S.bwOk?topfMonate():(t.monate||{}),aus=(Array.isArray(t.aus)?t.aus:[]).slice().sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||''))||String(b.at||'').localeCompare(String(a.at||'')));
+ const ein=rd(Object.values(mon).reduce((s,x)=>s+(+x.ein||0),0)),ausS=rd(aus.reduce((s,x)=>s+(+x.betrag||0),0));return{mon,aus,ein,ausS,stand:rd(ein-ausS)}}
+const topfSig=o=>JSON.stringify(Object.keys(o||{}).sort().map(k=>[k,+o[k].ein||0,+o[k].n||0,+o[k].abo||0]));
+let topfT=0;
+function topfSync(){if(!S.admin||!db||!S.ldOk||!S.bwOk||!S.topfLoaded||!S.provLoaded)return;clearTimeout(topfT);topfT=setTimeout(async()=>{const mon=topfMonate();if(topfSig(mon)===topfSig((S.topf||{}).monate))return;
+ try{if(S.topfExists)await db.doc('config/teamtopf').update({monate:mon,updatedAt:now()});else await db.doc('config/teamtopf').set({monate:mon,aus:[],updatedAt:now()})}catch(e){console.warn('Team-Topf',e)}},1800)}
+function openTopfAus(){openSheet({title:'Ausgabe aus dem Team-Topf',submit:'Ausgabe speichern',body:`<p class="shsub">Nur für Zwecke, die dem Team zugutekommen. Das ganze Team sieht Datum, Betrag und Zweck.</p>
+ <div class="f2"><label class="f"><span>Datum</span><input type="date" name="d" value="${today()}" required></label><label class="f"><span>Betrag (CHF)</span><input type="number" inputmode="decimal" min="0.05" step="0.05" name="b" id="ta_b" required></label></div>
+ <label class="f"><span>Zweck *</span><input name="z" id="ta_z" required maxlength="140" placeholder="z. B. Verkaufstraining fürs Team"></label>
+ <label class="f"><span>Notiz (optional, sieht das Team)</span><textarea name="n" maxlength="400"></textarea></label>
+ <label class="check"><input type="checkbox" name="ok" id="ta_ok" required><span>Diese Ausgabe kommt dem Team zugute.</span></label>`,
+ onSubmit:async f=>{const E=f.elements,b=rd(+E.b.value),z=E.z.value.trim();if(!(b>0)||!z){toast('Bitte Betrag und Zweck angeben.');return false}if(!E.ok.checked){toast('Bitte bestätigen, dass die Ausgabe dem Team zugutekommt.');return false}
+  const {stand}=topfDaten();if(b>stand+0.001){toast('So viel ist nicht im Topf. Stand: '+chf(stand));return false}
+  const x={id:Math.random().toString(36).slice(2,10),datum:E.d.value||today(),betrag:b,zweck:z,notiz:E.n.value.trim(),by:S.me,at:now()},aus=[...((S.topf&&Array.isArray(S.topf.aus))?S.topf.aus:[]),x];
+  if(S.topfExists)await db.doc('config/teamtopf').update({aus,updatedAt:now()});else await db.doc('config/teamtopf').set({monate:topfMonate(),aus,updatedAt:now()});
+  await log('topf',`Team-Topf: ${chf(b)} für «${z}»`);toast('Ausgabe gespeichert.')}})}
+function vTopf(){const c=pv(),d=topfDaten(),mons=Object.keys(d.mon).sort().reverse();
+ let h=backTo()+`<div class="ph"><div><h1>Team-Topf</h1><p>${c.topf} % von jedem Abschluss kommen in den Topf, bevor die Provision verteilt wird – für die nächsten Projekte des Teams.</p></div>${S.admin?`<button type="button" class="btn" data-act="topfaus">${ic('plus')}Ausgabe erfassen</button>`:''}</div>`;
+ h+=`<section class="card topfhero"><span class="topfic">${ic('piggy')}</span><div><small>Im Team-Topf</small><b>${chf(d.stand)}</b><span>Eingänge ${chf(d.ein)} · Ausgaben ${chf(d.ausS)}</span></div></section>`;
+ h+=`<section class="promise">${ic('shield')}<div><b>Unser Versprechen</b><p>Jeder einzelne Rappen im Team-Topf wird nur für Zwecke verwendet, die dem Team zugutekommen.</p><small>Zum Beispiel für neue Projekte des Teams, Werkzeuge und Weiterbildung, Teamanlässe oder Prämien – nie für private Ausgaben. Jede Ausgabe steht hier mit Datum, Betrag und Zweck.</small></div></section>`;
+ h+=`<div class="g2"><section class="card"><h2>Ausgaben</h2>${d.aus.length?d.aus.map(x=>`<div class="mini"><div><b>${esc(x.zweck)}</b><small>${esc(x.datum?fdate(x.datum):'')}${x.notiz?' · '+esc(x.notiz):''}</small></div><div style="text-align:right"><b style="white-space:nowrap">− ${chf(x.betrag)}</b>${S.admin?`<button type="button" class="lnk danger" style="display:block;margin-left:auto" data-act="topfdel" data-id="${esc(x.id)}">Löschen</button>`:''}</div></div>`).join(''):empty('Noch keine Ausgaben – alles ist noch im Topf.')}</section>
+ <section class="card"><h2>Eingänge pro Monat</h2>${mons.length?mons.map(M=>{const x=d.mon[M];return `<div class="mini"><div><b>${esc(mlabel(M))}</b><small>${esc([x.n?x.n+(x.n===1?' Abschluss':' Abschlüsse'):'',x.abo?x.abo+(x.abo===1?' Abo':' Abos'):''].filter(Boolean).join(' · '))}</small></div><b style="white-space:nowrap">+ ${chf(x.ein)}</b></div>`}).join(''):empty('Der erste Abschluss füllt den Topf.')}</section></div>`;
+ h+=`<section class="card" style="margin-top:14px"><h2>Ideen fürs Team?</h2><p class="meta">Wofür soll das Geld eingesetzt werden? ${S.admin?'Starte eine Umfrage und lass das Team mitreden.':'Stimm in den Umfragen mit oder sag es '+esc(firm().chef)+'.'}</p><div class="row-btns"><button type="button" class="btn sec" data-go="umfragen">Zu den Umfragen</button><button type="button" class="btn ghost" data-act="rechtdoc" data-id="reglement">Regeln zum Team-Topf</button></div></section>`;
+ return h}
+function openProvSet(){const c=pv();const fld=(n,t,step,hint)=>`<label class="f"><span>${esc(t)}</span><input type="number" inputmode="decimal" min="0" step="${step}" name="${n}" value="${esc(c[n])}">${hint?`<small class="hint" style="margin:4px 0 0">${esc(hint)}</small>`:''}</label>`;
+ openSheet({title:'Provision und Team-Topf',submit:'Speichern',body:`<p class="shsub">Gilt für die Abrechnung, die Provision im Team und die Verträge. Änderungen zu Ungunsten des Teams gelten erst nach Ablauf der Kündigungsfrist und nur für neue Meldungen – kündige sie in den News an.</p>
+ <div class="f2">${fld('topf','Team-Topf in %',0.5)}${fld('mwst','MWST im Preis in %',0.1,'0 = nicht MWST-pflichtig')}</div>
+ <div class="f2">${fld('anteil','Anteil Verkäufe in %',1)}${fld('aboAnteil','Anteil Abos in %',1)}</div>
+ ${fld('aboMonate','Abo-Provision höchstens … Monate',1,'0 = solange das Abo läuft')}
+ <p class="lbl">Lohnabzüge</p><div class="f2">${fld('ahv','AHV/IV/EO in %',0.05)}${fld('alv','ALV in %',0.05)}</div>
+ <div class="f2">${fld('nbu','NBU-Prämie in %',0.01,'gemäss deiner Unfallversicherung')}${fld('ferien','Ferienanteil in %',0.01,'4 Wochen = 8.33')}</div>`,
+ onSubmit:async f=>{const E=f.elements,o={};['topf','mwst','anteil','aboAnteil','aboMonate','ahv','alv','nbu','ferien'].forEach(k=>{o[k]=Math.max(0,+E[k].value||0)});
+  if(o.topf>50||o.anteil>100||o.aboAnteil>100){toast('Bitte die Prozentwerte prüfen.');return false}
+  await db.doc('config/provision').set({...o,ferien5:PROVDEF.ferien5,updatedAt:now()});await logA('prov',`Sätze geändert: Team-Topf ${o.topf} %, Verkäufe ${o.anteil} %, Abos ${o.aboAnteil} %`);toast('Gespeichert.')}})}
+function provBeispiel(){const c=pv(),row=(t,p,sz,mon)=>{const x=rechne(p,0,sz);return `<tr><td>${esc(t)}</td><td class="r">${chf(p)}${mon?'<small>/Mt.</small>':''}</td><td class="r"><b>${chf(x.du)}</b>${mon?'<small>/Mt.</small>':''}</td></tr>`};
+ return `<div class="scroll"><table class="pbsp"><thead><tr><th>Beispiel</th><th class="r">Kunde zahlt</th><th class="r">Du</th></tr></thead><tbody>${Object.entries(PAKET).map(([k,p])=>row('Website '+k,p,c.anteil)).join('')}${Object.entries(ABO).map(([k,p])=>row('Betreuung '+k,p,c.aboAnteil,1)).join('')}</tbody></table></div><p class="hint">Brutto, ohne direkte Kosten gerechnet${c.mwst>0?', mit '+c.mwst+' % MWST im Preis':''}. Kosten für einen Auftrag (z. B. gekaufte Bilder) gehen vorher weg.</p>`}
+
+/* ---------- Verträge & AGB ---------- */
+const RECHT=()=>window.KABRA_RECHT||{version:'',docs:[]};
+function rvars(x){const f=firmFull(),c=pv(),b=rechne(890,40,c.anteil),ahv=rd(b.du*c.ahv/100),alv=rd(b.du*c.alv/100),num=v=>chf(v).replace('.–','.00');
+ const mw=c.mwst>0?`Die Preise enthalten ${c.mwst} % MWST.`:(f.mwst||'Es wird keine MWST verrechnet.');
+ const st=RECHT().version?pday(RECHT().version):new Date();
+ return{FIRMA:f.name,INHABER:f.voll||f.chef,ADRESSE:f.adresse?f.adresse+',':'',ORT:f.ort||'',ORT_KURZ:f.ortKurz||f.ort||'Wil SG',TEL:f.tel||'',EMAIL:f.email||'',STAND:st.getDate()+'. '+MONL[st.getMonth()]+' '+st.getFullYear(),
+  TOPF:String(c.topf),ANTEIL:String(c.anteil),ABOANTEIL:String(c.aboAnteil),ABOMONATE_TEXT:c.aboMonate?`für höchstens ${c.aboMonate} Monatsraten pro Abo`:'solange das Abo läuft',MWST_TEXT:mw,AHV:String(c.ahv),ALV:String(c.alv),FERIEN:String(c.ferien),FERIEN_WO:'4',
+  BSP_PREIS:num(b.preis),BSP_KOSTEN:num(b.kosten),BSP_NETTO:num(b.nettoerl),BSP_TOPF:num(b.topf),BSP_BASIS:num(b.basis),BSP_DU:num(b.du),BSP_AHV:num(ahv),BSP_ALV:num(alv),BSP_NETTOLOHN:num(rd(b.du-ahv-alv)),
+  MA:'________________________________',BEGINN:'________________',PROBE:'3 Monate',STUNDEN:'____',SPESEN:'Gesprächskosten, die nicht durch ein Pauschalabo gedeckt sind, gegen Beleg mit der nächsten Abrechnung.',KS_MONATE:'12',KS_STRAFE:"2'000",...(x||{})}}
+function rechtHTML(t,v){const fill=s=>esc(s).replace(/\{([A-Z_]+)\}/g,(m,k)=>v[k]!=null?esc(v[k]):m).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+ let h='',ul=false;const cl=()=>{if(ul){h+='</ul>';ul=false}};
+ String(t||'').split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l){cl();return}
+  if(l==='~'){cl();h+='<div class="pgbrk"></div>';return}
+  if(l.startsWith('# ')){cl();h+=`<h2 class="rh1">${fill(l.slice(2))}</h2>`;return}
+  if(l.startsWith('## ')){cl();h+=`<h3>${fill(l.slice(3))}</h3>`;return}
+  if(l.startsWith('- ')){if(!ul){h+='<ul>';ul=true}h+=`<li>${fill(l.slice(2))}</li>`;return}
+  if(l.startsWith('> ')){cl();h+=`<p class="rprom">${ic('shield')}<b>${fill(l.slice(2))}</b></p>`;return}
+  if(l.startsWith('= ')){cl();h+=`<p class="rcalc">${fill(l.slice(2))}</p>`;return}
+  if(l.startsWith('_ ')){cl();h+=`<div class="rsig"><span></span><small>${fill(l.slice(2))}</small></div>`;return}
+  cl();h+=`<p>${fill(l)}</p>`});cl();return h}
+const rechtOk=uid=>{const c=S.consent[uid];return !!(c&&c.recht&&c.recht.version===RECHT().version)};
+function vRecht(){const R=RECHT(),v=rvars(),d=S.rechtSel&&R.docs.find(x=>x.id===S.rechtSel);
+ if(d){return `<button type="button" class="back" data-act="rechtzu">${ic('left')}Verträge & AGB</button><div class="row-btns" style="margin-bottom:12px"><button type="button" class="btn sec" data-act="rechtdruck" data-id="${esc(d.id)}">Drucken / als PDF</button>${S.admin&&d.id==='vertrag'?`<button type="button" class="btn" data-act="vertragneu">Vertrag für eine Person erstellen</button>`:''}</div><article class="card rdoc">${rechtHTML(d.text,v)}</article>`}
+ let h=backTo()+`<div class="ph"><div><h1>Verträge & AGB</h1><p>Alles, was für die Zusammenarbeit gilt. Den Arbeitsvertrag unterschreibt ihr zusätzlich auf Papier – erst dann gilt er.</p></div>${S.admin?`<div class="row-btns"><button type="button" class="btn" data-act="vertragneu">Vertrag erstellen</button><button type="button" class="btn sec" data-act="provset">Sätze</button></div>`:''}</div>`;
+ const grp=(f,t)=>{const l=R.docs.filter(x=>x.fuer===f);return l.length?`<section class="card" style="margin-bottom:14px"><h2>${esc(t)}</h2><div class="menu">${l.map(x=>`<button type="button" class="mi" data-act="rechtdoc" data-id="${esc(x.id)}"><span class="mic">${ic('doc')}</span><span class="mt"><b>${esc(x.titel)}</b><small>${esc(String(x.kurz).replace(/\{FIRMA\}/g,v.FIRMA))}</small></span>${ic('chev','chev')}</button>`).join('')}</div></section>`:''};
+ h+=grp('team','Für das Team')+grp('kunden','Für Kunden');
+ if(!S.admin){const c=S.consent[S.me]||{};h+=rechtOk(S.me)?`<section class="card"><div class="okline">${ic('check')}Gelesen und bestätigt am ${esc(fdate(dstr(new Date(c.recht.at))))}.</div></section>`:`<section class="card"><div class="consent"><p style="margin:0">Lies das Provisionsreglement, das Merkblatt und den Arbeitsvertrag. Bestätige danach, dass du sie gelesen hast.</p><label class="check"><input type="checkbox" id="recht_ck"><span>Ich habe die Unterlagen gelesen und verstanden.</span></label><button type="button" class="btn block" data-act="rechtok">Bestätigen</button></div></section>`}
+ else{const act=S.members.filter(m=>m.status==='active'&&!istInhaber(m.id)),ok=act.filter(m=>rechtOk(m.id)),sig=act.filter(m=>m.vertragAm);
+  h+=`<section class="card"><h2>Stand im Team</h2><p class="meta">${ok.length} von ${act.length} haben die Unterlagen gelesen · ${sig.length} von ${act.length} Verträgen unterschrieben (eintragen unter Team & Zugänge).</p><p class="hint">Diese Vorlagen folgen dem Schweizer Recht (OR, AHV, UVG, UWG, DSG). Sie ersetzen keine Rechtsberatung: Lass sie vor dem ersten Einsatz von einer Treuhänderin oder einem Anwalt prüfen.</p></section>`}
+ return h}
+function druckDoc(html,titel){closeSheet();let ov=document.getElementById('printArea');if(ov)ov.remove();ov=document.createElement('div');ov.id='printArea';ov.className='pa';
+ ov.innerHTML=`<div class="pabar"><button type="button" class="btn" id="pa_print">Drucken / als PDF sichern</button><button type="button" class="btn ghost" id="pa_close">Schliessen</button></div><p class="pahint">Im Druckfenster «Als PDF sichern» wählen, wenn du eine Datei willst.</p><div class="offer-doc rdoc">${html}</div>`;
+ document.body.appendChild(ov);document.body.classList.add('lock');const old=document.title;
+ ov.querySelector('#pa_print').addEventListener('click',()=>{document.title=titel;document.body.classList.add('printing');window.print();setTimeout(()=>{document.body.classList.remove('printing');document.title=old},400)});
+ ov.querySelector('#pa_close').addEventListener('click',()=>{ov.remove();document.body.classList.remove('lock')})}
+function openVertragNeu(pre){const act=S.members.filter(m=>m.status==='active'&&!istInhaber(m.id)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+ openSheet({title:'Arbeitsvertrag erstellen',submit:'Vertrag anzeigen',body:`<p class="shsub">Der Vertrag mit Provisionsreglement und Merkblatt zum Drucken. Beide unterschreiben auf Papier.</p>
+ <label class="f"><span>Für</span><select name="m" id="v_m">${act.map(m=>`<option value="${esc(m.id)}"${m.id===pre?' selected':''}>${esc(m.name||'')}</option>`).join('')}<option value="">Leer lassen (von Hand ausfüllen)</option></select></label>
+ <div class="f2"><label class="f"><span>Beginn</span><input type="date" name="b" value="${today()}"></label><label class="f"><span>Probezeit</span><select name="p"><option value="1">1 Monat</option><option value="2">2 Monate</option><option value="3" selected>3 Monate</option></select></label></div>
+ <div class="f2"><label class="f"><span>Richtwert Stunden/Woche</span><input type="number" min="1" max="42" step="1" name="h" value="5"></label><label class="f"><span>Ferien</span><select name="fw"><option value="4">4 Wochen (ab 20)</option><option value="5">5 Wochen (unter 20)</option></select></label></div>
+ <div class="f2"><label class="f"><span>Spesenpauschale CHF/Monat</span><input type="number" min="0" step="1" name="sp" value="0"><small class="hint" style="margin:4px 0 0">0 = Gesprächskosten gegen Beleg</small></label><label class="f"><span>Kundenschutz (Monate)</span><input type="number" min="0" max="24" step="1" name="ks" value="12"></label></div>
+ <label class="f"><span>Konventionalstrafe pro Fall (CHF)</span><input type="number" min="0" step="100" name="kv" value="2000"></label>`,
+ onSubmit:async f=>{const E=f.elements,c=pv(),m=act.find(x=>x.id===E.m.value),sp=+E.sp.value||0,ks=Math.max(0,Math.round(+E.ks.value||0)),fw=E.fw.value==='5',pr=+E.p.value||3,bg=E.b.value;
+  const v=rvars({MA:m?m.name:'________________________________',BEGINN:bg?pday(bg).getDate()+'. '+MONL[pday(bg).getMonth()]+' '+pday(bg).getFullYear():'________________',PROBE:pr===1?'Monat':pr+' Monate',STUNDEN:String(Math.max(1,Math.round(+E.h.value||5))),
+   SPESEN:sp>0?`mit einer Pauschale von CHF ${sp} pro Monat, die alle notwendigen Auslagen (z. B. Gesprächskosten) deckt (Art. 327a Abs. 2 OR).`:'Gesprächskosten, die nicht durch ein Pauschalabo gedeckt sind, gegen Beleg mit der nächsten Abrechnung.',
+   KS_MONATE:String(ks),KS_STRAFE:(+E.kv.value||0).toLocaleString('de-CH').replace(/[’,]/g,"'"),FERIEN:fw?String(c.ferien5):String(c.ferien),FERIEN_WO:fw?'5':'4'});
+  let t=RECHT().docs.find(x=>x.id==='vertrag').text;if(!ks)t=t.replace(/## 11\. Kundenschutz nach dem Ende[\s\S]*?(?=## 12\.)/,'## 11. Kundenschutz nach dem Ende\n- Kein Konkurrenzverbot nach dem Ende. Ziffer 10 (Geheimhaltung) gilt weiter.\n\n');
+  const R=RECHT().docs,html=rechtHTML(t,v)+'<div class="pgbrk"></div>'+rechtHTML(R.find(x=>x.id==='reglement').text,v)+'<div class="pgbrk"></div>'+rechtHTML(R.find(x=>x.id==='merkblatt').text,v);
+  druckDoc(html,'Arbeitsvertrag '+(m?m.name:'')+' – '+v.FIRMA);return false}})}
+const regelnAlt=()=>!!(S.rules&&/50 % auf Verkäufe/.test(String(S.rules.text||'')));
+function provRegelText(){const c=pv(),f=firm();return `# Provision
+- Vom Verkaufspreis gehen zuerst die MWST (falls geschuldet) und die direkten Kosten des Auftrags weg. Davon kommen ${c.topf} % in den Team-Topf.
+- Vom Rest bekommst du ${c.anteil} % bei Verkäufen (Website, Google-Profil, Flyer …) und ${c.aboAnteil} % bei Abos (Website-Betreuung usw.)${c.aboMonate?', für höchstens '+c.aboMonate+' Monatsraten pro Abo':''}.
+- Jeder Rappen im Team-Topf wird nur für Zwecke verwendet, die dem Team zugutekommen. Du siehst den Stand unter Mehr → Team-Topf.
+- Die Provision zählt, sobald ${f.chef} deine Meldung auf «Gewonnen» setzt. Alles Weitere steht im Provisionsreglement unter Mehr → Verträge & AGB.`}
+async function regelnProvUpdate(){const t=String(S.rules.text||''),neu=t.replace(/# Provision[\s\S]*?(?=\n# |$)/,provRegelText()+'\n');if(neu===t){toast('Kein Abschnitt «Provision» gefunden.');return}
+ const v=(rulesV()||0)+1;await db.doc('config/regeln').set({text:neu,version:v,updatedAt:now()});await log('rules','Regeln aktualisiert (neue Provision mit Team-Topf) – bitte neu bestätigen');toast('Regeln aktualisiert. Das Team bestätigt sie neu.')}
+
+/* ---------- Aktionen der neuen Bereiche ---------- */
+async function act3(k,id,a){
+ if(k==='profil'){openProfil();return true}
+ if(k==='praesan'){openPraes();return true}
+ if(k==='praesaus'){a.disabled=true;try{await praesAus()}finally{a.disabled=false}return true}
+ if(k==='lbp'){S.lbP=id==='gesamt'?'gesamt':'woche';render();return true}
+ if(k==='raengeedit'){if(S.admin)openRaengeEdit();return true}
+ if(k==='provset'){if(S.admin)openProvSet();return true}
+ if(k==='topfaus'){if(S.admin)openTopfAus();return true}
+ if(k==='topfdel'){if(!S.admin)return true;if(!a.classList.contains('armed')){a.classList.add('armed');a.textContent='Wirklich? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent='Löschen'}},4000);return true}
+  const aus=((S.topf&&S.topf.aus)||[]),x=aus.find(y=>y.id===id);await db.doc('config/teamtopf').update({aus:aus.filter(y=>y.id!==id),updatedAt:now()});await logA('topf',`Team-Topf: Ausgabe gelöscht (${x?chf(x.betrag)+' «'+x.zweck+'»':id})`);toast('Gelöscht.');return true}
+ if(k==='rechtdoc'){S.rechtSel=id;if(S.view!=='recht')go('recht');else{render();window.scrollTo(0,0)}return true}
+ if(k==='rechtzu'){S.rechtSel=null;render();window.scrollTo(0,0);return true}
+ if(k==='rechtdruck'){const d=RECHT().docs.find(x=>x.id===id);if(d)druckDoc(rechtHTML(d.text,rvars()),d.titel+' – '+firm().name);return true}
+ if(k==='vertragneu'){if(S.admin)openVertragNeu(id);return true}
+ if(k==='rechtok'){const ck=$('#recht_ck');if(!ck||!ck.checked){toast('Bitte zuerst das Häkchen setzen.');return true}await db.doc('consent/'+S.me).set({recht:{version:RECHT().version,at:now()}},{merge:true});await log('recht','Verträge und Provisionsreglement gelesen');toast('Danke! Bestätigt.');return true}
+ if(k==='regelnprov'){if(!S.admin)return true;a.disabled=true;try{await regelnProvUpdate()}finally{a.disabled=false}return true}
+ return false}
+
 /* ---------- Navigation & Darstellung ---------- */
 function fromHash(){const h=(location.hash||'').slice(1);return VIEWS[h]?h:'heute'}
 function go(v){if(v==='news')S.seenBefore=LS.get('seenNews','');if(location.hash!=='#'+v){try{location.hash=v}catch(e){S.view=v;render();window.scrollTo(0,0)}}else{S.view=v;render();window.scrollTo(0,0)}}
 window.addEventListener('hashchange',()=>{const v=fromHash();if(v==='news')S.seenBefore=LS.get('seenNews','');S.view=v;closeSheet();render();window.scrollTo(0,0)});
 function renderTabs(){$('#tabs').innerHTML=[['heute','home','Heute'],['auftraege','list','Aufträge'],['kalender','cal','Kalender'],['melden','plus','Melden'],['mehr','more','Mehr']].map(([v,i,t])=>`<button type="button" data-go="${v}" data-tab="${v}">${ic(i)}<span>${t}</span><i class="bdg" id="bg-${v}" hidden></i></button>`).join('')}
 function setB(k,n){const b=document.getElementById('bg-'+k);if(!b)return;b.hidden=!n;b.textContent=typeof n==='number'?(n>9?'9+':String(n)):String(n)}
-function updateChrome(){const fm=firm();$('#firmName').textContent=fm.name;$('#logo').textContent=(fm.name.trim()[0]||'K').toUpperCase();$('#me').textContent=initials(S.myName)||'···';
+function updateChrome(){const fm=firm();$('#firmName').textContent=fm.name;$('#logo').textContent=(fm.name.trim()[0]||'K').toUpperCase();{const me=$('#me'),pr=profOf(S.me);if(okBild(pr.bild)||pr.icon)me.innerHTML=avatar(S.me,40,'hd');else me.textContent=initials(S.myName)||'···'}
  const tab=TAB_OF[S.view]||S.view;document.querySelectorAll('#tabs [data-tab]').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  const t=today();setB('heute',myJobs().filter(j=>j.wiedervorlage&&j.wiedervorlage.date&&j.wiedervorlage.date<=t).length);setB('kalender',dayEvents(t).length);setB('melden',S.admin?S.leads.filter(l=>bewOf(l).status==='neu').length:0);setB('mehr',newsUnread()+offeneOhneStimme()+(S.rules&&!consented()?1:0)+(S.admin?S.members.filter(m=>m.status==='pending').length:0))}
-function render(){const main=$('#main');if(!main||!S.ready)return;updateChrome();
+function render(){const main=$('#main');if(!main||!S.ready)return;updateChrome();if(S.admin)topfSync();
  const ae=document.activeElement,keep=ae&&ae.id&&main.contains(ae)&&ae.tagName==='INPUT'?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null,y=window.scrollY;
  let html='';try{html=(VIEWS[S.view]||vHeute)()}catch(err){console.error(err);html=empty('Diese Ansicht konnte nicht geladen werden. Bitte die Seite neu laden.')}
  main.innerHTML=(S.err?banner('Verbindung unterbrochen – die Daten sind vielleicht nicht aktuell.','','','warn'):'')+html;
@@ -791,8 +1028,8 @@ function start(backend){
  const timer=setTimeout(()=>{if(!S.ready){const m=$('#bootMsg');if(m)m.textContent='Das dauert länger als üblich. Prüfe die Internetverbindung und lade die Seite neu.'}},12000);
  const ready=()=>{if(!S.ready){S.ready=true;clearTimeout(timer);render()}};
  watch(db.collection('jobs'),d=>{S.jobs=d},null,ready);
- watch(S.admin?db.collection('leads'):db.collection('leads').where('by','==',S.me),d=>{S.leads=d});
- watch(S.admin?db.collection('bewertung'):db.collection('bewertung').where('leadBy','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.bew=m});
+ watch(S.admin?db.collection('leads'):db.collection('leads').where('by','==',S.me),d=>{S.leads=d},null,()=>{S.ldOk=true});
+ watch(S.admin?db.collection('bewertung'):db.collection('bewertung').where('leadBy','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.bew=m},null,()=>{S.bwOk=true});
  watch(db.collection('news').orderBy('createdAt','desc').limit(40),d=>{S.news=d.sort(byNew)});
  watch(db.collection('umfragen').orderBy('createdAt','desc').limit(30),d=>{S.umfragen=d.sort(byNew);watchUmfragen(S.umfragen)});
  watch(db.collection('events'),d=>{S.events=d});
@@ -808,7 +1045,13 @@ function start(backend){
  if(S.admin){watch(db.collection('sperrliste'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.sperre=m});watch(db.collection('intern'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.intern=m});watch(db.collection('ziele'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.zieleAll=m})}
  else watchDoc(db.doc('ziele/'+S.me),d=>{S.meinZiel=d});
  watch(S.admin?db.collection('auszahlungen'):db.collection('auszahlungen').where('uid','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.pay=m});
- watch(db.collection('stats').where('woche','==',isoWeek(new Date())),d=>{S.stats=d});
+ watch(db.collection('stats'),d=>{S.statsAll=d;const wk=isoWeek(new Date());S.stats=d.filter(x=>x.woche===wk)});
+ watch(db.collection('profil'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.profil=m});
+ watchDoc(db.doc('config/praesenz'),d=>{S.praes=d||{}});
+ watchDoc(db.doc('config/raenge'),d=>{S.raenge=d});
+ watchDoc(db.doc('config/provision'),d=>{S.provCfg=d;S.provLoaded=true});
+ watchDoc(db.doc('config/teamtopf'),d=>{S.topf=d;S.topfExists=!!d;S.topfLoaded=true});
+ if(!S.admin)watchDoc(db.doc('members/'+S.me),d=>{S.meMember=d||{}});
  watchDoc(db.doc('config/ziele'),d=>{S.ziele=d||{}});
  watchDoc(db.doc('config/leitfaden'),d=>{S.leitfaden=d});
  watchDoc(db.doc('data/users/'+S.me+'/push'),d=>{S.pushPrefs=d||{}});
