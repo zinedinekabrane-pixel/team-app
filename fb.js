@@ -44,7 +44,7 @@ function authMsg(e) {
 
 gate.addEventListener('click', e => {
   const b = e.target.closest('[data-pw]'); if (b) { const i = document.getElementById(b.dataset.pw); if (i) { const s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.textContent = s ? 'Verbergen' : 'Zeigen' } return }
-  const g = e.target.closest('[data-g]'); if (g) { e.preventDefault(); const v = g.dataset.g; if (v === 'login') showLogin(); else if (v === 'register') showRegister(); else if (v === 'forgot') showForgot(); else if (v === 'reload') location.reload(); else if (v === 'logout') doLogout(); else if (v === 'checkverify') checkVerified(g); else if (v === 'resend') resendVerify(g); }
+  const g = e.target.closest('[data-g]'); if (g) { e.preventDefault(); const v = g.dataset.g; if (v === 'login') showLogin(); else if (v === 'register') showRegister(); else if (v === 'forgot') showForgot(); else if (v === 'reload') location.reload(); else if (v === 'logout') doLogout(); else if (v === 'checkverify') checkVerified(g); else if (v === 'resend') resendVerify(g); else if (v === 'wrongmail') wrongMail(g); }
 });
 
 /* ---------- Ohne Einrichtung ---------- */
@@ -109,15 +109,20 @@ function showLogin(note) {
   screen(`<h1>Anmelden</h1><p>Mit deiner E-Mail und deinem Passwort.</p>${note || ''}<form id="g_login" novalidate>
   <label class="f"><span>E-Mail</span><input type="email" name="email" id="g_email" autocomplete="username" inputmode="email" required value="${esc(LS.get('lastEmail', ''))}"></label>
   ${pwField('pw', 'Passwort', 'current-password')}
+  <p class="gforgot"><button type="button" data-g="forgot">Passwort vergessen?</button></p>
   <div id="g_msg"></div><div class="btnstack"><button class="btn block" type="submit">Anmelden</button></div></form>
-  <div class="glinks"><button type="button" data-g="forgot">Passwort vergessen?</button><button type="button" data-g="register">Neu hier? Konto erstellen</button></div>`);
+  <div class="glinks"><button type="button" data-g="register">Neu hier? Konto erstellen</button></div>`);
   const f = document.getElementById('g_login');
   f.addEventListener('submit', async e => {
     e.preventDefault(); const E = f.elements, out = f.querySelector('#g_msg'), btn = f.querySelector('[type=submit]');
     const email = E.email.value.trim(); if (!email || !E.pw.value) { out.innerHTML = msg('Bitte E-Mail und Passwort eingeben.'); return }
     btn.disabled = true; out.innerHTML = '';
     try { LS.set('lastEmail', email); await AU.signInWithEmailAndPassword(auth, email, E.pw.value) }
-    catch (err) { out.innerHTML = msg(authMsg(err)); btn.disabled = false }
+    catch (err) {
+      const c = (err && err.code) || '';
+      out.innerHTML = msg(authMsg(err)) + (/invalid-credential|invalid-login-credentials|wrong-password|user-not-found|too-many-requests/.test(c) ? `<div class="gfix"><p>Passwort falsch eingegeben oder vergessen? Setz einfach ein neues.</p><button type="button" class="btn sec block" data-g="forgot">Neues Passwort setzen</button></div>` : '');
+      btn.disabled = false
+    }
   });
 }
 function showRegister() {
@@ -148,9 +153,11 @@ function showRegister() {
   });
 }
 function showForgot() {
-  screen(`<h1>Passwort vergessen</h1><p>Wir schicken dir einen Link, mit dem du ein neues Passwort setzt.</p><form id="g_fg" novalidate>
-  <label class="f"><span>E-Mail</span><input type="email" name="email" id="g_email" autocomplete="username" inputmode="email" required value="${esc(LS.get('lastEmail', ''))}"></label>
+  const typed = (document.getElementById('g_email') || {}).value;
+  screen(`<h1>Passwort vergessen</h1><p>Gib die E-Mail-Adresse deines Kontos ein. Wir schicken dir einen Link: Antippen, neues Passwort wählen, dann hier anmelden.</p><form id="g_fg" novalidate>
+  <label class="f"><span>E-Mail</span><input type="email" name="email" id="g_email" autocomplete="username" inputmode="email" required value="${esc(typed || LS.get('lastEmail', ''))}"></label>
   <div id="g_msg"></div><div class="btnstack"><button class="btn block" type="submit">Link schicken</button></div></form>
+  <p class="hint">Bei der Registrierung die E-Mail falsch geschrieben? Dann kommt kein Link an. Erstelle das Konto einfach neu mit der richtigen Adresse.</p>
   <div class="glinks"><button type="button" data-g="login">Zurück zur Anmeldung</button></div>`);
   const f = document.getElementById('g_fg');
   f.addEventListener('submit', async e => {
@@ -160,7 +167,8 @@ function showForgot() {
     try {
       try { await AU.sendPasswordResetEmail(auth, email, { url: appUrl() }) }
       catch (err) { if (/continue-uri|unauthorized-domain/.test(err && err.code || '')) await AU.sendPasswordResetEmail(auth, email); else throw err }
-      out.innerHTML = msg('Falls es ein Konto mit dieser E-Mail gibt, ist der Link unterwegs. Schau auch im Spam-Ordner nach.', true);
+      LS.set('lastEmail', email);
+      out.innerHTML = msg('Falls es ein Konto mit dieser E-Mail gibt, ist der Link unterwegs. Schau auch im Spam-Ordner nach. Danach mit dem neuen Passwort anmelden.', true);
     } catch (err) { out.innerHTML = msg(authMsg(err)); btn.disabled = false }
   });
 }
@@ -174,7 +182,19 @@ function showVerify(u, fresh) {
   <div class="mailbox">${'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>'}<b>${esc(u.email || '')}</b></div>
   <p class="hint">Keine E-Mail da? Schau im Spam-Ordner nach. Sie kommt von «noreply@…firebaseapp.com».</p>
   <div id="g_msg"></div><div class="btnstack"><button type="button" class="btn block" data-g="checkverify">Ich habe bestätigt</button><button type="button" class="btn sec block" data-g="resend">E-Mail nochmals schicken</button></div>
+  <div class="gfix"><p>Adresse falsch geschrieben? Dann kommt nie eine E-Mail an.</p><button type="button" class="btn ghost block" data-g="wrongmail">E-Mail falsch – neu registrieren</button></div>
   <div class="glinks"><button type="button" data-g="logout">Abmelden</button></div>`);
+}
+async function wrongMail(btn) {
+  btn.disabled = true; const u = auth.currentUser; LS.set('nachAbmelden', 'register');
+  try { if (u && !u.emailVerified && AU.deleteUser) await AU.deleteUser(u) } catch (e) { }
+  try { if (auth.currentUser) await AU.signOut(auth) } catch (e) { }
+  LS.del('lastEmail'); showRegisterNeu();
+}
+function showRegisterNeu() {
+  showRegister();
+  const n = document.getElementById('g_name'), pn = LS.get('pendingName', ''); if (n && pn) n.value = pn;
+  const o = document.getElementById('g_msg'); if (o) o.innerHTML = msg('Gib jetzt die richtige E-Mail-Adresse ein.', true);
 }
 async function checkVerified(btn) {
   const u = auth.currentUser; if (!u) return showLogin(); const out = document.getElementById('g_msg');
@@ -209,7 +229,7 @@ let unsubMember = null, started = false, startedRole = '', curUid = null, regist
 AU.onAuthStateChanged(auth, async u => {
   if (unsubMember) { unsubMember(); unsubMember = null }
   if (started && (!u || u.uid !== curUid)) { location.reload(); return }
-  if (!u) { curUid = null; return showLogin() }
+  if (!u) { curUid = null; if (LS.get('nachAbmelden', '') === 'register') { LS.del('nachAbmelden'); return showRegisterNeu() } return showLogin() }
   curUid = u.uid;
   if (registering) return;
   if (!u.emailVerified) { try { await u.reload() } catch (e) { } }
