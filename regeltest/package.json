@@ -1,0 +1,7 @@
+{
+  "name": "regeltest",
+  "private": true,
+  "type": "module",
+  "description": "Prüft firestore.rules mit dem offiziellen Firestore-Emulator (siehe ../regeltest.sh)",
+  "dependencies": { "@firebase/rules-unit-testing": "*" }
+}
