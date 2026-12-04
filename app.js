@@ -136,7 +136,8 @@ function vHeute(){
  let h=`<section class="hello"><p class="kick">${WDL[d.getDay()]}, ${d.getDate()}. ${MONL[d.getMonth()]}</p><h1>${esc(gr)}${first?', '+esc(first):''}</h1></section>`;
  h+=hud();h+=hinweisBanner();h+=teamStartCard();h+=startKarte();h+=teamZuBanner();h+=rollenBanner();h+=praesBanner();h+=umsKarte();h+=zielKarte(true);h+=uebKarte();if(S.admin){const ua=Object.values(S.ums||{}).filter(u=>u.status==='abgegeben').length;if(ua)h+=banner(ua+(ua>1?' Umsetzungen warten':' Umsetzung wartet')+' auf deine Abnahme.','Ansehen','go:melden')}if(S.admin&&!binDrin())h+=`<div class="praes off sm"><span class="dot"></span><div class="pt"><b>Im Büro?</b><small>Zeig dem Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`;
  if(S.rules&&!consented())h+=banner('Bitte lies die Regeln und bestätige sie. Danach kannst du Aufträge annehmen.','Regeln lesen','go:regeln','warn');
- {const ou=S.umfragen.filter(u=>umfOffen(u)&&!meineWahl(u.id));if(ou.length)h+=banner(ou.length>1?ou.length+' Umfragen warten auf deine Stimme.':'Neue Umfrage: «'+ou[0].frage+'»','Abstimmen','go:umfragen')}
+ {const ou=S.umfragen.filter(u=>umfOffen(u)&&!u.ideen&&!meineWahl(u.id));if(ou.length)h+=banner(ou.length>1?ou.length+' Umfragen warten auf deine Stimme.':'Neue Umfrage: «'+ou[0].frage+'»','Abstimmen','go:umfragen')}
+ {const oi=S.umfragen.filter(u=>umfOffen(u)&&u.ideen&&!meineIdeen(u.id).length);if(oi.length)h+=banner('Ideen gesucht: «'+oi[0].frage+'»','Idee einreichen','go:umfragen')}
  if(S.admin){const nl=S.leads.filter(l=>bewOf(l).status==='neu').length,cb=S.events.filter(e=>e.fuer==='admin'&&e.date===t).length;if(nl||cb)h+=banner([nl?nl+(nl>1?' neue Meldungen':' neue Meldung'):'',cb?cb+(cb>1?' Rückrufe':' Rückruf')+' für dich heute':''].filter(Boolean).join(' · '),'Ansehen',nl?'go:melden':'go:kalender')}if(S.admin){const pn=S.members.filter(m=>m.status==='pending').length;if(pn)h+=banner(pn+(pn>1?' neue Anmeldungen warten':' neue Anmeldung wartet')+' auf deine Freigabe.','Ansehen','go:team','warn')}
  h+=`<div class="kpis"><div class="kpi"><b>${mine.length}</b><span>Aufträge bei dir</span></div><div class="kpi"><b>${doneWk}</b><span>Abgeschlossen in 7 Tagen</span></div><div class="kpi"><b>${chf(sumProv(myLeads()).o)}</b><span>Deine Provision</span></div></div>`;
  const due=mine.filter(j=>j.wiedervorlage&&j.wiedervorlage.date&&j.wiedervorlage.date<=t&&!evs.some(e=>e.jobId===j.id));
@@ -677,7 +678,7 @@ async function act2(k,id,a){
   else if(k==='unpay'){await db.doc('auszahlungen/'+id).delete();toast('Zurückgesetzt.')}
   else if(k==='umfclose'){await db.doc('umfragen/'+id).update({offen:false,beendetAm:now()});toast('Umfrage beendet.')}
   else if(k==='umfopen'){await db.doc('umfragen/'+id).update({offen:true,endet:null,beendetAm:null});toast('Die Umfrage ist wieder offen.')}
-  else if(k==='umfdel'){const ss=await db.collection('umfragen/'+id+'/stimmen').get(),bt=db.batch();ss.docs.forEach(d=>bt.delete('umfragen/'+id+'/stimmen/'+d.id));bt.delete('umfragen/'+id);await bt.commit();delete S.alleStimmen[id];toast('Umfrage gelöscht.')}
+  else if(k==='umfdel'){const ss=await db.collection('umfragen/'+id+'/stimmen').get(),bt=db.batch();ss.docs.forEach(d=>bt.delete('umfragen/'+id+'/stimmen/'+d.id));{const uu=S.umfragen.find(x=>x.id===id);if(uu&&uu.ideen){const ii=await db.collection('umfragen/'+id+'/ideen').get();ii.docs.forEach(d=>bt.delete('umfragen/'+id+'/ideen/'+d.id))}}bt.delete('umfragen/'+id);await bt.commit();delete S.alleStimmen[id];toast('Umfrage gelöscht.')}
   else if(k==='sperredel'){await db.doc('sperrliste/'+id).delete();toast('Von der Sperrliste entfernt.')}
   else if(k==='sperreclose'){const js=S.jobs.filter(j=>['offen','angenommen'].includes(j.status)&&S.sperre[telNorm(j.telefon)]);for(let i=0;i<js.length;i+=400){const b=db.batch();js.slice(i,i+400).forEach(j=>b.update('jobs/'+j.id,{status:'gesperrt',ergebnis:'Auf der Sperrliste',assignee:null,wiedervorlage:null,doneBy:S.me,doneAt:now(),updatedAt:now()}));await b.commit()}await logA('sperre',`${js.length} Aufträge mit gesperrter Nummer abgeschlossen`);toast(js.length+' Aufträge abgeschlossen.')}
   else if(k==='sperretake'){const js=S.jobs.filter(j=>j.status==='gesperrt'&&telNorm(j.telefon)&&!S.sperre[telNorm(j.telefon)]);const seen=new Set();for(let i=0;i<js.length;i+=400){const b=db.batch();js.slice(i,i+400).forEach(j=>{const t=telNorm(j.telefon);if(seen.has(t))return;seen.add(t);b.set('sperrliste/'+t,{telefon:j.telefon||'',betrieb:j.betrieb||'',grund:j.ergebnis||'Gesperrt',by:S.me,createdAt:now(),jobId:j.id})});await b.commit()}toast(seen.size+' Nummern übernommen.')}
@@ -734,15 +735,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 Object.assign(S,{umfragen:[],stimmen:{},alleStimmen:{},umfSub:{},umfSel:{},umfEdit:null,umfMore:5});
 const umfOffen=u=>u.offen!==false&&!(u.endet&&u.endet<today());
 const meineWahl=id=>S.stimmen[id]||null;
-const offeneOhneStimme=()=>S.umfragen.filter(u=>umfOffen(u)&&!meineWahl(u.id)).length;
+const offeneOhneStimme=()=>S.umfragen.filter(u=>umfOffen(u)&&(u.ideen?!meineIdeen(u.id).length:!meineWahl(u.id))).length;
 function watchUmfragen(list){list.forEach(u=>{if(S.umfSub[u.id])return;S.umfSub[u.id]=1;
+ if(u.ideen){watch(db.collection('umfragen/'+u.id+'/ideen'),d=>{S.ideen[u.id]=d});return}
  watchDoc(db.doc('umfragen/'+u.id+'/stimmen/'+S.me),d=>{if(d&&Array.isArray(d.wahl))S.stimmen[u.id]=d.wahl;else delete S.stimmen[u.id]});
  if(S.admin)watch(db.collection('umfragen/'+u.id+'/stimmen'),d=>{S.alleStimmen[u.id]=d})})}
 function umfZahlen(u){const opts=(u.optionen||[]).map(t=>({t,n:0,wer:[]}));
  if(S.admin&&S.alleStimmen[u.id]){const st=S.alleStimmen[u.id];st.forEach(s=>[...new Set(s.wahl||[])].forEach(i=>{if(opts[i]){opts[i].n++;opts[i].wer.push(s.id)}}));return{opts,total:st.length}}
  const e=u.ergebnis;if(e&&Array.isArray(e.zahlen)){e.zahlen.forEach((n,i)=>{if(opts[i])opts[i].n=+n||0});return{opts,total:+e.total||0}}
  return null}
-function umfrageCard(u){const offen=umfOffen(u),mine=meineWahl(u.id),edit=S.umfEdit===u.id,fuerAlle=u.ergebnisFuerAlle!==false,chef=firm().chef;
+function umfrageCard(u){if(u.ideen)return ideenCard(u);const offen=umfOffen(u),mine=meineWahl(u.id),edit=S.umfEdit===u.id,fuerAlle=u.ergebnisFuerAlle!==false,chef=firm().chef;
  let h=`<article class="card umf${offen?'':' zu'}"><div class="ch"><h2>${esc(u.frage)}</h2>${offen?pill('Offen','open'):pill('Beendet')}</div>`;
  h+=`<p class="meta">${esc(who(u.by))} · ${esc(ago(u.createdAt))}${u.endet?(offen?' · läuft bis '+esc(fdate(u.endet)):' · lief bis '+esc(fdate(u.endet))):''}${u.mehrfach?' · mehrere Antworten möglich':''}</p>`;
  if(offen&&(!mine||edit)){const sel=S.umfSel[u.id]||mine||[];
@@ -761,13 +763,14 @@ function vUmfragen(){const op=S.umfragen.filter(umfOffen),zu=S.umfragen.filter(u
  h+=op.length?op.map(umfrageCard).join(''):empty('Gerade läuft keine Umfrage.');
  if(zu.length)h+=`<h2 class="umfsect">Beendet</h2>`+zu.slice(0,n).map(umfrageCard).join('')+(zu.length>n?`<button type="button" class="btn sec block" data-act="umfmore">Ältere anzeigen</button>`:'');
  return h}
-function openUmfrageNeu(){openSheet({title:'Umfrage starten',submit:'Umfrage starten',body:`<label class="f"><span>Frage *</span><input name="q" id="u_q" required maxlength="140" autocomplete="off" placeholder="z. B. Wann passt euch der Team-Call?"></label>${[0,1,2,3,4,5,6,7].map(i=>`<label class="f"><span>Antwort ${i+1}${i<2?' *':' (optional)'}</span><input name="o${i}" id="u_o${i}" maxlength="80" autocomplete="off"${i<2?' required':''}></label>`).join('')}<label class="check" style="margin-top:14px"><input type="checkbox" name="m" id="u_m"><span>Mehrere Antworten erlaubt</span></label><label class="check" style="margin-top:10px"><input type="checkbox" name="r" id="u_r" checked><span>Ergebnis fürs Team sichtbar (nur Zahlen, ohne Namen)</span></label><label class="f"><span>Läuft bis (optional)</span><input type="date" name="e" id="u_e" min="${today()}"></label><p class="hint">Alle im Team bekommen eine Mitteilung. Du siehst, wer was gewählt hat – das steht auch bei der Umfrage.</p>`,
+function openUmfrageNeu(){openSheet({title:'Umfrage starten',submit:'Umfrage starten',body:`<label class="f"><span>Frage *</span><input name="q" id="u_q" required maxlength="140" autocomplete="off" placeholder="z. B. Wann passt euch der Team-Call?"></label><label class="check" style="margin:4px 0 8px"><input type="checkbox" name="i" id="u_i"><span>Ideen sammeln: Das Team schlägt selbst Antworten vor (bis 3 pro Person), danach startest du die Abstimmung</span></label>${[0,1,2,3,4,5,6,7].map(i=>`<label class="f"><span class="u_ol" data-n="${i+1}">Antwort ${i+1}${i<2?' *':' (optional)'}</span><input name="o${i}" id="u_o${i}" maxlength="80" autocomplete="off"${i<2?' required':''}></label>`).join('')}<label class="check" style="margin-top:14px"><input type="checkbox" name="m" id="u_m"><span>Mehrere Antworten erlaubt</span></label><label class="check" style="margin-top:10px"><input type="checkbox" name="r" id="u_r" checked><span>Ergebnis fürs Team sichtbar (nur Zahlen, ohne Namen)</span></label><label class="f"><span>Läuft bis (optional)</span><input type="date" name="e" id="u_e" min="${today()}"></label><p class="hint">Alle im Team bekommen eine Mitteilung. Du siehst, wer was gewählt hat – das steht auch bei der Umfrage.</p>`,
  onSubmit:async f=>{const E=f.elements,q=E.q.value.trim(),opts=[0,1,2,3,4,5,6,7].map(i=>E['o'+i].value.trim()).filter(Boolean);
   if(q.length<3){toast('Bitte eine Frage eingeben.');return false}
-  if(opts.length<2){toast('Bitte mindestens zwei Antworten eingeben.');return false}
+  const ideen=!!(E.i&&E.i.checked);if(!ideen&&opts.length<2){toast('Bitte mindestens zwei Antworten eingeben.');return false}
   if(new Set(opts.map(o=>o.toLowerCase())).size!==opts.length){toast('Zwei Antworten sind gleich.');return false}
-  await db.collection('umfragen').add({frage:q,optionen:opts,mehrfach:E.m.checked,ergebnisFuerAlle:E.r.checked,endet:E.e.value||null,offen:true,by:S.me,createdAt:now()});
-  await log('umfrage',`Umfrage «${q}» gestartet`);toast('Umfrage gestartet.')}})}
+  await db.collection('umfragen').add({frage:q,optionen:opts,mehrfach:ideen?false:E.m.checked,ergebnisFuerAlle:ideen?true:E.r.checked,endet:E.e.value||null,offen:true,by:S.me,createdAt:now(),...(ideen?{ideen:true}:{})});
+  await log('umfrage',`${ideen?'Ideen-Umfrage':'Umfrage'} «${q}» gestartet`);toast(ideen?'Ideen-Umfrage gestartet.':'Umfrage gestartet.')},
+ onOpen:f=>{const c=f.querySelector('#u_i');if(!c)return;const up=()=>{const on=c.checked;[0,1].forEach(i=>{const x=f.querySelector('#u_o'+i);if(x)x.required=!on});f.querySelectorAll('.u_ol').forEach(sp=>{const n=+sp.dataset.n;sp.textContent=on?'Startidee '+n+' (optional)':'Antwort '+n+(n<=2?' *':' (optional)')});['u_m','u_r'].forEach(id=>{const x=f.querySelector('#'+id);if(x){x.disabled=on;const l=x.closest('label');if(l)l.style.opacity=on?.45:''}})};c.addEventListener('change',up)}})}
 document.addEventListener('change',e=>{const f=e.target&&e.target.closest&&e.target.closest('form.umfv');if(!f)return;S.umfSel[f.dataset.umf]=[...f.querySelectorAll('input[name=w]:checked')].map(x=>+x.value)});
 document.addEventListener('submit',async e=>{const f=e.target&&e.target.closest&&e.target.closest('form.umfv');if(!f)return;e.preventDefault();
  const id=f.dataset.umf,u=S.umfragen.find(x=>x.id===id);if(!u||!db||!S.me)return;
@@ -1025,6 +1028,7 @@ async function regelnProvUpdate(){const t=String(S.rules.text||''),neu=t.replace
 /* ---------- Aktionen der neuen Bereiche ---------- */
 async function act3(k,id,a){
  if(/^chat/.test(k))return chatAct(k,id,a);
+ if(/^idee/.test(k))return ideenAct(k,id,a);
  if(k==='profil'){openProfil();return true}
  if(k==='ums'){const l=S.leads.find(x=>x.id===id);if(l)openUms(l);return true}
  if(/^(rollensave|rolleok|rollenein|rolleaus)$/.test(k))return rollenAct(k,id,a);
@@ -1386,6 +1390,43 @@ function openZielSet(){const z=S.teamziel||{},M=mkey(new Date()),cur=z.monat===M
  onSubmit:async f=>{const E=f.elements,n=Math.round(+E.z.value);if(!(n>0)){toast('Bitte ein Ziel angeben.');return false}const zz={monat:M,art:E.a.value,ziel:n,belohnung:E.b.value.trim(),by:S.me,updatedAt:now()};zz.stand=zielStand(zz);
   await db.doc('config/teamziel').set(zz);await log('ziel',`Team-Ziel ${mlabel(M)}: ${n} ${(ZIEL_ART[zz.art]||ZIEL_ART.abschluesse)[0]}${zz.belohnung?' – Belohnung: '+zz.belohnung:''}`);toast('Team-Ziel gespeichert.')}})}
 let zielAlt=null;function zielCheck(z){if(!z||!z.monat||!(+z.ziel>0)){zielAlt=null;return}const ok=(+z.stand||0)>=+z.ziel,key=z.monat+'_'+z.ziel;if(zielAlt&&zielAlt.key===key&&!zielAlt.ok&&ok)gameFx({kind:'rang',t:'Team-Ziel erreicht!',s:z.belohnung?'Belohnung: '+z.belohnung:'Stark gemacht, Team!',toast:'Team-Ziel erreicht!',ms:3800});zielAlt={key,ok}}
+
+/* ---------- Ideen-Umfrage: das Team schlägt selbst vor, danach Abstimmung ---------- */
+Object.assign(S,{ideen:{}});
+const IDEEN_MAX=3;
+const meineIdeen=id=>(S.ideen[id]||[]).filter(x=>x.by===S.me);
+function ideenKandidaten(u){const l=[...(u.optionen||[]).map(t=>({t,by:u.by,start:true})),...(S.ideen[u.id]||[]).slice().sort((a,b)=>String(a.at||'').localeCompare(String(b.at||''))).map(x=>({t:String(x.text||''),by:x.by,id:x.id}))];
+ const seen=new Set();return l.filter(x=>{const k=x.t.trim().toLowerCase();if(!k||seen.has(k))return false;seen.add(k);return true})}
+function ideenCard(u){const offen=umfOffen(u),alle=S.ideen[u.id]||[],meine=meineIdeen(u.id),k=ideenKandidaten(u);
+ let h=`<article class="card umf${offen?'':' zu'}"><div class="ch"><h2>${esc(u.frage)}</h2>${offen?pill('Ideen gesucht','open'):pill(u.abstimmung?'Abstimmung gestartet':'Beendet')}</div>`;
+ h+=`<p class="meta">${esc(who(u.by))} · ${esc(ago(u.createdAt))}${u.endet?(offen?' · Ideen bis '+esc(fdate(u.endet)):' · lief bis '+esc(fdate(u.endet))):''} · ${k.length} ${k.length===1?'Idee':'Ideen'}</p>`;
+ if(offen)h+=`<p class="hint" style="margin-top:0">Schlag bis zu ${IDEEN_MAX} eigene Ideen vor. Danach stimmt das Team über die besten ab.</p>`;
+ h+=k.length?`<div class="idl">${k.map(x=>`<div class="idi"><div><b>${esc(x.t)}</b><small>${esc(x.start?'Startidee von '+vorname(x.by):x.by===S.me?'deine Idee':'von '+vorname(x.by))}</small></div>${offen&&!x.start&&(x.by===S.me||S.admin)?`<button type="button" class="lnk danger" data-act="ideedel" data-id="${esc(u.id)}" data-i="${esc(x.id)}">Entfernen</button>`:''}</div>`).join('')}</div>`:`<p class="meta">Noch keine Ideen – mach den Anfang!</p>`;
+ if(offen&&meine.length<IDEEN_MAX)h+=`<div class="idadd"><input id="idee_${esc(u.id)}" data-keep maxlength="40" autocomplete="off" placeholder="Deine Idee (${meine.length+1} von ${IDEEN_MAX})" aria-label="Deine Idee"><button type="button" class="btn" data-act="ideeadd" data-id="${esc(u.id)}">Vorschlagen</button></div>`;
+ else if(offen)h+=`<p class="hint">Du hast ${IDEEN_MAX} Ideen eingereicht – danke!</p>`;
+ if(offen)h+=`<p class="hint">Alle im Team sehen die Ideen mit Vornamen.</p>`;
+ if(S.admin)h+=`<div class="row-btns">${!u.abstimmung&&k.length>=2?`<button type="button" class="btn" data-act="ideenvote" data-id="${esc(u.id)}">Abstimmung starten</button>`:''}${offen?`<button type="button" class="btn sec" data-act="umfclose" data-id="${esc(u.id)}">Sammeln beenden</button>`:`<button type="button" class="btn sec" data-act="umfopen" data-id="${esc(u.id)}">Wieder öffnen</button>`}<button type="button" class="btn sec danger" data-act="umfdel" data-id="${esc(u.id)}">Löschen</button></div>`;
+ return h+'</article>'}
+const ideenVoteFrage=f=>{const t=String(f||'').split(/\s[–-]\s/)[0].replace(/[?\s]+$/,'').trim();return (t&&t.length<=90?t+' – ':'')+'welche Ideen gefallen dir am besten?'};
+function openIdeenVote(u){const k=ideenKandidaten(u);
+ openSheet({title:'Abstimmung starten',submit:'Abstimmung starten',body:`<p class="shsub">Wähle 2 bis 8 Ideen. Das Team stimmt darüber ab und bekommt eine Mitteilung.</p><label class="f"><span>Frage *</span><input name="q" id="iv_q" required maxlength="140" autocomplete="off" value="${esc(ideenVoteFrage(u.frage))}"></label>
+ <div class="opts">${k.map((x,i)=>`<label class="opt"><input type="checkbox" name="k" value="${i}"${i<8?' checked':''}><span><b>${esc(x.t)}</b> <small class="meta">${esc(x.start?'Startidee':vorname(x.by))}</small></span></label>`).join('')}</div>
+ <label class="check" style="margin-top:14px"><input type="checkbox" name="m" id="iv_m" checked><span>Mehrere Antworten erlaubt</span></label><label class="f"><span>Läuft bis (optional)</span><input type="date" name="e" id="iv_e" min="${today()}"></label><p class="hint">Das Ergebnis sieht das Team als Zahlen, du siehst auch, wer was gewählt hat.</p>`,
+ onSubmit:async f=>{const E=f.elements,q=E.q.value.trim(),sel=[...f.querySelectorAll('input[name=k]:checked')].map(x=>k[+x.value].t.slice(0,80));
+  if(q.length<3){toast('Bitte eine Frage eingeben.');return false}if(sel.length<2||sel.length>8){toast('Bitte 2 bis 8 Ideen wählen.');return false}
+  await db.collection('umfragen').add({frage:q,optionen:sel,mehrfach:E.m.checked,ergebnisFuerAlle:true,endet:E.e.value||null,offen:true,by:S.me,createdAt:now(),ausIdeen:u.id});
+  await db.doc('umfragen/'+u.id).update({offen:false,beendetAm:now(),abstimmung:true});
+  await log('umfrage',`Abstimmung «${q}» gestartet`);toast('Abstimmung gestartet.')}})}
+async function ideenAct(k,id,a){const u=S.umfragen.find(x=>x.id===id);if(!u)return true;
+ if(k==='ideenvote'){if(S.admin)openIdeenVote(u);return true}
+ if(k==='ideeadd'){const inp=document.getElementById('idee_'+id),t=String(inp&&inp.value||'').replace(/\s+/g,' ').trim();
+  if(t.length<2){toast('Bitte eine Idee mit mindestens 2 Zeichen.');return true}if(!umfOffen(u)){toast('Das Sammeln ist schon beendet.');return true}
+  if(ideenKandidaten(u).some(x=>x.t.trim().toLowerCase()===t.toLowerCase())){toast('Diese Idee gibt es schon.');return true}
+  const belegt=new Set(meineIdeen(id).map(x=>x.id)),slot=[1,2,3].map(n=>S.me+'_'+n).find(s=>!belegt.has(s));if(!slot){toast('Du hast schon '+IDEEN_MAX+' Ideen.');return true}
+  a.disabled=true;try{await db.doc('umfragen/'+id+'/ideen/'+slot).set({by:S.me,text:t.slice(0,40),at:now()});const el=document.getElementById('idee_'+id);if(el){el.value='';el.defaultValue=''}toast('Danke für deine Idee!')}catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}return true}
+ if(k==='ideedel'){if(!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent='Wirklich? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return true}
+  a.disabled=true;try{await db.doc('umfragen/'+id+'/ideen/'+a.dataset.i).delete();toast('Entfernt.')}catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}return true}
+ return false}
 
 /* ---------- Chat: Team-Chat für alle und Nachrichten zu zweit ---------- */
 Object.assign(S,{teamchat:[],tcOk:false,direkt:[],dmMsgs:{},dmSub:null,chatGel:{},chatGelOk:false,chatGelPend:{},chatId:null,chatSel:null,chatDraft:{},chatStick:true,namesAus:{},namesDocs:null});

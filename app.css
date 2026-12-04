@@ -683,3 +683,14 @@ body.startlock main{padding-bottom:40px}
 .chat-at::-webkit-scrollbar{display:none}
 .chat-at button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:0 12px;min-height:32px;font-weight:600;font-size:13px}
 .chin .hint{margin:6px 0 0;font-size:12px}
+/* Ideen-Umfrage */
+.idl{display:flex;flex-direction:column;margin:8px 0 4px}
+.idi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.idi:first-child{border-top:0}
+.idi b{display:block;font-size:15.5px}
+.idi small{color:var(--mute);font-size:12.5px}
+.idadd{display:flex;gap:8px;margin-top:10px}
+.idadd input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.umf .ch{gap:10px}
+.umf .ch h2{flex:1;min-width:0}
+.umf .ch .pill{flex:0 0 auto;white-space:nowrap}
