@@ -1,0 +1,812 @@
+window.TeamApp=(()=>{
+const CFG=window.TEAM_CONFIG||{};
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const pday=s=>{const p=String(s||'').split('-').map(Number);return new Date(p[0]||2000,(p[1]||1)-1,p[2]||1)};
+const addDays=(s,n)=>{const d=pday(s);d.setDate(d.getDate()+n);return dstr(d)};
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const MONL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const MONS=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.'];
+const fdate=s=>{const d=pday(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MONS[d.getMonth()]};
+const relDay=s=>{const t=today();return s===t?'Heute':s===addDays(t,1)?'Morgen':s===addDays(t,-1)?'Gestern':fdate(s)};
+const ago=iso=>{if(!iso)return'';const d=new Date(iso),m=(Date.now()-d.getTime())/6e4;if(isNaN(m))return'';if(m<1)return'gerade eben';if(m<60)return'vor '+Math.round(m)+' Min.';if(m<720)return'vor '+Math.round(m/60)+' Std.';return relDay(dstr(d))+', '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const chf=n=>{n=Math.round((+n||0)*100)/100;const whole=n%1===0;const s=n.toLocaleString('de-CH',{minimumFractionDigits:whole?0:2,maximumFractionDigits:2});return whole?s+'.–':s};
+const now=()=>new Date().toISOString();
+const initials=n=>{const p=String(n||'').trim().split(/\s+/).filter(Boolean);return p.length?(p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase():''};
+const telHref=t=>String(t||'').replace(/[^\d+]/g,'');
+const P={
+home:'<path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4.5V15h-5v5.5H5A1.5 1.5 0 0 1 3.5 19z"/>',
+list:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
+news:'<path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2M8 9h4M8 13h4"/>',
+pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+coin:'<circle cx="12" cy="12" r="9"/><path d="M14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.5-2.6-1.4M12 6.5V8M12 16v1.5"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.8"/>',
+phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.2 14.2c2.7.4 4.8 2.7 4.8 5.8"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',
+chev:'<path d="M9 6l6 6-6 6"/>',left:'<path d="M15 6l-6 6 6 6"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+const LS={get(k,d){try{const v=localStorage.getItem('kteam.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kteam.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Zustand ---------- */
+const S={jfTouched:false,ready:false,err:'',me:null,admin:false,myName:'',names:{},members:[],email:'',jobs:[],leads:[],bew:{},news:[],events:[],priv:[],act:[],rules:null,firma:{},consent:{},view:'heute',jf:'mine',q:'',more:30,calY:0,calM:0,calSel:today(),lf:'aktiv',sperre:{},intern:{},pay:{},ziele:{},zieleAll:{},meinZiel:null,stats:[],leitfaden:null,abrM:'',pushState:'',pushPrefs:{},sq:'',seenBefore:''};
+{const d=new Date();S.calY=d.getFullYear();S.calM=d.getMonth()}
+let db=null,user=null,B=null;
+const LIMIT=10;
+const PAKET={'Start':490,'Business':890,'Business Plus':1390};
+const ABO={'Basis':39,'Plus':79,'Premium':149};
+const STL={'neu':'Neu','kontakt':'Kontaktiert','in Arbeit':'Kontaktiert','entwurf':'Entwurf geschickt','offerte':'Offerte geschickt','gewonnen':'Gewonnen','verloren':'Verloren'};
+const RES=[['interesse','Interesse – Rückruf gewünscht','Kunde möchte mehr wissen'],['infos','Infos per Mail gewünscht','Unterlagen schicken lassen'],['rueckruf','Rückruf vereinbart','Datum und Zeit festlegen'],['spaeter','Später nochmals anrufen','z. B. Chefin erst am Nachmittag da'],['nicht','Nicht erreicht','nach 3 Versuchen abgeschlossen'],['kein','Kein Interesse','wird nicht mehr angerufen'],['werbung','Keine Werbung gewünscht','Betrieb wird gesperrt'],['falsch','Nummer falsch / Betrieb gibt es nicht','']];
+const firm=()=>({name:(S.firma&&S.firma.name)||CFG.firma||'Team',tel:(S.firma&&S.firma.telefon)||CFG.telefon||'',chef:(S.firma&&S.firma.inhaber)||CFG.chef||'die Teamleitung'});
+const who=id=>!id?'–':id===S.me?'Du':(S.names[id]||'Teammitglied');
+const bewOf=l=>S.bew[l.id]||{status:'neu'};
+const prov=l=>{const b=bewOf(l);return b.status==='gewonnen'?{o:(+b.betrag||0)*.5,m:(+b.aboBetrag||0)*.25}:{o:0,m:0}};
+const sumProv=ls=>ls.reduce((a,l)=>{const p=prov(l);a.o+=p.o;a.m+=p.m;return a},{o:0,m:0});
+const rulesV=()=>(S.rules&&+S.rules.version)||0;
+const consented=()=>{if(!S.rules||!S.me||S.admin)return true;const c=S.consent[S.me]||{};return (c.version||0)>=rulesV()&&!!(c.quiz&&c.quiz.ok)};
+const wvKey=j=>j.wiedervorlage&&j.wiedervorlage.date?j.wiedervorlage.date+' '+(j.wiedervorlage.time||'00:00'):'9999';
+const myJobs=()=>S.jobs.filter(j=>j.status==='angenommen'&&S.me&&j.assignee===S.me).sort((a,b)=>wvKey(a).localeCompare(wvKey(b))||(a.prio||9)-(b.prio||9)||(a.nr||0)-(b.nr||0));
+const openJobs=()=>S.jobs.filter(j=>j.status==='offen').sort((a,b)=>(a.prio||9)-(b.prio||9)||(a.nr||0)-(b.nr||0));
+const doneJobs=()=>S.jobs.filter(j=>j.status==='erledigt'||j.status==='gesperrt').sort((a,b)=>String(b.doneAt||'').localeCompare(String(a.doneAt||'')));
+const myLeads=()=>S.leads.filter(l=>l.by===S.me).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+const privPath=()=>'data/users/'+S.me+'/privat/events';
+const allEvents=()=>[...S.events.map(e=>({...e,privat:false})),...S.priv.map(e=>({...e,privat:true}))];
+const evSort=(a,b)=>(a.date+' '+(a.time||'00:00')).localeCompare(b.date+' '+(b.time||'00:00'));
+const dayEvents=d=>allEvents().filter(e=>e.date===d).sort(evSort);
+const newsUnread=()=>{const s=LS.get('seenNews','');return S.news.filter(n=>String(n.createdAt||'')>s).length};
+const errMsg=e=>{const c=e&&e.code;return c==='not_granted'?'Dafür fehlt dir die Berechtigung. Frag '+firm().chef+'.':c==='unavailable'||c==='resource_exhausted'?'Gerade keine Verbindung. Bitte gleich nochmals versuchen.':'Das hat nicht geklappt. Bitte nochmals versuchen.'};
+const pill=(t,c='')=>`<span class="pill ${c}">${esc(t)}</span>`;
+const empty=(t,btn='')=>`<div class="empty"><p>${esc(t)}</p>${btn}</div>`;
+const banner=(t,label,x,kind='')=>`<div class="banner ${kind}"><p>${esc(t)}</p>${label?`<button class="btn sm" data-x="${esc(x)}">${esc(label)}</button>`:''}</div>`;
+const backTo=()=>`<button class="back" data-go="mehr">${ic('left')}Mehr</button>`;
+const endTime=e=>{if(!e.time)return'';const [h,m]=e.time.split(':').map(Number);const t=h*60+m+(+e.dauer||30);return pad(Math.floor(t/60)%24)+':'+pad(t%60)};
+
+/* ---------- Toast & Sheets ---------- */
+let tt=0;
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},3200)}
+let sheet=null;
+function openSheet({title,body,submit,onSubmit,onOpen}){closeSheet();const ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="shh"><h3>${esc(title)}</h3><button type="button" class="x" data-close aria-label="Schliessen">×</button></div><form id="shf">${body}${submit?`<div class="shb"><button class="btn block" type="submit">${esc(submit)}</button></div>`:''}</form></div>`;
+ document.body.appendChild(ov);document.body.classList.add('lock');
+ ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeSheet()});
+ const f=ov.querySelector('#shf');
+ f.addEventListener('submit',async e=>{e.preventDefault();if(!onSubmit)return;const b=f.querySelector('[type=submit]');if(b)b.disabled=true;let ok=true;try{ok=await onSubmit(f)}catch(err){console.error(err);toast(errMsg(err));ok=false}finally{if(b)b.disabled=false}if(ok!==false&&sheet&&sheet.ov===ov)closeSheet()});
+ sheet={ov};if(onOpen)onOpen(f)}
+function closeSheet(){if(sheet){sheet.ov.remove();sheet=null;document.body.classList.remove('lock')}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+async function log(typ,text){try{await db.collection('activity').add({typ,text,by:S.me,createdAt:now()})}catch(e){}}
+function copy(v){try{navigator.clipboard.writeText(v).then(()=>toast('Kopiert: '+v),()=>toast('Nummer: '+v))}catch(e){toast('Nummer: '+v)}}
+
+/* ---------- Kalender-Links ---------- */
+function evTimes(e){if(!e.time){return{all:true,s:e.date.replace(/-/g,''),n:addDays(e.date,1).replace(/-/g,'')}}const st=new Date(e.date+'T'+e.time+':00');const en=new Date(st.getTime()+(+e.dauer||30)*6e4);const f=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');return{all:false,s:f(st),n:f(en),si:st.toISOString(),ni:en.toISOString()}}
+const evDetails=e=>[e.notiz,'Eingetragen in der Team-App von '+firm().name].filter(Boolean).join('\n\n');
+function gcal(e){const t=evTimes(e);return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title||'Termin')+'&dates='+t.s+'/'+t.n+'&details='+encodeURIComponent(evDetails(e))+(e.ort?'&location='+encodeURIComponent(e.ort):'')}
+function outlook(e){const t=evTimes(e);return'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(e.title||'Termin')+'&startdt='+encodeURIComponent(t.all?e.date:t.si)+'&enddt='+encodeURIComponent(t.all?addDays(e.date,1):t.ni)+(t.all?'&allday=true':'')+'&body='+encodeURIComponent(evDetails(e))+(e.ort?'&location='+encodeURIComponent(e.ort):'')}
+
+/* ---------- Bausteine ---------- */
+function evRow(e){const tag=e.privat?'p':e.fuer==='admin'?'a':'';const sub=e.privat?'Nur für dich':e.fuer==='admin'?'Rückruf durch '+firm().chef:'Team'+(e.by?' · '+who(e.by):'');
+ return `<button type="button" class="ev" data-act="ev" data-id="${esc(e.id)}" data-p="${e.privat?1:0}"><span class="evt">${e.time?esc(e.time):'Ganzer'}${e.time?'':'<small>Tag</small>'}</span><span class="evb"><b><i class="tagp ${tag}"></i>${esc(e.title)}</b><small>${esc(sub)}</small></span></button>`}
+function phoneRow(t){return `<div class="phone"><a class="num" href="tel:${esc(telHref(t))}">${esc(t)}</a><button type="button" class="btn sec sm" data-act="copy" data-v="${esc(t)}">${ic('copy')}Kopieren</button></div>`}
+function newsItem(n,showNew){const isNew=showNew&&String(n.createdAt||'')>showNew;return `<article class="newsc"><h3>${esc(n.title)}${n.wichtig?pill('Wichtig','imp'):''}${isNew?pill('Neu','new'):''}</h3><div class="when">${esc(who(n.by))} · ${esc(ago(n.createdAt))}</div><p>${esc(n.text)}</p>${S.admin?`<div class="row-btns"><a class="btn sec sm" href="https://wa.me/?text=${esc(encodeURIComponent('*'+(n.title||'')+'*\n\n'+(n.text||'')+'\n\n– '+firm().name))}" target="_blank" rel="noopener noreferrer">${ic('send')}In WhatsApp teilen</a><button type="button" class="btn ghost sm danger" data-act="newsdel" data-id="${esc(n.id)}">Löschen</button></div>`:''}</article>`}
+function jobCard(j){
+ const mine=j.status==='angenommen'&&S.me&&j.assignee===S.me,st=j.status,closed=st==='erledigt'||st==='gesperrt';
+ const days=j.claimedAt?Math.floor((Date.now()-new Date(j.claimedAt).getTime())/864e5):0;
+ const p=st==='offen'?pill('Offen','open'):st==='angenommen'?(mine?pill('Bei dir','mine'):pill('Bei '+who(j.assignee))):st==='gesperrt'?pill('Gesperrt','lost'):pill('Erledigt');
+ let h=`<article class="card job${mine?' is-mine':''}"><div class="jh"><div><h3>${esc(j.betrieb)}</h3><p class="sub">${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</p></div>${p}</div>`;
+ if(!closed&&j.telefon&&(st==='offen'||mine||S.admin))h+=phoneRow(j.telefon);
+ if(S.admin&&!closed&&S.sperre[telNorm(j.telefon)])h+=`<p class="meta warn">Nummer steht auf der Sperrliste – nicht anrufen.</p>`;
+ if(mine&&j.wiedervorlage&&j.wiedervorlage.date){const late=j.wiedervorlage.date<=today();h+=`<p class="due${late?' now':''}">${ic('bell')}Nächster Anruf: ${esc(relDay(j.wiedervorlage.date))}${j.wiedervorlage.time?' · '+esc(j.wiedervorlage.time):''}</p>`}
+ if(st==='offen'||mine){if(j.angebot)h+=`<div class="offer"><span>Anbieten</span><p>${esc(j.angebot)}</p></div>`;if(j.argument)h+=`<p class="meta">Argument: ${esc(j.argument)}</p>`;h+=`<p class="meta">${esc([j.adresse,j.wann?'Beste Zeit: '+j.wann:''].filter(Boolean).join(' · '))}</p>`}
+ if(mine&&j.kontakt)h+=`<p class="meta">Ansprechperson: <b>${esc(j.kontakt)}</b></p>`;
+ if(!closed&&j.versuche)h+=`<p class="meta">${esc(j.versuche)}× nicht erreicht</p>`;
+ if(mine&&j.notiz)h+=`<p class="meta">Notiz: ${esc(j.notiz)}</p>`;
+ if(closed&&j.ergebnis)h+=`<p class="meta">Ergebnis: <b>${esc(j.ergebnis)}</b>${j.doneBy?' · '+esc(who(j.doneBy)):''}${j.doneAt?' · '+esc(ago(j.doneAt)):''}${j.notiz?'<br>'+esc(j.notiz):''}</p>`;
+ if(st==='angenommen'&&!mine&&days>=3)h+=`<p class="meta warn">Seit ${days} Tagen in Arbeit</p>`;
+ let b='';
+ if(st==='offen')b=`<button type="button" class="btn amber" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button><button type="button" class="btn sec" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button>`;
+ else if(mine)b=`<button type="button" class="btn" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button><button type="button" class="btn sec" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button><button type="button" class="btn sec" data-act="release" data-id="${esc(j.id)}">Zurückgeben</button>`;
+ else if(S.admin&&st==='angenommen')b=`<button type="button" class="btn sec" data-act="release" data-id="${esc(j.id)}">Freigeben</button>`;
+ else if(S.admin&&closed)b=`<button type="button" class="btn ghost sm" data-act="reopen" data-id="${esc(j.id)}">Wieder öffnen</button>`;
+ return h+(b?`<div class="row-btns">${b}</div>`:'')+'</article>'}
+function leadCard(l,admin){const b=bewOf(l),st=stOf(l),p=prov(l),it=admin?(S.intern[l.id]||{}):{};const pc=st==='gewonnen'?'won':st==='verloren'?'lost':st==='neu'?'open':'mine';
+ const nx=it.naechster&&it.naechster.text?it.naechster:null,late=nx&&nx.date&&nx.date<=today(),i=STUFEN.indexOf(st),next=i>=0&&i<3?STUFEN[i+1]:null,of=(it.offerten||[]).slice(-1)[0];
+ return `<article class="card job"><div class="jh"><div><h3>${esc(l.betrieb)}</h3><p class="sub">${esc([l.art,l.paket&&('Paket '+l.paket),l.abo&&('Abo '+l.abo)].filter(Boolean).join(' · '))}</p></div>${pill(STL[st]||'Neu',pc)}</div>${stepper(st)}
+ <p class="meta">${esc(who(l.by))} · ${esc(ago(l.createdAt))}</p>${l.kontakt||l.kontaktinfo?`<p class="meta">Kontakt: <b>${esc([l.kontakt,l.kontaktinfo].filter(Boolean).join(' · '))}</b></p>`:''}${l.rueckruf&&l.rueckruf.date?`<p class="meta">Rückruf gewünscht: <b>${esc(relDay(l.rueckruf.date))}${l.rueckruf.time?' · '+esc(l.rueckruf.time):''}</b></p>`:''}${l.notiz?`<p class="meta">${esc(l.notiz)}</p>`:''}${nx?`<p class="due${late?' now':''}">${ic('bell')}${esc(nx.text)}${nx.date?' · '+esc(relDay(nx.date)):''}</p>`:''}${of?`<p class="meta">Offerte ${esc(of.nr)} vom ${esc(fdate(of.datum))}: <b>${chf(of.einmalig)}</b>${of.monatlich?' + '+chf(of.monatlich)+'/Mt.':''}</p>`:''}${st==='gewonnen'?`<p class="meta">Provision: <b>${chf(p.o)}</b>${p.m?` + <b>${chf(p.m)} pro Monat</b>`:''}</p>`:''}
+ ${admin?`<div class="row-btns">${next?`<button type="button" class="btn sm" data-act="adv" data-id="${esc(l.id)}">→ ${esc(STL[next])}</button>`:''}<button type="button" class="btn sec sm" data-act="bew" data-id="${esc(l.id)}">Bearbeiten</button><button type="button" class="btn sec sm" data-act="offer" data-id="${esc(l.id)}">Offerte</button></div>`:''}</article>`}
+
+/* ---------- Ansichten ---------- */
+function vHeute(){
+ const d=new Date(),t=today(),hr=d.getHours(),gr=hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend',first=(S.myName||'').split(' ')[0];
+ const mine=myJobs(),evs=dayEvents(t),lim=new Date(Date.now()-7*864e5).toISOString();
+ const doneWk=S.jobs.filter(j=>S.me&&j.doneBy===S.me&&String(j.doneAt||'')>=lim).length;
+ let h=`<section class="hello"><p class="kick">${WDL[d.getDay()]}, ${d.getDate()}. ${MONL[d.getMonth()]}</p><h1>${esc(gr)}${first?', '+esc(first):''}</h1></section>`;
+ if(S.rules&&!consented())h+=banner('Bitte lies die Regeln und bestätige sie. Danach kannst du Aufträge annehmen.','Regeln lesen','go:regeln','warn');
+ {const ou=S.umfragen.filter(u=>umfOffen(u)&&!meineWahl(u.id));if(ou.length)h+=banner(ou.length>1?ou.length+' Umfragen warten auf deine Stimme.':'Neue Umfrage: «'+ou[0].frage+'»','Abstimmen','go:umfragen')}
+ if(S.admin){const nl=S.leads.filter(l=>bewOf(l).status==='neu').length,cb=S.events.filter(e=>e.fuer==='admin'&&e.date===t).length;if(nl||cb)h+=banner([nl?nl+(nl>1?' neue Meldungen':' neue Meldung'):'',cb?cb+(cb>1?' Rückrufe':' Rückruf')+' für dich heute':''].filter(Boolean).join(' · '),'Ansehen',nl?'go:melden':'go:kalender')}if(S.admin){const pn=S.members.filter(m=>m.status==='pending').length;if(pn)h+=banner(pn+(pn>1?' neue Anmeldungen warten':' neue Anmeldung wartet')+' auf deine Freigabe.','Ansehen','go:team','warn')}
+ h+=`<div class="kpis"><div class="kpi"><b>${mine.length}</b><span>Aufträge bei dir</span></div><div class="kpi"><b>${doneWk}</b><span>Abgeschlossen in 7 Tagen</span></div><div class="kpi"><b>${chf(sumProv(myLeads()).o)}</b><span>Deine Provision</span></div></div>`;
+ const due=mine.filter(j=>j.wiedervorlage&&j.wiedervorlage.date&&j.wiedervorlage.date<=t&&!evs.some(e=>e.jobId===j.id));
+ const todayList=evs.map(evRow).join('')+due.map(j=>`<button type="button" class="ev" data-go="auftraege" data-jf="mine"><span class="evt">${esc(j.wiedervorlage.time||'–')}</span><span class="evb"><b><i class="tagp p"></i>Anrufen: ${esc(j.betrieb)}</b><small>${esc(j.telefon||'')}${j.wiedervorlage.date<t?' · überfällig seit '+esc(fdate(j.wiedervorlage.date)):''}</small></span></button>`).join('');
+ h+=`<div class="g2"><section class="card"><div class="ch"><h2>Heute</h2><button type="button" class="lnk" data-go="kalender">Kalender</button></div>${todayList||empty('Heute stehen keine Termine an.',`<button type="button" class="btn sec sm" data-act="newevent">Termin eintragen</button>`)}</section>`;
+ h+=`<section class="card"><div class="ch"><h2>Deine Aufträge</h2><button type="button" class="lnk" data-go="auftraege" data-jf="mine">Alle</button></div>${mine.length?mine.slice(0,4).map(j=>`<div class="mini"><div><b>${esc(j.betrieb)}</b><small>${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</small></div><a class="num sm" href="tel:${esc(telHref(j.telefon))}">${esc(j.telefon||'')}</a></div>`).join(''):empty('Du hast gerade keinen Auftrag.',`<button type="button" class="btn amber sm" data-go="auftraege" data-jf="offen">Auftrag annehmen</button>`)}</section></div>`;
+ h+=`<div class="qa"><button type="button" class="qbtn" data-act="newlead">${ic('plus')}<span>Kunde melden</span></button><button type="button" class="qbtn" data-act="newevent">${ic('cal')}<span>Termin eintragen</span></button><button type="button" class="qbtn" data-go="auftraege" data-jf="offen">${ic('list')}<span>Auftrag annehmen</span></button><button type="button" class="qbtn" data-go="regeln">${ic('shield')}<span>Regeln</span></button></div>`;
+ if(S.admin){const t2=today(),ds=S.leads.filter(l=>{const nx=(S.intern[l.id]||{}).naechster;return nx&&nx.text&&nx.date&&nx.date<=t2&&!['gewonnen','verloren'].includes(stOf(l))}).length;if(ds)h+=banner(ds+(ds>1?' Schritte in der Pipeline sind fällig.':' Schritt in der Pipeline ist fällig.'),'Ansehen','go:melden')}
+ h+=weekCard();
+ if(S.pushState==='off')h+=banner('Schalte die Mitteilungen ein, damit du keinen Rückruf verpasst.','Einrichten','go:push');else if(S.pushState==='install')h+=banner('Leg die App auf den Home-Bildschirm. Dann kannst du Mitteilungen einschalten.','Anleitung','go:handy');
+ const seen=LS.get('seenNews','');
+ h+=`<section class="card"><div class="ch"><h2>Neuigkeiten</h2><button type="button" class="lnk" data-go="news">Alle</button></div>${S.news.length?S.news.slice(0,2).map(n=>newsItem(n,seen||'0')).join(''):empty('Noch keine Neuigkeiten.')}</section>`;
+ return h}
+
+function vJobs(){
+ if(S.jf==='mine'&&!S.jfTouched&&!myJobs().length)S.jf='offen';
+ const q=S.q.trim().toLowerCase();
+ const cnt={mine:myJobs().length,offen:openJobs().length,erledigt:doneJobs().length,alle:S.jobs.length};
+ let L=S.jf==='mine'?myJobs():S.jf==='offen'?openJobs():S.jf==='erledigt'?doneJobs():S.jobs.slice().sort((a,b)=>(a.nr||0)-(b.nr||0));
+ if(q)L=L.filter(j=>[j.betrieb,j.ort,j.branche,j.adresse,j.telefon].join(' ').toLowerCase().includes(q));
+ let h=`<div class="ph"><div><h1>Aufträge</h1><p>Annehmen, anrufen, Ergebnis eintragen. Höchstens ${LIMIT} gleichzeitig.</p></div>${S.admin?`<button type="button" class="btn sec" data-act="newjob">${ic('plus')}Auftrag erfassen</button>`:''}</div>`;
+ h+=`<div class="search">${ic('search')}<input type="search" id="jq" value="${esc(S.q)}" placeholder="Betrieb, Ort oder Branche suchen" autocomplete="off" enterkeyhint="search" aria-label="Aufträge durchsuchen"></div>`;
+ h+=`<div class="chips" role="tablist">${[['mine','Bei mir'],['offen','Offen'],['erledigt','Erledigt'],['alle','Alle']].map(([k,t])=>`<button type="button" class="chip" data-jf="${k}" aria-pressed="${S.jf===k}">${t}<i>${cnt[k]}</i></button>`).join('')}</div>`;
+ if(S.admin&&!S.jobs.length)h+=`<div class="banner warn"><p>Noch keine Aufträge drin. Importiere die Anrufliste mit der Importdatei.</p><button type="button" class="btn sm" data-act="import">Importieren</button></div>`;
+ if(S.jf==='offen'&&S.rules&&!consented())h+=banner('Bevor du Aufträge annimmst: bitte die Regeln bestätigen.','Regeln lesen','go:regeln','warn');
+ if(!L.length)h+=empty(q?'Nichts gefunden.':S.jf==='mine'?'Du hast gerade keinen Auftrag. Unter «Offen» findest du neue.':S.jf==='offen'?'Gerade sind keine Aufträge offen.':'Hier ist noch nichts.',S.jf==='mine'&&!q?`<button type="button" class="btn amber sm" data-jf="offen">Offene Aufträge ansehen</button>`:'');
+ h+=L.slice(0,S.more).map(jobCard).join('');
+ if(L.length>S.more)h+=`<button type="button" class="btn sec more" data-act="more">Weitere ${Math.min(30,L.length-S.more)} anzeigen</button>`;
+ return h}
+
+function vKal(){
+ const y=S.calY,m=S.calM,t=today(),first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+dim)/7);
+ const by={};allEvents().forEach(e=>{(by[e.date]=by[e.date]||[]).push(e)});
+ let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<div class="wd">${w}</div>`).join('');
+ for(let i=0;i<rows*7;i++){const d=new Date(y,m,1-off+i),ds=dstr(d),ev=by[ds]||[];const cls=['d',d.getMonth()!==m?'out':'',ds===t?'today':'',ds===S.calSel?'sel':''].join(' ');
+  g+=`<button type="button" class="${cls}" data-day="${ds}" aria-label="${esc(fdate(ds))}${ev.length?', '+ev.length+' Termin'+(ev.length>1?'e':''):''}"><span>${d.getDate()}</span><span class="dots">${ev.slice(0,3).map(e=>`<i class="${e.privat?'p':e.fuer==='admin'?'a':''}"></i>`).join('')}</span></button>`}
+ const sel=dayEvents(S.calSel);
+ const up=allEvents().filter(e=>e.date>=t).sort(evSort).slice(0,8);
+ let h=`<div class="ph"><div><h1>Kalender</h1><p>Rückrufe, Termine und Team-Daten. Erinnerungen kommen über den Kalender deines Handys.</p></div><button type="button" class="btn" data-act="newevent">${ic('plus')}Termin</button></div>`;
+ h+=`<div class="g2 wide"><section class="card"><div class="calbar"><b>${MONL[m]} ${y}</b><div><button type="button" class="iconbtn" data-cal="-1" aria-label="Vorheriger Monat">${ic('left')}</button><button type="button" class="btn sec sm" data-cal="0">Heute</button><button type="button" class="iconbtn" data-cal="1" aria-label="Nächster Monat">${ic('chev')}</button></div></div><div class="cal">${g}</div>
+ <div class="ch" style="margin-top:16px"><h2>${esc(relDay(S.calSel))}${relDay(S.calSel)!==fdate(S.calSel)?' · '+esc(fdate(S.calSel)):''}</h2><button type="button" class="lnk" data-act="newevent" data-d="${esc(S.calSel)}">+ Termin</button></div>${sel.length?sel.map(evRow).join(''):`<p class="meta">Keine Termine an diesem Tag.</p>`}</section>
+ <section class="card"><div class="ch"><h2>Demnächst</h2></div>${up.length?up.map(e=>evRow({...e,title:e.title}).replace('<span class="evt">',`<span class="evt"><small>${esc(relDay(e.date))}</small>`)).join(''):empty('Keine kommenden Termine.')}<p class="hint"><span class="tagp" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand2);margin-right:6px"></span>Team <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin:0 6px 0 12px"></span>Nur für dich <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d92d20;margin:0 6px 0 12px"></span>Rückruf durch ${esc(firm().chef)}</p></section></div>`;
+ return h}
+
+function vMelden(){
+ const mine=myLeads();
+ let h=`<div class="ph"><div><h1>Melden</h1><p>Interesse, Infos-Wunsch oder Abschluss? Hier meldest du den Kunden – ${esc(firm().chef)} übernimmt ab da.</p></div></div>`;
+ h+=`<button type="button" class="btn block amber" data-act="newlead" style="margin-bottom:16px">${ic('plus')}Kunde melden</button>`;
+ if(S.admin){const all=S.leads.slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))),aktiv=l=>!['gewonnen','verloren'].includes(stOf(l));
+  const cnt=k=>k==='aktiv'?all.filter(aktiv).length:k==='alle'?all.length:all.filter(l=>stOf(l)===k).length;
+  const L=S.lf==='alle'?all:S.lf==='aktiv'?all.filter(aktiv):all.filter(l=>stOf(l)===S.lf);
+  const t=today(),due=all.filter(aktiv).map(l=>({l,nx:(S.intern[l.id]||{}).naechster})).filter(x=>x.nx&&x.nx.text&&x.nx.date&&x.nx.date<=t);
+  if(due.length)h+=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Fällige Schritte</h2>${pill(String(due.length),'new')}</div>${due.map(x=>`<div class="mini"><div><b>${esc(x.l.betrieb)}</b><small>${esc(x.nx.text)} · ${esc(relDay(x.nx.date))}</small></div><button type="button" class="btn sec sm" data-act="bew" data-id="${esc(x.l.id)}">Öffnen</button></div>`).join('')}</section>`;
+  h+=`<h2 style="margin:6px 0 10px">Pipeline</h2><div class="chips">${['aktiv','neu','kontakt','entwurf','offerte','gewonnen','verloren','alle'].map(k=>`<button type="button" class="chip" data-lf="${k}" aria-pressed="${S.lf===k}">${k==='aktiv'?'Offen':k==='alle'?'Alle':STL[k]}<i>${cnt(k)}</i></button>`).join('')}</div>${L.length?L.map(l=>leadCard(l,true)).join(''):empty('Keine Meldungen in dieser Ansicht.')}`;
+  h+=`<h2 style="margin:22px 0 10px">Deine eigenen Meldungen</h2>`}
+ else h+=`<h2 style="margin:6px 0 10px">Deine Meldungen</h2>`;
+ h+=mine.length?mine.map(l=>leadCard(l,false)).join(''):empty('Du hast noch nichts gemeldet.');
+ return h}
+function vMehr(){
+ const nu=newsUnread(),needR=S.rules&&!consented(),pend=S.admin?S.members.filter(m=>m.status==='pending').length:0;
+ const it=[['news','news','Neuigkeiten','Infos und Ankündigungen',nu],['rang','pulse','Rangliste','Wer diese Woche vorne liegt',0],['provision','coin','Provision','Dein Stand und wie gerechnet wird',0],['regeln','shield','Regeln & Kurzschulung','Was gilt – und was nie geht',needR?'!':0],['push','bell','Mitteilungen',S.pushState==='on'?'Eingeschaltet':'Erinnerungen und News aufs Handy',S.pushState==='off'?'!':0],['handy','phone','Aufs Handy','App auf den Startbildschirm, Termine in den Handy-Kalender',0],['umfragen','check','Umfragen','Abstimmen und Meinungen sammeln',offeneOhneStimme()],['aktivitaet','list','Aktivität','Wer hat was gemacht',0]];
+ if(S.admin)it.push(['team','team','Team & Zugänge','Anmeldungen freigeben, Team verwalten',pend],['abrechnung','coin','Abrechnung','Provision pro Monat, ausbezahlt, Excel-Export',0],['sperre','x','Sperrliste','Nummern, die nie mehr angerufen werden',0]);
+ let h=`<div class="ph"><div><h1>Mehr</h1></div></div><section class="card" style="margin-bottom:14px"><div class="menu">${it.map(([v,i,t,s,b])=>`<button type="button" class="mi" data-go="${v}"><span class="mic">${ic(i)}</span><span class="mt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${b?`<span class="pill new">${esc(b)}</span>`:''}${ic('chev','chev')}</button>`).join('')}${S.admin?`<button type="button" class="mi" data-act="settings"><span class="mic">${ic('gear')}</span><span class="mt"><b>Einstellungen</b><small>Firmendaten, Regeln, Gesprächshilfe, Ziele, Import</small></span>${ic('chev','chev')}</button>`:''}</div></section>`;
+ h+=`<section class="card"><div class="acct"><span class="fav">${esc(initials(S.myName)||'?')}</span><div class="acctt"><b>${esc(S.myName||'Teammitglied')}</b><small>${esc(S.email||'')}${S.admin?' · Admin':''}</small></div><button type="button" class="btn sec sm" data-act="logout">Abmelden</button></div></section>`;
+ h+=`<p class="foot">${esc(firm().name)} · Fragen? ${esc(firm().chef)}${firm().tel?', '+esc(firm().tel):''}</p>`;
+ return h}
+function vNews(){
+ const seen=S.seenBefore;setTimeout(()=>{if(S.news[0])LS.set('seenNews',String(S.news[0].createdAt||''));updateChrome()},300);
+ let h=backTo()+`<div class="ph"><div><h1>Neuigkeiten</h1><p>Wichtige News schickt ${esc(firm().chef)} zusätzlich per WhatsApp.</p></div>${S.admin?`<button type="button" class="btn" data-act="newnews">${ic('plus')}News schreiben</button>`:''}</div>`;
+ h+=`<section class="card">${S.news.length?S.news.map(n=>newsItem(n,seen||'0')).join(''):empty('Noch keine Neuigkeiten.')}</section>`;
+ return h}
+
+function vAkt(){
+ let h=backTo()+`<div class="ph"><div><h1>Aktivität</h1><p>Die letzten Schritte im Team.</p></div></div>`;
+ if(!S.act.length)return h+empty('Noch keine Aktivität.');
+ let last='',body='';
+ S.act.forEach(a=>{const d=a.createdAt?dstr(new Date(a.createdAt)):'';if(d!==last){body+=`<div class="day">${esc(d?relDay(d):'')}</div>`;last=d}const nm=who(a.by);body+=`<div class="fi"><span class="fav">${esc(a.by===S.me?initials(S.myName)||'DU':initials(S.names[a.by])||'?')}</span><div><p><b>${esc(nm)}</b> – ${esc(a.text)}</p><small>${esc(a.createdAt?pad(new Date(a.createdAt).getHours())+':'+pad(new Date(a.createdAt).getMinutes()):'')}</small></div></div>`});
+ return h+`<section class="card feed">${body}</section>`}
+
+function vProv(){
+ const ml=myLeads(),won=ml.filter(l=>bewOf(l).status==='gewonnen'),p=sumProv(ml);
+ let h=backTo()+`<div class="ph"><div><h1>Provision</h1><p>Zählt, sobald ${esc(firm().chef)} deine Meldung auf «Gewonnen» setzt.</p></div></div>`;
+ h+=`<div class="kpis"><div class="kpi"><b>${chf(p.o)}</b><span>Einmalig</span></div><div class="kpi"><b>${chf(p.m)}</b><span>Pro Monat aus Abos</span></div><div class="kpi"><b>${won.length}</b><span>Abschlüsse</span></div></div>`;
+ const cur=mkey(new Date()),months=[0,-1,-2,-3,-4,-5].map(n=>addM(cur,n)).map(M=>({M,r:(calcAbr(M)[S.me])||null,pay:S.pay[M+'_'+S.me]||null})).filter(x=>x.r||x.pay);
+ h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Pro Monat</h2>${months.length?months.map(x=>`<div class="mini"><div><b>${esc(mlabel(x.M))}</b><small>${x.r?x.r.items.map(i=>esc(i.betrieb)+' ('+esc(i.art)+')').join(' · '):''}</small></div><div style="text-align:right"><b>${chf(x.r?x.r.total:(x.pay&&x.pay.betrag)||0)}</b><small style="display:block;color:var(--mute);font-size:12.5px">${x.pay?'ausbezahlt '+esc(fdate(x.pay.bezahltAm)):'offen'}</small></div></div>`).join(''):`<p class="meta">Noch keine Provision. Die erste kommt mit dem ersten Abschluss!</p>`}</section>`;
+ h+=`<div class="g2"><section class="card"><h2>So wird gerechnet</h2><p class="meta" style="margin-bottom:8px"><b>50 %</b> auf Verkäufe (Website, Google-Profil, Flyer …), im Monat des Abschlusses<br><b>25 %</b> auf Abos wie die Website-Betreuung, für jeden Monat, in dem das Abo läuft. 75 % bleiben bei ${esc(firm().name)} für Verwaltung und Bau.</p><div class="scroll"><table><thead><tr><th>Beispiel</th><th class="r">Kunde zahlt</th><th class="r">Du</th></tr></thead><tbody><tr><td>Website Start</td><td class="r">490.–</td><td class="r">245.–</td></tr><tr><td>Website Business</td><td class="r">890.–</td><td class="r">445.–</td></tr><tr><td>Website Business Plus</td><td class="r">1’390.–</td><td class="r">695.–</td></tr><tr><td>Betreuung Basis</td><td class="r">39.–/Mt.</td><td class="r">9.75/Mt.</td></tr><tr><td>Betreuung Plus</td><td class="r">79.–/Mt.</td><td class="r">19.75/Mt.</td></tr><tr><td>Betreuung Premium</td><td class="r">149.–/Mt.</td><td class="r">37.25/Mt.</td></tr></tbody></table></div></section>
+ <section class="card"><h2>Deine Abschlüsse</h2>${won.length?won.map(l=>{const q=prov(l);return `<div class="mini"><div><b>${esc(l.betrieb)}</b><small>${esc([l.paket,l.abo&&('Abo '+l.abo)].filter(Boolean).join(' · '))}</small></div><b style="white-space:nowrap">${chf(q.o)}${q.m?' + '+chf(q.m)+'/Mt.':''}</b></div>`}).join(''):empty('Noch keine Abschlüsse – das kommt!')}</section></div>`;
+ if(S.admin)h+=`<div class="row-btns"><button type="button" class="btn sec" data-go="abrechnung">Zur Abrechnung fürs ganze Team</button></div>`;
+ return h}
+function rulesHTML(t){let h='',open=false;const close=()=>{if(open){h+='</ul>';open=false}};
+ String(t||'').split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l){close();return}if(l.startsWith('# ')){close();h+=`<h3>${esc(l.slice(2))}</h3>`;return}const no=l.startsWith('! ');if(no||l.startsWith('- ')){if(!open){h+='<ul class="rl">';open=true}h+=`<li class="${no?'no':'ok'}">${ic(no?'x':'check')}<span>${esc(l.slice(2))}</span></li>`;return}close();h+=`<p>${esc(l)}</p>`});close();return h}
+function vRegeln(){
+ let h=backTo()+`<div class="ph"><div><h1>Regeln</h1><p>Für alle im Team. Wer Aufträge annimmt, hält sich daran.</p></div>${S.admin?`<button type="button" class="btn sec" data-act="rulesedit">Regeln bearbeiten</button>`:''}</div>`;
+ if(!S.rules||!S.rules.text)return h+empty('Die Regeln werden gerade erstellt.');
+ const c=S.me&&S.consent[S.me],q=c&&c.quiz&&c.quiz.ok;
+ let box;
+ if(S.admin&&!c)box=`<div class="okline">${ic('check')}Als Admin musst du die Regeln nicht bestätigen.</div>`;
+ else if(consented()&&c)box=`<div class="okline">${ic('check')}Bestätigt am ${esc(fdate(dstr(new Date(c.at))))}${q?' · Kurzschulung bestanden':''}.</div>`;
+ else box=`<div class="consent"><p style="margin:0">Lies die Regeln unten. Danach beantwortest du 5 kurze Fragen – dann kannst du Aufträge annehmen.</p><label class="check"><input type="checkbox" id="cons_ck"><span>Ich habe die Regeln gelesen und halte mich daran.</span></label><button type="button" class="btn block" data-act="quiz">Weiter zur Kurzschulung</button></div>`;
+ h+=`<section class="card" style="margin-bottom:14px">${box}<p class="hint">Version ${esc(rulesV())}${S.rules.updatedAt?' · Stand '+esc(fdate(dstr(new Date(S.rules.updatedAt)))):''}</p></section>`;
+ h+=`<section class="card rules">${rulesHTML(S.rules.text)}</section>`;
+ return h}
+function vHandy(){
+ return backTo()+`<div class="ph"><div><h1>Aufs Handy</h1><p>So liegt die App wie jede andere App auf deinem Startbildschirm.</p></div></div>
+ <div class="g2"><section class="card"><h2>iPhone</h2><ol class="steps"><li>Den Link zur App in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben).</li><li><b>«Zum Home-Bildschirm»</b> wählen, dann <b>«Hinzufügen»</b>.</li><li>Die App ab jetzt über das neue Symbol öffnen und einmal anmelden.</li></ol></section>
+ <section class="card"><h2>Android</h2><ol class="steps"><li>Den Link in <b>Chrome</b> öffnen.</li><li>Oben rechts auf <b>⋮</b> tippen.</li><li><b>«App installieren»</b> oder <b>«Zum Startbildschirm hinzufügen»</b> wählen.</li><li>Die App über das neue Symbol öffnen und einmal anmelden.</li></ol></section></div>
+ <section class="card" style="margin-bottom:14px"><h2>Erinnerungen</h2><p class="meta">So verpasst du keinen Rückruf:</p><ul class="rl"><li class="ok">${ic('check')}<span><b>Termine und Rückrufe:</b> Im Termin auf «In Google Kalender übernehmen» tippen. Dein Handy-Kalender erinnert dich dann vorher.</span></li><li class="ok">${ic('check')}<span><b>iPhone mit Apple-Kalender:</b> In den iPhone-Einstellungen unter Kalender → Accounts dein Google-Konto hinzufügen. Dann erscheinen die Termine auch im Apple-Kalender.</span></li><li class="ok">${ic('check')}<span><b>Outlook statt Google?</b> Den Knopf «In Outlook-Kalender übernehmen» nehmen.</span></li><li class="ok">${ic('check')}<span><b>News:</b> Wichtiges schickt ${esc(firm().chef)} zusätzlich per WhatsApp.</span></li><li class="ok">${ic('check')}<span><b>Jeden Morgen kurz öffnen:</b> Unter «Heute» siehst du alle Rückrufe und Termine des Tages.</span></li></ul></section>
+ <section class="card"><h2>Gut zu wissen</h2><ul class="rl"><li class="ok">${ic('check')}<span>Du meldest dich mit deiner E-Mail und deinem Passwort an. Passwort vergessen? Auf der Anmeldeseite auf «Passwort vergessen?» tippen.</span></li><li class="ok">${ic('check')}<span>Funktioniert auf iPhone, Android und am Computer.</span></li><li class="ok">${ic('check')}<span>Auf fremden Geräten nach der Arbeit abmelden: Mehr → Abmelden.</span></li></ul></section>`}
+function memberStats(id){const c=S.consent[id],lj=S.leads.filter(l=>l.by===id),lim=new Date(Date.now()-7*864e5).toISOString();return{ok:!!c&&(+c.version||0)>=rulesV(),quiz:!!(c&&c.quiz&&c.quiz.ok),bei:S.jobs.filter(j=>j.status==='angenommen'&&j.assignee===id).length,done:S.jobs.filter(j=>j.doneBy===id&&String(j.doneAt||'')>=lim).length,leads:lj.length,won:lj.filter(l=>bewOf(l).status==='gewonnen').length,p:sumProv(lj)}}
+function vTeam(){
+ if(!S.admin)return backTo()+empty('Nur für Admins.');
+ const pend=S.members.filter(m=>m.status==='pending').sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+ const actv=S.members.filter(m=>m.status==='active').map(m=>({...m,st:memberStats(m.id)})).sort((a,b)=>b.st.leads-a.st.leads||String(a.name||'').localeCompare(String(b.name||'')));
+ const blk=S.members.filter(m=>m.status==='blocked');
+ const stale=S.jobs.filter(j=>j.status==='angenommen'&&j.claimedAt&&Date.now()-new Date(j.claimedAt).getTime()>3*864e5);
+ let h=backTo()+`<div class="ph"><div><h1>Team & Zugänge</h1><p>Nur für Admins sichtbar. Neue Konten sehen erst nach deiner Freigabe etwas.</p></div></div>`;
+ h+=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Neue Anmeldungen</h2>${pend.length?pill(pend.length+' offen','new'):''}</div>${pend.length?pend.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'Ohne Namen')}</b><small>${esc(m.email||'')} · ${esc(ago(m.createdAt))}</small></div><div class="row-btns"><button type="button" class="btn sm" data-act="approve" data-id="${esc(m.id)}">Freigeben</button><button type="button" class="btn sec sm danger" data-act="reject" data-id="${esc(m.id)}">Ablehnen</button></div></div>`).join(''):`<p class="meta">Keine offenen Anmeldungen. Schick deinen Leuten den Link zur App – sie erstellen dort selbst ein Konto, und du gibst es hier frei.</p>`}</section>`;
+ h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Team</h2><div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Regeln</th><th class="r">In Arbeit</th><th class="r">Erledigt 7 T.</th><th class="r">Meldungen</th><th class="r">Gewonnen</th><th class="r">Provision</th><th></th></tr></thead><tbody>${actv.length?actv.map(m=>{const r=m.st;return `<tr><td class="nm" data-l="Person">${esc(m.name||'')}${m.role==='admin'?' '+pill('Admin','mine'):''}</td><td data-l="Regeln">${r.ok&&r.quiz?pill('bestanden','won'):m.role==='admin'?'–':r.ok?pill('Quiz fehlt','open'):pill('fehlt','lost')}</td><td class="r" data-l="In Arbeit">${r.bei}</td><td class="r" data-l="Erledigt 7 T.">${r.done}</td><td class="r" data-l="Meldungen">${r.leads}</td><td class="r" data-l="Gewonnen">${r.won}</td><td class="r" data-l="Provision">${chf(r.p.o)}${r.p.m?' + '+chf(r.p.m)+'/Mt.':''}</td><td class="r" data-l=""><button type="button" class="btn sec sm" data-act="member" data-id="${esc(m.id)}">Verwalten</button></td></tr>`}).join(''):'<tr><td colspan="8">Noch niemand freigegeben.</td></tr>'}</tbody></table></div></section>`;
+ if(blk.length)h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Gesperrt</h2>${blk.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'')}</b><small>${esc(m.email||'')}</small></div><button type="button" class="btn sec sm" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button></div>`).join('')}</section>`;
+ h+=`<h2 style="margin:6px 0 10px">Seit über 3 Tagen in Arbeit</h2>${stale.length?stale.map(jobCard).join(''):empty('Alles im grünen Bereich.')}`;
+ return h}
+const VIEWS={heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen};
+const TAB_OF={news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr'};
+
+/* ---------- Formulare ---------- */
+function openResult(j){
+ const opts=RES.map(([k,t,s],i)=>`<label class="opt"><input type="radio" name="r" value="${k}"${i===0?' required':''}><span><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</span></label>`).join('');
+ openSheet({title:'Ergebnis eintragen',submit:'Speichern',body:`<p class="shsub">${esc(j.betrieb)} · ${esc(j.telefon||'')}</p><div class="opts" role="radiogroup" aria-label="Ergebnis">${opts}</div>
+ <div id="r_dt" class="f2" hidden><label class="f"><span>Datum</span><input type="date" name="d" id="r_d" min="${today()}"></label><label class="f"><span>Uhrzeit</span><input type="time" name="t" id="r_t" step="300"></label></div>
+ <label class="f"><span>Ansprechperson (falls bekannt)</span><input name="kontakt" id="r_k" autocomplete="off" value="${esc(j.kontakt||'')}"></label>
+ <label class="f"><span>Notiz</span><textarea name="notiz" id="r_n" placeholder="z. B. Chefin ist ab 14 Uhr da">${esc(j.notiz||'')}</textarea></label>`,
+ onOpen:f=>f.addEventListener('change',()=>{const v=f.elements.r.value,show=v==='rueckruf'||v==='spaeter';f.querySelector('#r_dt').hidden=!show;f.elements.d.required=show}),
+ onSubmit:async f=>{
+  const E=f.elements,r=E.r.value;if(!r){toast('Bitte ein Ergebnis wählen.');return false}bumpStat('anrufe');
+  const label=(RES.find(x=>x[0]===r)||[])[1]||r,kontakt=E.kontakt.value.trim(),notiz=E.notiz.value.trim(),ref=db.doc('jobs/'+j.id),base={ergebnis:label,notiz,kontakt,updatedAt:now()};
+  if(r==='rueckruf'||r==='spaeter'){const d=E.d.value,t=E.t.value;if(!d){toast('Bitte ein Datum wählen.');return false}
+   await ref.update({...base,wiedervorlage:{date:d,time:t}});
+   const ev={title:(r==='rueckruf'?'Rückruf: ':'Nochmals anrufen: ')+j.betrieb,date:d,time:t,dauer:15,ort:'',notiz:[j.telefon,kontakt&&'Ansprechperson: '+kontakt,notiz].filter(Boolean).join(' · '),jobId:j.id,by:S.me,createdAt:now()};
+   const er=await db.collection(privPath()).add(ev);
+   await log('wv',`«${j.betrieb}»: ${label} – ${fdate(d)}${t?' '+t:''}`);
+   closeSheet();openEvent({...ev,id:er.id,privat:true},true);return false}
+  if(r==='nicht'){const v=(+j.versuche||0)+1;if(v>=3){await ref.update({...base,ergebnis:'Nicht erreicht (3 Versuche)',versuche:v,status:'erledigt',doneBy:S.me,doneAt:now(),wiedervorlage:null});await log('done',`«${j.betrieb}»: 3× nicht erreicht, abgeschlossen`);toast('3 Versuche – der Auftrag ist abgeschlossen.')}else{await ref.update({...base,versuche:v});await log('try',`«${j.betrieb}»: nicht erreicht (${v}. Versuch)`);toast(`Notiert: ${v}. Versuch. Probier es später nochmals.`)}return}
+  const status=(r==='kein'||r==='werbung')?'gesperrt':'erledigt';if(status==='gesperrt')addSperre(j,label);
+  await ref.update({...base,status,doneBy:S.me,doneAt:now(),wiedervorlage:null});
+  await log('done',`«${j.betrieb}»: ${label}`);
+  if(r==='interesse'||r==='infos'){closeSheet();openLead({betrieb:j.betrieb,kontakt,telefon:j.telefon,jobId:j.id,art:r==='infos'?'Infos per Mail':'Interesse',notiz});toast('Super! Jetzt noch kurz den Kunden melden.');return false}
+  toast(status==='gesperrt'?'Abgeschlossen. Der Betrieb wird nicht mehr angerufen.':'Abgeschlossen.')}})}
+
+function openLead(p={}){
+ const names=[...new Set([...myJobs(),...S.jobs.filter(j=>S.me&&j.doneBy===S.me)].map(j=>j.betrieb).filter(Boolean))];
+ const sel=(v,x)=>v===x?' selected':'';
+ openSheet({title:'Kunde melden',submit:'Meldung abgeben',body:`<label class="f"><span>Betrieb *</span><input name="betrieb" id="l_b" required list="l_dl" autocomplete="off" value="${esc(p.betrieb||'')}"><datalist id="l_dl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+ <div class="f2"><label class="f"><span>Ansprechperson</span><input name="kontakt" id="l_k" autocomplete="off" value="${esc(p.kontakt||'')}"></label><label class="f"><span>Telefon oder E-Mail</span><input name="info" id="l_i" autocomplete="off" value="${esc(p.telefon||'')}"></label></div>
+ <label class="f"><span>Was ist passiert? *</span><select name="art" id="l_a"><option value="Interesse"${sel(p.art,'Interesse')}>Interesse – bitte zurückrufen</option><option value="Infos per Mail"${sel(p.art,'Infos per Mail')}>Infos per Mail schicken</option><option value="Abschluss"${sel(p.art,'Abschluss')}>Abschluss – Kunde hat zugesagt</option></select></label>
+ <div class="f2"><label class="f"><span>Website-Paket</span><select name="paket" id="l_p"><option value="">noch offen</option><option value="Start">Start · 490.–</option><option value="Business">Business · 890.–</option><option value="Business Plus">Business Plus · 1’390.–</option><option value="Anderes">Anderes</option></select></label><label class="f"><span>Betreuungs-Abo</span><select name="abo" id="l_ab"><option value="">keins / offen</option><option value="Basis">Basis · 39.–/Mt.</option><option value="Plus">Plus · 79.–/Mt.</option><option value="Premium">Premium · 149.–/Mt.</option></select></label></div>
+ <p class="lbl">Wunschtermin für den Rückruf (optional)</p><div class="f2"><label class="f" style="margin-top:0"><span>Datum</span><input type="date" name="d" id="l_d" min="${today()}"></label><label class="f" style="margin-top:0"><span>Uhrzeit</span><input type="time" name="t" id="l_t" step="300"></label></div>
+ <label class="f"><span>Notiz</span><textarea name="notiz" id="l_n" placeholder="Was wünscht der Kunde? Wann ist er erreichbar?">${esc(p.notiz||'')}</textarea></label><input type="hidden" name="jobId" value="${esc(p.jobId||'')}">`,
+ onSubmit:async f=>{const E=f.elements,d=E.d.value,t=E.t.value;
+  const lead={betrieb:E.betrieb.value.trim(),kontakt:E.kontakt.value.trim(),kontaktinfo:E.info.value.trim(),art:E.art.value,paket:E.paket.value,abo:E.abo.value,rueckruf:d?{date:d,time:t}:null,notiz:E.notiz.value.trim(),jobId:E.jobId.value||null,by:S.me,createdAt:now()};
+  if(!lead.betrieb){toast('Bitte den Betrieb angeben.');return false}
+  const ref=await db.collection('leads').add(lead);bumpStat('meldungen');
+  if(d)await db.collection('events').add({title:'Rückruf: '+lead.betrieb,date:d,time:t,dauer:15,fuer:'admin',ort:'',notiz:[lead.kontakt,lead.kontaktinfo,lead.notiz].filter(Boolean).join(' · '),leadId:ref.id,by:S.me,createdAt:now()});
+  await log('lead',`${lead.art==='Abschluss'?'Abschluss':lead.art==='Infos per Mail'?'Infos-Wunsch':'Interesse'} gemeldet: «${lead.betrieb}»`);
+  toast('Gemeldet. '+firm().chef+' übernimmt ab hier.')}})}
+
+function openBew(l){const b=bewOf(l),it=S.intern[l.id]||{},st=stOf(l),dE=b.betrag!=null?b.betrag:(PAKET[l.paket]||0),dM=b.aboBetrag!=null?b.aboBetrag:(ABO[l.abo]||0),nx=it.naechster||{};
+ openSheet({title:'Meldung bearbeiten',submit:'Speichern',body:`<p class="shsub">${esc(l.betrieb)} · gemeldet von ${esc(who(l.by))}</p>
+ <p class="lbl" style="margin-top:6px">Stufe</p><div class="opts two">${STUFEN.map(k=>`<label class="opt"><input type="radio" name="st" value="${k}"${k===st?' checked':''}><span><b>${esc(STL[k])}</b></span></label>`).join('')}</div>
+ <p class="lbl">Nächster Schritt</p><div class="f2"><label class="f" style="margin-top:0"><span>Was</span><input name="nt" id="b_nt" value="${esc(nx.text||'')}" placeholder="z. B. Entwurf schicken"></label><label class="f" style="margin-top:0"><span>Bis wann</span><input type="date" name="nd" id="b_nd" value="${esc(nx.date||'')}"></label></div>
+ <div class="f2"><label class="f"><span>Einmalig (CHF)</span><input type="number" inputmode="decimal" min="0" step="0.05" name="e" id="b_e" value="${esc(dE)}"></label><label class="f"><span>Abo pro Monat (CHF)</span><input type="number" inputmode="decimal" min="0" step="0.05" name="m" id="b_m" value="${esc(dM)}"></label></div>
+ <div id="b_won"${st==='gewonnen'?'':' hidden'}><div class="f2"><label class="f"><span>Gewonnen am</span><input type="date" name="gw" id="b_gw" value="${esc(b.gewonnenAm||today())}"></label><label class="f"><span>Abo ab (Monat)</span><input type="month" name="as" id="b_as" value="${esc(b.aboStart||addM(mkey(new Date()),1))}"></label></div><label class="f"><span>Abo gekündigt per (leer = läuft)</span><input type="month" name="ae" id="b_ae" value="${esc(b.aboEnde||'')}"></label></div>
+ <p class="hint" id="b_h"></p><label class="f"><span>Interne Notiz (nur Admins)</span><textarea name="n" id="b_n">${esc(it.notiz||b.notiz||'')}</textarea></label>${(it.verlauf||[]).length?`<p class="hint">Verlauf: ${it.verlauf.slice(-6).map(v=>esc(STL[v.status]||v.status)+' '+esc(fdate(dstr(new Date(v.at))))).join(' → ')}</p>`:''}`,
+ onOpen:f=>{const u=()=>{f.querySelector('#b_won').hidden=f.elements.st.value!=='gewonnen';f.querySelector('#b_h').textContent='Provision bei «Gewonnen»: '+chf((+f.elements.e.value||0)*.5)+' einmalig'+((+f.elements.m.value||0)?' + '+chf((+f.elements.m.value||0)*.25)+' pro Monat':'')};u();f.addEventListener('input',u);f.addEventListener('change',u)},
+ onSubmit:async f=>{const E=f.elements,ns=E.st.value||'neu',won=ns==='gewonnen',ym=/^\d{4}-\d{2}$/;
+  const as=E.as.value.trim(),ae=E.ae.value.trim();if((won&&as&&!ym.test(as))||(ae&&!ym.test(ae))){toast('Monat bitte als JJJJ-MM angeben, z. B. 2027-01.');return false}
+  await saveStage(l,ns,{betrag:+E.e.value||0,aboBetrag:+E.m.value||0,gewonnenAm:won?(E.gw.value||today()):(b.gewonnenAm||null),aboStart:won?(as||null):(b.aboStart||null),aboEnde:ae||null},{notiz:E.n.value.trim(),naechster:E.nt.value.trim()?{text:E.nt.value.trim(),date:E.nd.value||''}:null});toast('Gespeichert.')}})}
+function openNewEvent(date){
+ openSheet({title:'Termin eintragen',submit:'Termin speichern',body:`<label class="f"><span>Titel *</span><input name="title" id="e_t" required autocomplete="off" placeholder="z. B. Rückruf Coiffeur Rolly"></label>
+ <div class="f2"><label class="f"><span>Datum *</span><input type="date" name="d" id="e_d" required value="${esc(date||S.calSel||today())}"></label><label class="f"><span>Uhrzeit</span><input type="time" name="tm" id="e_tm" step="300"></label></div>
+ <div class="f2"><label class="f"><span>Dauer</span><select name="du" id="e_du"><option value="15">15 Min.</option><option value="30" selected>30 Min.</option><option value="60">1 Std.</option><option value="90">1,5 Std.</option><option value="120">2 Std.</option></select></label><label class="f"><span>Ort</span><input name="ort" id="e_o" autocomplete="off" placeholder="z. B. Telefon"></label></div>
+ <label class="f"><span>Notiz</span><textarea name="n" id="e_n"></textarea></label>
+ <p class="lbl">Wer sieht den Termin?</p><div class="opts two"><label class="opt"><input type="radio" name="vis" value="me" checked><span><b>Nur ich</b></span></label><label class="opt"><input type="radio" name="vis" value="team"><span><b>Ganzes Team</b></span></label></div><p class="hint">Ohne Uhrzeit wird es ein ganztägiger Termin.</p>`,
+ onSubmit:async f=>{const E=f.elements;if(!S.me){toast('Bitte zuerst anmelden.');return false}const team=E.vis.value==='team';
+  const ev={title:E.title.value.trim(),date:E.d.value,time:E.tm.value,dauer:+E.du.value||30,ort:E.ort.value.trim(),notiz:E.n.value.trim(),by:S.me,createdAt:now()};
+  if(!ev.title||!ev.date){toast('Bitte Titel und Datum angeben.');return false}
+  const r=await db.collection(team?'events':privPath()).add(ev);if(team)await log('event',`Termin «${ev.title}» am ${fdate(ev.date)} eingetragen`);
+  S.calSel=ev.date;{const d=pday(ev.date);S.calY=d.getFullYear();S.calM=d.getMonth()}
+  closeSheet();openEvent({...ev,id:r.id,privat:!team},true);return false}})}
+
+function openEvent(e,fresh){
+ const canDel=e.privat||e.by===S.me||S.admin;const tm=e.time?e.time+' – '+endTime(e):'ganztägig';
+ openSheet({title:e.title||'Termin',body:`${fresh?'<p class="okmsg">Gespeichert. Damit dich dein Handy erinnert: unten in deinen Kalender übernehmen.</p>':''}
+ <dl class="dl"><div><dt>Wann</dt><dd>${esc(relDay(e.date))}${relDay(e.date)!==fdate(e.date)?', '+esc(fdate(e.date)):''} · ${esc(tm)}</dd></div>${e.ort?`<div><dt>Ort</dt><dd>${esc(e.ort)}</dd></div>`:''}${e.notiz?`<div><dt>Notiz</dt><dd>${esc(e.notiz)}</dd></div>`:''}<div><dt>Sichtbar</dt><dd>${e.privat?'Nur für dich':e.fuer==='admin'?'Team · Rückruf durch '+esc(firm().chef):'Ganzes Team'}</dd></div>${!e.privat&&e.by?`<div><dt>Eingetragen</dt><dd>${esc(who(e.by))}</dd></div>`:''}</dl>
+ <div class="btnstack"><a class="btn block" href="${esc(gcal(e))}" target="_blank" rel="noopener noreferrer">${ic('cal')}In Google Kalender übernehmen</a><a class="btn sec block" href="${esc(outlook(e))}" target="_blank" rel="noopener noreferrer">In Outlook-Kalender übernehmen</a></div>
+ <p class="hint">Die Erinnerung kommt von der Kalender-App deines Handys – meist 10 bis 30 Minuten vorher, je nach deiner Einstellung.</p>
+ ${canDel?`<div class="btnstack"><button type="button" class="btn ghost danger block" data-act="evdel" data-id="${esc(e.id)}" data-p="${e.privat?1:0}">Termin löschen</button></div>`:''}`})}
+
+function openNews(){openSheet({title:'News schreiben',submit:'Veröffentlichen',body:`<label class="f"><span>Titel *</span><input name="t" id="n_t" required autocomplete="off"></label><label class="f"><span>Text *</span><textarea name="x" id="n_x" required style="min-height:140px"></textarea></label><label class="check" style="margin-top:14px"><input type="checkbox" name="w" id="n_w"><span>Als wichtig markieren</span></label><p class="hint">Nach dem Veröffentlichen kannst du die News mit einem Tipp in eure WhatsApp-Gruppe schicken.</p>`,
+ onSubmit:async f=>{const E=f.elements;await db.collection('news').add({title:E.t.value.trim(),text:E.x.value.trim(),wichtig:E.w.checked,by:S.me,createdAt:now()});await log('news',`News «${E.t.value.trim()}» veröffentlicht`);toast('Veröffentlicht.')}})}
+
+function openNewJob(){openSheet({title:'Auftrag erfassen',submit:'Auftrag erstellen',body:`<label class="f"><span>Betrieb *</span><input name="b" id="j_b" required autocomplete="off"></label><div class="f2"><label class="f"><span>Telefon</span><input name="t" id="j_t" type="tel" autocomplete="off"></label><label class="f"><span>Branche</span><input name="br" id="j_br" autocomplete="off"></label></div><div class="f2"><label class="f"><span>Adresse</span><input name="a" id="j_a" autocomplete="off"></label><label class="f"><span>PLZ und Ort</span><input name="o" id="j_o" autocomplete="off"></label></div><label class="f"><span>Was anbieten</span><textarea name="an" id="j_an"></textarea></label><label class="f"><span>Argument</span><input name="ar" id="j_ar" autocomplete="off"></label><div class="f2"><label class="f"><span>Beste Anrufzeit</span><input name="w" id="j_w" autocomplete="off" placeholder="z. B. vormittags"></label><label class="f"><span>Priorität</span><select name="p" id="j_p"><option value="1">1 – zuerst</option><option value="2">2</option><option value="3">3</option></select></label></div>`,
+ onSubmit:async f=>{const E=f.elements;if(S.sperre[telNorm(E.t.value)]){toast('Diese Nummer steht auf der Sperrliste – nicht erfassen.');return false}const nr=S.jobs.reduce((m,j)=>Math.max(m,+j.nr||0),0)+1;await db.collection('jobs').add({nr,prio:+E.p.value||1,betrieb:E.b.value.trim(),telefon:E.t.value.trim(),telNorm:telNorm(E.t.value),branche:E.br.value.trim(),adresse:E.a.value.trim(),ort:E.o.value.trim(),angebot:E.an.value.trim(),argument:E.ar.value.trim(),wann:E.w.value.trim(),status:'offen',assignee:null,createdAt:now()});await log('job',`Neuer Auftrag «${E.b.value.trim()}»`);toast('Auftrag erstellt.')}})}
+
+function openSettings(){const fm=firmFull();openSheet({title:'Einstellungen',submit:'Speichern',body:`<label class="f"><span>Firmenname</span><input name="n" id="s_n" required value="${esc(fm.name)}"></label><div class="f2"><label class="f"><span>Telefon</span><input name="t" id="s_t" value="${esc(fm.tel)}"></label><label class="f"><span>Ansprechperson (Vorname)</span><input name="c" id="s_c" value="${esc(fm.chef)}"></label></div>
+ <p class="lbl">Für Offerten</p><label class="f" style="margin-top:0"><span>Voller Name</span><input name="v" id="s_v" value="${esc(fm.voll)}" placeholder="Vorname Nachname"></label><div class="f2"><label class="f"><span>Adresse</span><input name="a" id="s_a" value="${esc(fm.adresse)}"></label><label class="f"><span>PLZ und Ort</span><input name="o" id="s_o" value="${esc(fm.ort)}"></label></div><div class="f2"><label class="f"><span>E-Mail</span><input name="e" id="s_e" type="email" value="${esc(fm.email)}"></label><label class="f"><span>Website</span><input name="w" id="s_w" value="${esc(fm.web)}"></label></div><label class="f"><span>Hinweis zur MWST (optional)</span><input name="mw" id="s_mw" value="${esc(fm.mwst)}" placeholder="z. B. Nicht mehrwertsteuerpflichtig."></label>
+ <p class="hint">Der Firmenname erscheint überall in der App. Ändert ihr ihn, reicht es, ihn hier anzupassen.</p><div class="btnstack"><button type="button" class="btn sec block" data-act="rulesedit">Regeln bearbeiten</button><button type="button" class="btn sec block" data-act="leitfaden">Gesprächshilfe bearbeiten</button><button type="button" class="btn sec block" data-act="ziele">Wochenziele festlegen</button><button type="button" class="btn sec block" data-act="import">Daten importieren</button></div>`,
+ onSubmit:async f=>{const E=f.elements;await db.doc('config/firma').set({name:E.n.value.trim(),telefon:E.t.value.trim(),inhaber:E.c.value.trim(),inhaberVoll:E.v.value.trim(),adresse:E.a.value.trim(),ort:E.o.value.trim(),email:E.e.value.trim(),web:E.w.value.trim(),mwst:E.mw.value.trim(),updatedAt:now()});toast('Gespeichert.')}})}
+function openRulesEdit(){openSheet({title:'Regeln bearbeiten',submit:'Regeln speichern',body:`<p class="hint" style="margin-top:0">Format: <b># Überschrift</b> · <b>- Regel</b> · <b>! No-Go</b> (wird rot). Leere Zeile trennt Abschnitte.</p><label class="f"><span>Text</span><textarea name="t" id="re_t" style="min-height:52vh;font-size:15px">${esc((S.rules&&S.rules.text)||'')}</textarea></label><label class="check" style="margin-top:14px"><input type="checkbox" name="re" id="re_re" checked><span>Alle müssen die neuen Regeln wieder bestätigen</span></label>`,
+ onSubmit:async f=>{const E=f.elements,v=rulesV()||0;await db.doc('config/regeln').set({text:E.t.value,version:E.re.checked||!v?v+1:v,updatedAt:now()});if(E.re.checked)await log('rules','Regeln aktualisiert – bitte neu bestätigen');toast('Regeln gespeichert.')}})}
+
+/* ---------- Team & Zugänge ---------- */
+function openMember(m){const st=memberStats(m.id),self=m.id===S.me;
+ openSheet({title:m.name||'Teammitglied',submit:'Namen speichern',body:`<p class="shsub">${esc(m.email||'')}</p><dl class="dl"><div><dt>Status</dt><dd>${m.status==='active'?'Freigegeben':m.status==='blocked'?'Gesperrt':'Wartet auf Freigabe'}${m.role==='admin'?' · Admin':''}</dd></div><div><dt>Dabei seit</dt><dd>${esc(m.createdAt?fdate(dstr(new Date(m.createdAt))):'–')}</dd></div><div><dt>Regeln</dt><dd>${st.ok&&st.quiz?'bestätigt, Kurzschulung bestanden':st.ok?'bestätigt, Kurzschulung fehlt':'noch nicht bestätigt'}</dd></div><div><dt>In Arbeit</dt><dd>${st.bei} ${st.bei===1?'Auftrag':'Aufträge'}</dd></div><div><dt>Meldungen</dt><dd>${st.leads}, davon ${st.won} gewonnen</dd></div></dl>
+ <label class="f"><span>Name</span><input name="nm" id="m_nm" required maxlength="60" value="${esc(m.name||'')}"></label>
+ ${self?'<p class="hint">Das bist du.</p>':`<div class="btnstack">${m.role==='admin'?`<button type="button" class="btn sec block" data-act="rmadmin" data-id="${esc(m.id)}">Admin-Rechte entfernen</button>`:`<button type="button" class="btn sec block" data-act="mkadmin" data-id="${esc(m.id)}">Zum Admin machen</button>`}${m.status==='blocked'?`<button type="button" class="btn sec block" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button>`:`<button type="button" class="btn ghost danger block" data-act="block" data-id="${esc(m.id)}">Zugang sperren</button>`}</div><p class="hint">Sperren: Die Person sieht sofort nichts mehr. Ihre offenen Aufträge gehen zurück in die Liste. Admins können alles bearbeiten, auch Regeln und Provisionen.</p>`}`,
+ onSubmit:async f=>{const nm=f.elements.nm.value.trim();if(nm.length<2){toast('Bitte einen Namen angeben.');return false}if(nm===m.name)return;await db.batch().update('members/'+m.id,{name:nm}).set('names/'+m.id,{name:nm}).commit();if(m.id===S.me)S.myName=nm;toast('Gespeichert.')}})}
+async function teamAct(k,id,a){
+ const m=S.members.find(x=>x.id===id);if(!m)return;
+ if((k==='block'||k==='reject')&&!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent=k==='block'?'Wirklich sperren? Nochmals tippen':'Wirklich ablehnen? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return}
+ a.disabled=true;
+ try{
+  if(k==='approve'){await db.batch().update('members/'+id,{status:'active',approvedAt:now(),approvedBy:S.me}).set('names/'+id,{name:m.name||''}).commit();await log('team',`${m.name||'Neues Mitglied'} freigegeben`);toast((m.name||'Die Person')+' ist freigegeben.')}
+  else if(k==='reject'||k==='block'){const b=db.batch().update('members/'+id,{status:'blocked',role:'member',blockedAt:now()});const js=S.jobs.filter(j=>j.status==='angenommen'&&j.assignee===id);js.forEach(j=>b.update('jobs/'+j.id,{status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()}));await b.commit();await log('team',`${m.name||'Teammitglied'} ${k==='block'?'gesperrt':'abgelehnt'}${js.length?' – '+js.length+(js.length>1?' Aufträge':' Auftrag')+' wieder offen':''}`);closeSheet();toast(k==='block'?'Gesperrt.':'Abgelehnt.')}
+  else if(k==='unblock'){await db.batch().update('members/'+id,{status:'active'}).set('names/'+id,{name:m.name||''}).commit();await log('team',`${m.name||'Teammitglied'} entsperrt`);closeSheet();toast('Entsperrt.')}
+  else if(k==='mkadmin'){await db.doc('members/'+id).update({role:'admin'});await log('team',`${m.name||'Teammitglied'} ist jetzt Admin`);closeSheet();toast('Admin-Rechte vergeben.')}
+  else if(k==='rmadmin'){await db.doc('members/'+id).update({role:'member'});await log('team',`${m.name||'Teammitglied'} ist nicht mehr Admin`);closeSheet();toast('Admin-Rechte entfernt.')}
+ }catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}}
+
+/* ---------- Import ---------- */
+async function readImport(file){if(!file)throw new Error('Keine Datei gewählt.');if(file.size>3e6)throw new Error('Die Datei ist zu gross.');let d;try{d=JSON.parse(await file.text())}catch(e){throw new Error('Das ist keine gültige Importdatei.')}
+ if(!d||!Array.isArray(d.jobs))throw new Error('In der Datei fehlen die Aufträge.');
+ const F=['nr','prio','betrieb','telefon','adresse','ort','branche','angebot','argument','wann'];
+ const jobs=d.jobs.filter(j=>j&&j.betrieb&&j.id&&/^[A-Za-z0-9_-]{1,40}$/.test(String(j.id))).map(j=>{const o={};F.forEach(k=>{if(j[k]!=null&&j[k]!=='')o[k]=(k==='nr'||k==='prio')?(+j[k]||0):String(j[k]).slice(0,800)});return{id:String(j.id),data:o}});
+ return{jobs,regeln:d.regeln&&d.regeln.text?d.regeln:null,firma:d.firma&&d.firma.name?d.firma:null,news:Array.isArray(d.news)?d.news.filter(n=>n&&n.title).slice(0,20):[]}}
+
+function importPlan(d){const have=new Set(S.jobs.map(j=>j.id)),haveTel=new Set(S.jobs.map(j=>telNorm(j.telefon)).filter(Boolean)),ops=[];let gesp=0,dop=0;
+ d.jobs.filter(j=>!have.has(j.id)).forEach(j=>{const t=telNorm(j.data.telefon);if(t&&S.sperre[t]){gesp++;return}if(t&&haveTel.has(t)){dop++;return}if(t)haveTel.add(t);ops.push(['set','jobs/'+j.id,{...j.data,telNorm:t,status:'offen',assignee:null,createdAt:now()}])});
+ const nj=ops.length;
+ if(d.regeln&&!S.rules)ops.push(['set','config/regeln',{text:String(d.regeln.text),version:+d.regeln.version||1,updatedAt:now()}]);
+ if(d.firma&&!(S.firma&&S.firma.name)){const f=d.firma,s=v=>String(v||'').slice(0,120);ops.push(['set','config/firma',{name:s(f.name),telefon:s(f.telefon),inhaber:s(f.inhaber),inhaberVoll:s(f.inhaberVoll),adresse:s(f.adresse),ort:s(f.ort),email:s(f.email),web:s(f.web),mwst:s(f.mwst),updatedAt:now()}])}
+ if(d.news.length&&!S.news.length)d.news.forEach((n,i)=>ops.push(['set','news/import'+(i+1),{title:String(n.title).slice(0,120),text:String(n.text||'').slice(0,4000),wichtig:!!n.wichtig,by:S.me,createdAt:new Date(Date.now()-i*1000).toISOString()}]));
+ return{ops,nj,gesp,dop}}
+function openImport(){
+ openSheet({title:'Daten importieren',submit:'Importieren',body:`<p class="shsub">Übernimmt Aufträge, Regeln, Firmendaten und News aus einer Importdatei (.json). Was schon da ist, wird nicht überschrieben. Nummern auf der Sperrliste und doppelte Nummern werden übersprungen.</p><label class="f"><span>Importdatei</span><input type="file" name="file" id="imp_f" accept=".json,application/json" required></label><p class="hint" id="imp_h">Noch keine Datei gewählt.</p>`,
+ onOpen:f=>{f.elements.file.addEventListener('change',async()=>{const h=f.querySelector('#imp_h');try{const d=await readImport(f.elements.file.files[0]);const pl=importPlan(d);h.textContent=`${d.jobs.length} Aufträge in der Datei, davon ${pl.nj} neu.`+(pl.gesp?` ${pl.gesp} auf der Sperrliste – werden übersprungen.`:'')+(pl.dop?` ${pl.dop} mit schon vorhandener Nummer – werden übersprungen.`:'')+` Insgesamt ${pl.ops.length} Einträge.`}catch(e){h.textContent=e.message||'Die Datei konnte nicht gelesen werden.'}})},
+ onSubmit:async f=>{let d;try{d=await readImport(f.elements.file.files[0])}catch(e){toast(e.message||'Die Datei konnte nicht gelesen werden.');return false}
+  const pl=importPlan(d);if(!pl.ops.length){toast('Nichts Neues zum Importieren.');return}
+  for(let i=0;i<pl.ops.length;i+=400){const b=db.batch();pl.ops.slice(i,i+400).forEach(([o,p,x])=>b[o](p,x));await b.commit()}
+  await log('import',`${pl.nj} neue Aufträge importiert`);toast(`Import fertig: ${pl.nj} Aufträge`+(pl.gesp?`, ${pl.gesp} gesperrte übersprungen`:'')+'.')}})}
+
+/* ---------- Erweiterungen: Grundlagen ---------- */
+const telNorm=t=>{let d=String(t||'').replace(/[^\d+]/g,'');if(d.startsWith('+41'))d='0'+d.slice(3);else if(d.startsWith('0041'))d='0'+d.slice(4);return d.replace(/\D/g,'')};
+const STUFEN=['neu','kontakt','entwurf','offerte','gewonnen','verloren'];
+const mkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const addM=(k,n)=>{const p=String(k).split('-').map(Number);return mkey(new Date(p[0],p[1]-1+n,1))};
+const mlabel=k=>{const p=String(k).split('-').map(Number);return (MONL[p[1]-1]||'')+' '+p[0]};
+const fdateLong=s=>{if(!s)return'';const d=pday(s);return d.getDate()+'. '+MONL[d.getMonth()]+' '+d.getFullYear()};
+function isoWeek(dt){const d=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const y=d.getUTCFullYear();const w=Math.ceil(((d-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+pad(w)}
+function weekRange(){const d=new Date();const day=(d.getDay()+6)%7;const mo=new Date(d.getFullYear(),d.getMonth(),d.getDate()-day);return{mo,su:new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+6)}}
+const PUNKTE={anrufe:1,meldungen:5,gewonnen:20};
+/* Preise und Leistungen wie auf dem Flyer */
+const KAT=[
+ {k:'start',g:'web',t:'Website Start',d:'Onepage-Website · Kontaktformular und Google Maps · Perfekt auf dem Handy · Impressum und Datenschutz-Vorlage',p:490,m:false},
+ {k:'business',g:'web',t:'Website Business',d:'Bis 5 Unterseiten · Bildergalerie · Google-Grundoptimierung · 2 Korrekturrunden',p:890,m:false},
+ {k:'bplus',g:'web',t:'Website Business Plus',d:'Bis 10 Unterseiten · Chatbot für Kundenfragen · Zwei Sprachen · 2 Korrekturrunden',p:1390,m:false},
+ {k:'basis',g:'abo',t:'Website-Betreuung Basis',d:'Änderungen bis 30 Min. im Monat · Backups und Updates · Kurzer Monatsbericht · Erledigt innert 2 Arbeitstagen',p:39,m:true},
+ {k:'aplus',g:'abo',t:'Website-Betreuung Plus',d:'Alles aus Basis · Änderungen bis 1,5 Std. im Monat · Google-Eintrag und Bewertungen · 1× im Monat «Aktuelles» · Erledigt innert 1 Arbeitstag',p:79,m:true},
+ {k:'premium',g:'abo',t:'Website-Betreuung Premium',d:'Alles aus Plus · Änderungen bis 2 Std. im Monat · 2× im Monat «Aktuelles» · 4 Instagram-/Facebook-Posts · Saisonale Aktionen',p:149,m:true},
+ {k:'google',g:'x',t:'Google-Profil mit Bewertungs-Aufsteller',d:'Google-Eintrag vollständig einrichten, inkl. 1 Aufsteller mit NFC und QR-Code',p:89,m:false},
+ {k:'chatbot',g:'x',t:'Chatbot für die Website',d:'Beantwortet Fragen zu Öffnungszeiten, Preisen und Terminen',p:120,m:false},
+ {k:'check',g:'x',t:'Ausführlicher Online-Check',d:'Website, Google-Profil, Bewertungen und Social Media prüfen',p:49,m:false},
+ {k:'flyer',g:'x',t:'Flyer',d:'Druckfertig als PDF, mit Texten',p:40,m:false},
+ {k:'posts',g:'x',t:'5 Social-Media-Posts',d:'Für Instagram und Facebook',p:35,m:false},
+ {k:'kitel',g:'x',t:'KI-Telefonassistent – Einrichtung',d:'Nimmt Anrufe an, beantwortet Fragen, notiert Rückrufwünsche',p:290,m:false},
+ {k:'kitelm',g:'x',t:'KI-Telefonassistent – Betrieb',d:'Pro Monat',p:99,m:true},
+ {k:'seo',g:'x',t:'Social Media, SEO und Google Ads',d:'Posts, bessere Auffindbarkeit bei Google, kleine Werbekampagnen; Werbebudget separat',p:199,m:true}];
+const LEADPAKET={'Start':'start','Business':'business','Business Plus':'bplus'},LEADABO={'Basis':'basis','Plus':'aplus','Premium':'premium'};
+/* Gesprächshilfe nach Merkblatt und Spickzettel. Format: # Überschrift · - Punkt · ? Einwand (darunter die Antwort) */
+const DEFAULT_LEITFADEN=`# Ziel des Anrufs
+Nicht verkaufen, sondern einen Rückruf für Herrn Kabrane holen. Am Schluss hast du:
+- den Namen der Person, die im Betrieb entscheidet
+- eine Telefonnummer oder E-Mail
+- eine Zeit, zu der Herr Kabrane zurückrufen darf
+
+# So beginnst du
+«Guten Tag, mein Name ist {name}. Ich rufe im Auftrag von Zinédine Kabrane aus Wil an. Er kümmert sich für kleine Betriebe hier in der Region um die Website. Hätten Sie zwei Minuten?»
+Nicht die richtige Person? «Wer kümmert sich bei Ihnen um die Website, und wann erreiche ich die Person am besten?»
+
+# Aufhänger für {betrieb}
+Sinngemäss sagen, nicht ablesen:
+{angebot}
+{argument}
+
+# Fragen und zuhören
+- «Wer pflegt Ihre Website heute?»
+- «Wie zufrieden sind Sie damit?»
+- «Was fehlt Ihnen online?»
+
+# Gespräch vorschlagen
+«Darf Herr Kabrane Sie kurz anrufen? Er zeigt Ihnen gern einen ersten Entwurf, kostenlos und unverbindlich.»
+Dann zwei Zeiten anbieten: «Passt es Ihnen eher am Vormittag oder am Nachmittag?»
+
+# Wenn die Person sagt …
+? «Keine Zeit.»
+«Verstehe ich gut. Wann passt es Ihnen besser? Ich rufe gern nochmals an.» → Ergebnis «Später nochmals anrufen».
+? «Wir haben schon eine Website.»
+«Schön. Wer pflegt sie bei Ihnen? Herr Kabrane macht auch einen kostenlosen Kurzcheck, falls Sie eine zweite Meinung möchten.»
+? «Eine Website brauchen wir nicht.»
+«Viele Kunden suchen Sie zuerst bei Google. Herr Kabrane richtet Ihren Google-Eintrag ein, mit einem Aufsteller für Bewertungen, ab 89 Fr.»
+? «Wir haben schon jemanden.»
+«Dann sind Sie gut versorgt. Darf ich Ihnen die Kontaktdaten von Herrn Kabrane trotzdem per Mail schicken, falls sich etwas ändert?»
+? «Zu teuer» oder «Kein Budget.»
+«Der erste Entwurf ist kostenlos und unverbindlich. Bezahlt wird nur, wenn Ihnen die Offerte passt.»
+? «Wir haben Instagram, das reicht.»
+«Eine eigene Website erscheint bei Google und gehört Ihnen. Herr Kabrane zeigt Ihnen gern, wie das bei Ihnen aussehen könnte.»
+? «Schicken Sie mir etwas per Mail.»
+E-Mail notieren, buchstabieren lassen und zurücklesen. Dann: «Darf Herr Kabrane Sie danach kurz anrufen?» → Ergebnis «Infos per Mail gewünscht».
+? «Was kostet das genau?»
+«Websites ab 490 Fr., Betreuung ab 39 Fr. im Monat. Das genaue Angebot macht Herr Kabrane nach einem kurzen Gespräch.»
+? «Woher haben Sie meine Nummer?»
+«Aus Ihrem öffentlichen Eintrag bei local.ch.»
+? «Ist das seriös?»
+«Herr Kabrane ist aus Wil. Seine Website und Nummer gebe ich Ihnen gern: {tel}.»
+? «Kein Interesse.»
+«Danke für Ihre Zeit, schönen Tag.» → Ergebnis «Kein Interesse». Der Betrieb kommt auf die Sperrliste und wird nie mehr angerufen.
+? «Rufen Sie nicht mehr an.»
+«Selbstverständlich, ich trage das so ein. Schönen Tag.» → Ergebnis «Keine Werbung gewünscht».
+? Eine Frage, die du nicht beantworten kannst
+«Das klärt Herr Kabrane gern direkt mit Ihnen.» Die Frage in der Notiz festhalten.
+
+# Abschliessen
+Name, Nummer oder E-Mail und Zeit zurücklesen. «Vielen Dank. Herr Kabrane meldet sich zur abgemachten Zeit bei Ihnen.»
+Danach sofort «Ergebnis eintragen» und bei Interesse den Kunden melden.`;
+/* Kurzschulung: [Frage, [richtig, falsch, falsch], Erklärung] */
+const QUIZ=[
+ ['Ein Betrieb hat im Telefonbuch (local.ch) einen Stern. Was tust du?',['Nicht anrufen – der Betrieb will keine Werbung.','Anrufen, aber das Gespräch kurz halten.','Erst am Nachmittag anrufen.'],'Ein Stern heisst: keine Werbeanrufe. Solche Nummern sind ein No-Go.'],
+ ['Jemand sagt klar «Kein Interesse». Was jetzt?',['Freundlich danken, «Kein Interesse» eintragen, nie mehr anrufen.','In einer Woche nochmals probieren.','Sofort ein günstigeres Angebot nennen.'],'Nein heisst nein. Der Betrieb kommt auf die Sperrliste.'],
+ ['Was ist das Ziel eines Anrufs?',['Ein Rückruf für {chef} – mit Name, Kontakt und Zeit.','Den Auftrag direkt am Telefon abschliessen.','Möglichst viele Preise nennen.'],'Du öffnest die Tür. Das Fachgespräch und die Offerte macht {chef}.'],
+ ['Was kostet eine neue Website mindestens?',['Ab 490 Fr. (Paket Start)','Ab 89 Fr.','Ab 1\'390 Fr.'],'Start 490 Fr., Business 890 Fr., Business Plus 1\'390 Fr.'],
+ ['Ein Kunde will dir 50 Fr. bar als Anzahlung geben.',['Ablehnen – Rechnungen stellt nur die Firma.','Annehmen und eine Quittung schreiben.','Per TWINT annehmen.'],'Du nimmst nie Geld an, weder bar noch per TWINT.'],
+ ['Darfst du ein Gespräch aufnehmen, um es später nachzuhören?',['Nein – ohne Einverständnis aller ist das strafbar.','Ja, wenn es nur für dich ist.','Ja, aber nur die ersten Minuten.'],'Gespräche aufnehmen ist ein No-Go.'],
+ ['Ein Kunde will einen Rabatt, der nicht auf dem Flyer steht.',['«Das klärt Herr Kabrane gern direkt mit Ihnen.»','10 % zusagen, damit er zusagt.','Sagen, dass es nie Rabatt gibt.'],'Du versprichst nichts, was nicht auf dem Flyer steht.'],
+ ['Wann darfst du anrufen?',['Montag bis Freitag, 8–12 und 13.30–18 Uhr','Jeden Tag bis 20 Uhr','Auch am Samstagvormittag'],'Nicht am Wochenende und nicht an Feiertagen.'],
+ ['Ein Kunde möchte Infos per WhatsApp. Was tust du?',['«Infos per Mail» eintragen – Infos verschickt nur {chef}.','Den Flyer selbst per WhatsApp schicken.','Den Flyer per SMS schicken.'],'Du schickst keine Werbung per E-Mail, SMS oder WhatsApp.'],
+ ['Wie viel Provision bekommst du, wenn ein Kunde die Website Business (890 Fr.) kauft?',['445 Fr. (50 %)','222.50 Fr. (25 %)','89 Fr. (10 %)'],'50 % auf Verkäufe, 25 % auf Abos.'],
+ ['Die Person fragt: «Woher haben Sie meine Nummer?»',['«Aus Ihrem öffentlichen Eintrag bei local.ch.»','«Das darf ich nicht sagen.»','«Von Google.»'],'Ehrlich und kurz antworten.']];
+
+/* ---------- Erweiterungen: Funktionen ---------- */
+const stOf=l=>{const s=bewOf(l).status||'neu';return s==='in Arbeit'?'kontakt':s};
+function firmFull(){const f=S.firma||{},b=firm();const ort=f.ort||CFG.ort||'';return{...b,voll:f.inhaberVoll||CFG.inhaberVoll||'',adresse:f.adresse||'',ort,ortKurz:ort.replace(/^\d{4}\s*/,''),email:f.email||CFG.email||'',web:f.web||CFG.web||'',mwst:f.mwst||''}}
+function bumpStat(f,uid,n){uid=uid||S.me;if(!db||!uid||!db.inc)return;const wk=isoWeek(new Date());db.doc('stats/'+wk+'_'+uid).set({uid,woche:wk,[f]:db.inc(n||1)},{merge:true}).catch(e=>console.warn('stats',e))}
+async function gesperrt(t){const k=telNorm(t);if(!k)return null;if(S.admin)return S.sperre[k]||null;try{const s=await db.doc('sperrliste/'+k).get();return s&&s.exists?s.data():null}catch(e){return null}}
+async function addSperre(j,grund){const k=telNorm(j.telefon);if(!k)return;try{await db.doc('sperrliste/'+k).set({telefon:j.telefon||'',betrieb:j.betrieb||'',grund,by:S.me,createdAt:now(),jobId:j.id||null})}catch(e){/* steht schon drauf */}}
+
+/* --- Gesprächshilfe --- */
+function talkHTML(j){
+ const txt=(S.leitfaden&&S.leitfaden.text)||DEFAULT_LEITFADEN,first=(S.myName||'').split(' ')[0]||'…';
+ const fill=s=>esc(s).replace(/\{name\}/g,esc(first)).replace(/\{betrieb\}/g,esc(j.betrieb||'diesen Betrieb')).replace(/\{angebot\}/g,esc(j.angebot||'')).replace(/\{argument\}/g,esc(j.argument||'')).replace(/\{chef\}/g,esc(firm().chef)).replace(/\{firma\}/g,esc(firm().name)).replace(/\{tel\}/g,esc(firm().tel));
+ let h='',ul=false,ob=null;const close=()=>{if(ob){h+=`<details class="obj"><summary>${ob.q}</summary><div>${ob.a.join('<br>')}</div></details>`;ob=null}if(ul){h+='</ul>';ul=false}};
+ txt.split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l){close();return}
+  if(l.startsWith('# ')){close();h+=`<h4 class="tk">${fill(l.slice(2))}</h4>`;return}
+  if(l.startsWith('? ')){close();ob={q:fill(l.slice(2)),a:[]};return}
+  if(ob){ob.a.push(fill(l));return}
+  if(l.startsWith('- ')){if(!ul){h+='<ul class="tl">';ul=true}h+=`<li>${fill(l.slice(2))}</li>`;return}
+  if(ul){h+='</ul>';ul=false}const v=fill(l);if(v.trim())h+=`<p class="tp">${v}</p>`});
+ close();return h}
+function openTalk(j){const mine=j.status==='angenommen'&&j.assignee===S.me;
+ openSheet({title:'Gesprächshilfe',body:`<p class="shsub">${esc(j.betrieb)}${j.ort?' · '+esc(j.ort):''}</p>${j.telefon?phoneRow(j.telefon):''}<div class="talk">${talkHTML(j)}</div><div class="btnstack">${j.status==='offen'?`<button type="button" class="btn amber block" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button>`:mine?`<button type="button" class="btn block" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button>`:''}</div>`})}
+function openLeitfadenEdit(){openSheet({title:'Gesprächshilfe bearbeiten',submit:'Speichern',body:`<p class="hint" style="margin-top:0">Format: <b># Überschrift</b> · <b>- Punkt</b> · <b>? Einwand</b> mit der Antwort auf den Zeilen darunter. Platzhalter: {name} (wer anruft), {betrieb}, {angebot}, {argument}, {chef}, {firma}, {tel}.</p><label class="f"><span>Text</span><textarea name="t" id="lf_t" style="min-height:52vh;font-size:15px">${esc((S.leitfaden&&S.leitfaden.text)||DEFAULT_LEITFADEN)}</textarea></label><div class="btnstack"><button type="button" class="btn ghost block" id="lf_def">Standardtext wiederherstellen</button></div>`,
+ onOpen:f=>{f.querySelector('#lf_def').addEventListener('click',()=>{f.elements.t.value=DEFAULT_LEITFADEN})},
+ onSubmit:async f=>{await db.doc('config/leitfaden').set({text:f.elements.t.value,updatedAt:now()});toast('Gesprächshilfe gespeichert.')}})}
+
+/* --- Kurzschulung --- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function openQuiz(){
+ const qs=shuffle(QUIZ.map((q,i)=>i)).slice(0,5),fill=s=>esc(s).replace(/\{chef\}/g,esc(firm().chef));
+ openSheet({title:'Kurzschulung',submit:'Auswerten',body:`<p class="shsub">5 Fragen zu Regeln und Angebot. Alle richtig = bestanden. Du kannst es beliebig oft versuchen.</p>${qs.map((qi,n)=>{const q=QUIZ[qi];return `<fieldset class="qz" data-q="${qi}"><legend>${n+1}. ${fill(q[0])}</legend>${shuffle(q[1].map((t,i)=>[t,i])).map(([t,i])=>`<label class="opt"><input type="radio" name="q${n}" value="${i}" required><span><b>${fill(t)}</b></span></label>`).join('')}<p class="qx" hidden></p></fieldset>`}).join('')}`,
+ onSubmit:async f=>{if(f.dataset.retried){closeSheet();openQuiz();return false}let ok=0;const sets=[...f.querySelectorAll('.qz')];
+  sets.forEach((fs,n)=>{const v=(f.elements['q'+n]||{}).value,q=QUIZ[+fs.dataset.q],x=fs.querySelector('.qx'),right=v==='0';if(right)ok++;fs.classList.toggle('bad',!right);fs.classList.toggle('good',right);x.hidden=right;x.textContent=right?'':'Richtig wäre: '+q[1][0].replace(/\{chef\}/g,firm().chef)+' – '+q[2].replace(/\{chef\}/g,firm().chef)});
+  if(ok<sets.length){toast(`${ok} von ${sets.length} richtig. Lies die Hinweise – dann gibt es neue Fragen.`);const b=f.querySelector('[type=submit]');if(b)b.textContent='Neue Fragen';f.dataset.retried='1';f.querySelectorAll('input[type=radio]').forEach(i=>i.disabled=true);return false}
+  await db.doc('consent/'+S.me).set({version:rulesV(),at:now(),quiz:{ok:true,at:now(),n:sets.length}});
+  await log('consent',`Regeln bestätigt und Kurzschulung bestanden (Version ${rulesV()})`);
+  toast('Bestanden! Du kannst jetzt Aufträge annehmen.')}})}
+
+/* --- Kunden-Pipeline --- */
+function stepper(st){if(st==='verloren')return'';const i=STUFEN.indexOf(st);return `<div class="stp" aria-hidden="true">${STUFEN.slice(0,5).map((k,n)=>`<span class="${n<i?'done':n===i?'cur':''}"></span>`).join('')}</div>`}
+async function saveStage(l,ns,bf,itf){const b=bewOf(l),old=stOf(l),it=S.intern[l.id]||{};
+ const base={status:ns,betrag:b.betrag!=null?+b.betrag:(PAKET[l.paket]||0),aboBetrag:b.aboBetrag!=null?+b.aboBetrag:(ABO[l.abo]||0),gewonnenAm:b.gewonnenAm||null,aboStart:b.aboStart||null,aboEnde:b.aboEnde||null,...(bf||{}),leadBy:l.by||null,betrieb:l.betrieb||'',by:S.me,updatedAt:now()};
+ if(ns==='gewonnen'&&!base.gewonnenAm)base.gewonnenAm=today();
+ if(ns==='gewonnen'&&!base.aboStart&&base.aboBetrag)base.aboStart=addM(String(base.gewonnenAm).slice(0,7),1);
+ const verlauf=(it.verlauf||[]).slice(-30);if(ns!==old)verlauf.push({status:ns,at:now(),by:S.me});
+ await db.batch().set('bewertung/'+l.id,base).set('intern/'+l.id,{notiz:it.notiz||'',naechster:it.naechster||null,offerten:it.offerten||[],...(itf||{}),verlauf,updatedAt:now()}).commit();
+ if(ns!==old){await log('bew',`«${l.betrieb}»: ${STL[ns]}`);if(ns==='gewonnen')bumpStat('gewonnen',l.by)}}
+async function advance(l){const i=STUFEN.indexOf(stOf(l));if(i<0||i>=3)return openBew(l);const ns=STUFEN[i+1];await saveStage(l,ns);toast(`«${l.betrieb}»: ${STL[ns]}`)}
+
+/* --- Offerte --- */
+function offerHTML(of){const fm=firmFull(),web=of.pos.some(p=>/^Website /.test(p.t)&&!p.m),abo=of.pos.some(p=>/Betreuung/.test(p.t));
+ const rows=of.pos.map(p=>`<tr><td><b>${esc(p.t)}</b>${p.d?`<div class="od">${esc(p.d)}</div>`:''}</td><td class="r">${p.m?'':chf(p.p)}</td><td class="r">${p.m?chf(p.p):''}</td></tr>`).join('');
+ return `<div class="offer-doc"><div class="ofirm">${esc(fm.name)}</div><div class="osub">${esc([fm.voll,fm.adresse,fm.ort].filter(Boolean).join(' · '))}</div><div class="osub">${esc([fm.tel,fm.email,fm.web].filter(Boolean).join(' · '))}</div>
+ <div class="oaddr">${esc(of.empf.firma)}${of.empf.kontakt?'<br>'+esc(of.empf.kontakt):''}${of.empf.adresse?'<br>'+esc(of.empf.adresse):''}${of.empf.ort?'<br>'+esc(of.empf.ort):''}</div>
+ <div class="ometa">${fm.ortKurz?esc(fm.ortKurz)+', ':''}${esc(fdateLong(of.datum))}</div><h1 class="otitle">Offerte ${esc(of.nr)}</h1>
+ <p>Guten Tag${of.empf.kontakt?' '+esc(of.empf.kontakt):''}</p><p>Vielen Dank für Ihr Interesse. Gerne offeriere ich Ihnen:</p>
+ <table class="otab"><thead><tr><th>Leistung</th><th class="r">Einmalig</th><th class="r">Pro Monat</th></tr></thead><tbody>${rows}${of.rabatt?`<tr><td>Rabatt</td><td class="r">– ${chf(of.rabatt)}</td><td></td></tr>`:''}</tbody><tfoot><tr><td>Total</td><td class="r">${chf(of.einmalig)}</td><td class="r">${of.monatlich?chf(of.monatlich):''}</td></tr></tfoot></table>
+ ${of.bem?`<p>${esc(of.bem)}</p>`:''}<ul class="oterms"><li>Alle Preise in CHF.${fm.mwst?' '+esc(fm.mwst):''}</li>${web?'<li>Der erste Entwurf ist gratis und unverbindlich. Zahlung: 50 % zu Beginn, 50 % beim Livegang.</li><li>Die Website gehört Ihnen. Dazu kommt nur die Domain (ca. 15–20 Fr. pro Jahr), auf Ihren Namen.</li>':''}${abo?'<li>Die Website-Betreuung ist nach 3 Monaten monatlich kündbar.</li>':''}${of.gueltig?`<li>Diese Offerte ist gültig bis ${esc(fdateLong(of.gueltig))}.</li>`:''}</ul>
+ <p>Freundliche Grüsse</p><p><b>${esc(fm.voll||fm.chef)}</b><br>${esc(fm.name)}</p></div>`}
+function showOffer(l,of){closeSheet();let ov=document.getElementById('printArea');if(ov)ov.remove();ov=document.createElement('div');ov.id='printArea';ov.className='pa';
+ const fm=firmFull(),mail=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(l.kontaktinfo||'').trim())?String(l.kontaktinfo).trim():'';
+ const body=`Guten Tag${of.empf.kontakt?' '+of.empf.kontakt:''}\n\nVielen Dank für das Gespräch. Im Anhang finden Sie meine Offerte ${of.nr}.\n\nTotal einmalig: ${chf(of.einmalig)}${of.monatlich?'\nPro Monat: '+chf(of.monatlich):''}\n\nBei Fragen bin ich gern für Sie da.\n\nFreundliche Grüsse\n${fm.voll||fm.chef}\n${fm.name}${fm.tel?'\n'+fm.tel:''}`;
+ ov.innerHTML=`<div class="pabar"><button type="button" class="btn" id="pa_print">Drucken / als PDF sichern</button><a class="btn sec" href="mailto:${esc(mail)}?subject=${esc(encodeURIComponent('Offerte '+of.nr+' – '+fm.name))}&body=${esc(encodeURIComponent(body))}">E-Mail vorbereiten</a><button type="button" class="btn ghost" id="pa_close">Schliessen</button></div><p class="pahint">Im Druckfenster kannst du die Offerte als PDF sichern oder teilen. Die PDF dann an die E-Mail anhängen.</p>${offerHTML(of)}`;
+ document.body.appendChild(ov);document.body.classList.add('lock','printing');
+ ov.querySelector('#pa_close').addEventListener('click',()=>{ov.remove();document.body.classList.remove('lock','printing')});
+ ov.querySelector('#pa_print').addEventListener('click',()=>{try{window.print()}catch(e){toast('Drucken geht hier nicht.')}})}
+function openOffer(l){const j=l.jobId?S.jobs.find(x=>x.id===l.jobId):null,pre=new Set([LEADPAKET[l.paket],LEADABO[l.abo]].filter(Boolean));
+ const row=x=>`<label class="opt ofr"><input type="checkbox" name="k_${x.k}"${pre.has(x.k)?' checked':''}><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span><span class="ofp"><input type="number" inputmode="decimal" min="0" step="0.05" name="p_${x.k}" value="${x.p}" aria-label="Preis ${esc(x.t)}"><em>${x.m?'pro Mt.':'CHF'}</em></span></label>`;
+ const grp=(g,t)=>`<p class="lbl">${t}</p><div class="opts">${KAT.filter(x=>x.g===g).map(row).join('')}</div>`;
+ openSheet({title:'Offerte erstellen',submit:'Vorschau und PDF',body:`<p class="shsub">${esc(l.betrieb)} · Preise wie auf dem Flyer, anpassbar.</p>
+ <div class="f2"><label class="f"><span>Firma</span><input name="ef" value="${esc(l.betrieb||'')}"></label><label class="f"><span>Ansprechperson</span><input name="ek" value="${esc(l.kontakt||'')}"></label></div>
+ <div class="f2"><label class="f"><span>Adresse</span><input name="ea" value="${esc((j&&j.adresse)||'')}"></label><label class="f"><span>PLZ und Ort</span><input name="eo" value="${esc((j&&j.ort)||'')}"></label></div>
+ ${grp('web','Website (einmalig)')}${grp('abo','Betreuung (pro Monat)')}${grp('x','Weitere Leistungen')}
+ <p class="lbl">Eigene Positionen</p>${[1,2].map(i=>`<div class="f3"><label class="f" style="margin-top:0"><span>Text</span><input name="ct${i}"></label><label class="f" style="margin-top:0"><span>CHF</span><input type="number" inputmode="decimal" min="0" step="0.05" name="cp${i}"></label><label class="f" style="margin-top:0"><span>Art</span><select name="cm${i}"><option value="0">einmalig</option><option value="1">pro Monat</option></select></label></div>`).join('')}
+ <div class="f2"><label class="f"><span>Rabatt einmalig (CHF)</span><input type="number" inputmode="decimal" min="0" step="0.05" name="rb" value="0"></label><label class="f"><span>Gültig bis</span><input type="date" name="gb" value="${dstr(new Date(Date.now()+30*864e5))}"></label></div>
+ <label class="f"><span>Bemerkung (steht auf der Offerte)</span><textarea name="bm"></textarea></label>`,
+ onSubmit:async f=>{const E=f.elements,pos=[];KAT.forEach(x=>{if(E['k_'+x.k].checked)pos.push({t:x.t,d:x.d,p:+E['p_'+x.k].value||0,m:x.m})});
+  [1,2].forEach(i=>{const t=E['ct'+i].value.trim(),p=+E['cp'+i].value||0;if(t&&p)pos.push({t,d:'',p,m:E['cm'+i].value==='1'})});
+  if(!pos.length){toast('Bitte mindestens eine Position wählen.');return false}
+  const d=new Date(),cnt=Object.values(S.intern).reduce((n,x)=>n+((x.offerten||[]).filter(o=>o.datum===today()).length),0)+1;
+  const of={nr:'O-'+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+'-'+cnt,datum:today(),gueltig:E.gb.value,empf:{firma:E.ef.value.trim(),kontakt:E.ek.value.trim(),adresse:E.ea.value.trim(),ort:E.eo.value.trim()},pos,rabatt:+E.rb.value||0,bem:E.bm.value.trim()};
+  of.einmalig=Math.max(0,pos.filter(p=>!p.m).reduce((s,p)=>s+p.p,0)-of.rabatt);of.monatlich=pos.filter(p=>p.m).reduce((s,p)=>s+p.p,0);
+  const it=S.intern[l.id]||{},st=stOf(l);
+  try{await saveStage(l,STUFEN.indexOf(st)<3?'offerte':st,null,{offerten:[...(it.offerten||[]).slice(-9),of]})}catch(e){console.error(e);toast(errMsg(e))}
+  showOffer(l,of);return false}})}
+
+/* --- Abrechnung --- */
+function calcAbr(M){const res={};S.leads.forEach(l=>{const b=bewOf(l);if(b.status!=='gewonnen')return;const r=res[l.by]=res[l.by]||{items:[],o:0,m:0};
+ const gm=String(b.gewonnenAm||b.updatedAt||'').slice(0,7);
+ if(gm===M&&(+b.betrag||0)>0){const v=Math.round((+b.betrag)*50)/100;r.items.push({art:'Verkauf',betrieb:l.betrieb,basis:+b.betrag,satz:'50 %',v});r.o+=v}
+ const st=b.aboStart||(gm?addM(gm,1):'');
+ if((+b.aboBetrag||0)>0&&st&&M>=st&&(!b.aboEnde||M<=b.aboEnde)){const v=Math.round((+b.aboBetrag)*25)/100;r.items.push({art:'Abo',betrieb:l.betrieb,basis:+b.aboBetrag,satz:'25 %',v});r.m+=v}});
+ Object.keys(res).forEach(k=>{const r=res[k];r.total=Math.round((r.o+r.m)*100)/100;if(!r.items.length)delete res[k]});return res}
+function vAbr(){if(!S.admin)return backTo()+empty('Nur für Admins.');const M=S.abrM,res=calcAbr(M),ids=Object.keys(res).sort((a,b)=>who(a).localeCompare(who(b)));
+ const tot=ids.reduce((s,id)=>s+res[id].total,0),open=ids.filter(id=>!S.pay[M+'_'+id]);
+ let h=backTo()+`<div class="ph"><div><h1>Abrechnung</h1><p>50 % auf Verkäufe im Monat des Abschlusses, 25 % auf Abos für jeden Monat, in dem das Abo läuft.</p></div><button type="button" class="btn sec" data-act="csv">Excel-Export</button></div>`;
+ h+=`<div class="calbar"><button type="button" class="iconbtn" data-act="abr" data-v="-1" aria-label="Vorheriger Monat">${ic('left')}</button><b>${esc(mlabel(M))}</b><button type="button" class="iconbtn" data-act="abr" data-v="1" aria-label="Nächster Monat">${ic('chev')}</button></div>`;
+ h+=`<div class="kpis"><div class="kpi"><b>${chf(tot)}</b><span>Total Provision</span></div><div class="kpi"><b>${ids.length-open.length}/${ids.length}</b><span>Ausbezahlt</span></div><div class="kpi"><b>${chf(open.reduce((s,id)=>s+res[id].total,0))}</b><span>Noch offen</span></div></div>`;
+ if(!ids.length)return h+empty('In diesem Monat gibt es keine Provision.');
+ h+=ids.map(id=>{const r=res[id],p=S.pay[M+'_'+id];return `<section class="card" style="margin-bottom:12px"><div class="ch"><h2>${esc(who(id))}</h2><b class="sum">${chf(r.total)}</b></div><div class="scroll"><table class="stack"><thead><tr><th>Art</th><th>Betrieb</th><th class="r">Basis</th><th class="r">Satz</th><th class="r">Provision</th></tr></thead><tbody>${r.items.map(i=>`<tr><td class="nm" data-l="">${esc(i.betrieb)}</td><td data-l="Art">${esc(i.art)}</td><td class="r" data-l="Basis">${chf(i.basis)}</td><td class="r" data-l="Satz">${esc(i.satz)}</td><td class="r" data-l="Provision">${chf(i.v)}</td></tr>`).join('')}</tbody></table></div><div class="row-btns">${p?`<span class="okline" style="flex:1 1 auto">${ic('check')}Ausbezahlt am ${esc(fdate(p.bezahltAm))}</span><button type="button" class="btn ghost sm danger" data-act="unpay" data-id="${esc(M+'_'+id)}">Rückgängig</button>`:`<button type="button" class="btn sm" data-act="pay" data-id="${esc(id)}">Als ausbezahlt markieren</button>`}</div></section>`}).join('');
+ return h}
+function csvExport(){const M=S.abrM,res=calcAbr(M),rows=[['Monat','Person','Art','Betrieb','Basis CHF','Satz','Provision CHF','Status']];
+ Object.keys(res).forEach(id=>{const p=S.pay[M+'_'+id];res[id].items.forEach(i=>rows.push([M,who(id),i.art,i.betrieb,i.basis.toFixed(2),i.satz,i.v.toFixed(2),p?'ausbezahlt '+p.bezahltAm:'offen']))});
+ const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='Provision_'+M+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Export erstellt: Provision_'+M+'.csv')}
+
+/* --- Rangliste und Ziele --- */
+const punkte=s=>(+s.anrufe||0)*PUNKTE.anrufe+(+s.meldungen||0)*PUNKTE.meldungen+(+s.gewonnen||0)*PUNKTE.gewonnen;
+function zielOf(uid){const z=S.admin?(S.zieleAll[uid]||{}):(uid===S.me?(S.meinZiel||{}):{}),t=S.ziele||{};return{anrufe:+(z.anrufe||t.anrufe||0),meldungen:+(z.meldungen||t.meldungen||0)}}
+function weekCard(){const st=(S.stats.find(s=>s.uid===S.me))||{},z=zielOf(S.me),ranked=S.stats.slice().sort((a,b)=>punkte(b)-punkte(a)),rank=ranked.findIndex(s=>s.uid===S.me)+1;
+ const bar=(v,g,t)=>`<div class="goal"><div class="gl"><span>${esc(t)}</span><b>${v}${g?' / '+g:''}</b></div>${g?`<div class="gb"><i style="width:${Math.min(100,Math.round(v/g*100))}%"></i></div>`:''}</div>`;
+ if(S.admin&&!st.uid){const t=S.stats.reduce((a,s)=>({a:a.a+(+s.anrufe||0),m:a.m+(+s.meldungen||0),g:a.g+(+s.gewonnen||0)}),{a:0,m:0,g:0});
+  return `<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Team diese Woche</h2><button type="button" class="lnk" data-go="rang">Rangliste</button></div><div class="kpis" style="margin:4px 0 0"><div class="kpi"><b>${t.a}</b><span>Anrufe</span></div><div class="kpi"><b>${t.m}</b><span>Meldungen</span></div><div class="kpi"><b>${t.g}</b><span>Abschlüsse</span></div></div></section>`}
+ return `<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Deine Woche</h2><button type="button" class="lnk" data-go="rang">Rangliste</button></div>${bar(+st.anrufe||0,z.anrufe,'Anrufe')}${bar(+st.meldungen||0,z.meldungen,'Meldungen')}<p class="meta">${rank?`Platz ${rank} von ${ranked.length} · ${punkte(st)} Punkte`:'Noch keine Punkte diese Woche – der erste Anruf zählt!'}</p></section>`}
+function vRang(){const {mo,su}=weekRange(),st=S.stats.slice().sort((a,b)=>punkte(b)-punkte(a)||who(a.uid).localeCompare(who(b.uid)));
+ let h=backTo()+`<div class="ph"><div><h1>Rangliste</h1><p>Woche ${esc(isoWeek(new Date()).split('-W')[1])}, ${mo.getDate()}. ${esc(MONS[mo.getMonth()])} bis ${su.getDate()}. ${esc(MONS[su.getMonth()])}. Punkte: Anruf 1 · Meldung 5 · Abschluss 20.</p></div>${S.admin?`<button type="button" class="btn sec" data-act="ziele">Ziele festlegen</button>`:''}</div>`;
+ if(!st.length)return h+empty('Diese Woche hat noch niemand Punkte. Der erste Anruf zählt!');
+ return h+`<section class="card"><div class="scroll"><table class="stack rang"><thead><tr><th>Platz</th><th>Person</th><th class="r">Anrufe</th><th class="r">Meldungen</th><th class="r">Abschlüsse</th><th class="r">Punkte</th></tr></thead><tbody>${st.map((s,i)=>{const z=zielOf(s.uid);return `<tr class="${s.uid===S.me?'me':''}"><td class="nm" data-l=""><span class="rk r${i+1}">${i+1}</span>${esc(who(s.uid))}</td><td class="hidem"></td><td class="r" data-l="Anrufe">${+s.anrufe||0}${z.anrufe&&(S.admin||s.uid===S.me)?' / '+z.anrufe:''}</td><td class="r" data-l="Meldungen">${+s.meldungen||0}${z.meldungen&&(S.admin||s.uid===S.me)?' / '+z.meldungen:''}</td><td class="r" data-l="Abschlüsse">${+s.gewonnen||0}</td><td class="r" data-l="Punkte"><b>${punkte(s)}</b></td></tr>`}).join('')}</tbody></table></div></section>`}
+function openZiele(){const t=S.ziele||{},act=S.members.filter(m=>m.status==='active');
+ openSheet({title:'Wochenziele',submit:'Speichern',body:`<p class="shsub">Ziel pro Person und Woche. Leer lassen = Teamziel.</p><p class="lbl">Teamziel</p><div class="f2"><label class="f" style="margin-top:0"><span>Anrufe</span><input type="number" min="0" step="1" name="ta" value="${esc(t.anrufe||'')}"></label><label class="f" style="margin-top:0"><span>Meldungen</span><input type="number" min="0" step="1" name="tm" value="${esc(t.meldungen||'')}"></label></div>
+ ${act.map(m=>{const z=S.zieleAll[m.id]||{};return `<p class="lbl">${esc(m.name||'')}</p><div class="f2"><label class="f" style="margin-top:0"><span>Anrufe</span><input type="number" min="0" step="1" name="a_${esc(m.id)}" value="${esc(z.anrufe||'')}"></label><label class="f" style="margin-top:0"><span>Meldungen</span><input type="number" min="0" step="1" name="m_${esc(m.id)}" value="${esc(z.meldungen||'')}"></label></div>`}).join('')}`,
+ onSubmit:async f=>{const E=f.elements,b=db.batch();b.set('config/ziele',{anrufe:+E.ta.value||0,meldungen:+E.tm.value||0,updatedAt:now()});
+  act.forEach(m=>{const a=+E['a_'+m.id].value||0,me=+E['m_'+m.id].value||0;if(a||me)b.set('ziele/'+m.id,{anrufe:a,meldungen:me,updatedAt:now()});else if(S.zieleAll[m.id])b.delete('ziele/'+m.id)});
+  await b.commit();toast('Ziele gespeichert.')}})}
+
+/* --- Sperrliste --- */
+function vSperre(){if(!S.admin)return backTo()+empty('Nur für Admins.');const q=String(S.sq||'').trim().toLowerCase();
+ let L=Object.entries(S.sperre).map(([id,x])=>({id,...x})).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ if(q)L=L.filter(x=>[x.betrieb,x.telefon,x.grund,x.id].join(' ').toLowerCase().includes(q));
+ const hit=S.jobs.filter(j=>['offen','angenommen'].includes(j.status)&&S.sperre[telNorm(j.telefon)]),miss=S.jobs.filter(j=>j.status==='gesperrt'&&telNorm(j.telefon)&&!S.sperre[telNorm(j.telefon)]);
+ let h=backTo()+`<div class="ph"><div><h1>Sperrliste</h1><p>Diese Nummern werden nie mehr angerufen. Neue Listen überspringen sie beim Import automatisch.</p></div><button type="button" class="btn sec" data-act="sperreadd">${ic('plus')}Nummer sperren</button></div>`;
+ if(hit.length)h+=`<div class="banner warn"><p>${hit.length} ${hit.length>1?'offene Aufträge haben':'offener Auftrag hat'} eine gesperrte Nummer.</p><button type="button" class="btn sm" data-act="sperreclose">Alle abschliessen</button></div>`;
+ if(miss.length)h+=`<div class="banner"><p>${miss.length} gesperrte ${miss.length>1?'Aufträge stehen':'Auftrag steht'} noch nicht auf der Liste.</p><button type="button" class="btn sm" data-act="sperretake">Übernehmen</button></div>`;
+ h+=`<div class="search">${ic('search')}<input type="search" id="sq" value="${esc(S.sq||'')}" placeholder="Betrieb oder Nummer suchen" autocomplete="off" aria-label="Sperrliste durchsuchen"></div>`;
+ return h+(L.length?`<section class="card"><p class="meta" style="margin:0 0 4px">${L.length} ${L.length>1?'Nummern':'Nummer'}</p>${L.slice(0,200).map(x=>`<div class="mini wrapm"><div><b>${esc(x.betrieb||'Ohne Namen')}</b><small>${esc(x.telefon||x.id)} · ${esc(x.grund||'')}${x.createdAt?' · '+esc(fdate(dstr(new Date(x.createdAt)))):''}${x.by?' · '+esc(who(x.by)):''}</small></div><button type="button" class="btn ghost sm danger" data-act="sperredel" data-id="${esc(x.id)}">Entfernen</button></div>`).join('')}</section>`:empty(q?'Nichts gefunden.':'Noch keine Nummern gesperrt.'))}
+function openSperreAdd(){openSheet({title:'Nummer sperren',submit:'Sperren',body:`<label class="f"><span>Telefon *</span><input name="t" id="sp_t" type="tel" required autocomplete="off"></label><label class="f"><span>Betrieb</span><input name="b" id="sp_b" autocomplete="off"></label><label class="f"><span>Grund</span><select name="g" id="sp_g"><option>Keine Werbung gewünscht</option><option>Kein Interesse</option><option>Stern im Telefonbuch</option><option>Andere</option></select></label>`,
+ onSubmit:async f=>{const E=f.elements,k=telNorm(E.t.value);if(k.length<6){toast('Bitte eine gültige Nummer angeben.');return false}await db.doc('sperrliste/'+k).set({telefon:E.t.value.trim(),betrieb:E.b.value.trim(),grund:E.g.value,by:S.me,createdAt:now(),jobId:null});await log('sperre',`Nummer gesperrt: ${E.b.value.trim()||E.t.value.trim()}`);toast('Gesperrt.')}})}
+
+/* --- Mitteilungen --- */
+const PUSHMSG={on:'Auf diesem Gerät eingeschaltet.',off:'Auf diesem Gerät noch aus.',denied:'Blockiert. Erlaube Mitteilungen für diese App in den Einstellungen deines Handys oder Browsers.',unsupported:'Dieses Gerät oder dieser Browser kann keine Mitteilungen empfangen.',install:'Auf dem iPhone zuerst die App auf den Home-Bildschirm legen (Mehr → Aufs Handy) und von dort öffnen.',unconfigured:'Die Mitteilungen sind noch nicht eingerichtet.',unknown:'Wird geprüft …'};
+function vPush(){const st=S.pushState||'unknown',pr=S.pushPrefs||{};
+ const opts=[['erinnerungen','Erinnerungen an Termine und Rückrufe'],['auftraege','Neue Aufträge'],['news','News'],['umfragen','Neue Umfragen'],...(S.admin?[['meldungen','Neue Meldungen aus dem Team'],['anmeldungen','Neue Anmeldungen']]:[])];
+ let h=backTo()+`<div class="ph"><div><h1>Mitteilungen</h1><p>Dein Handy erinnert dich an Rückrufe und meldet neue Aufträge und News.</p></div></div>`;
+ h+=`<section class="card" style="margin-bottom:14px"><div class="acct"><span class="mic">${ic('bell')}</span><div class="acctt"><b>${st==='on'?'Eingeschaltet':'Mitteilungen'}</b><small>${esc(PUSHMSG[st]||'')}</small></div>${st==='off'?`<button type="button" class="btn sm" data-act="pushon">Einschalten</button>`:st==='on'?`<button type="button" class="btn sec sm" data-act="pushoff">Ausschalten</button>`:st==='install'?`<button type="button" class="btn sec sm" data-go="handy">Anleitung</button>`:''}</div></section>`;
+ h+=`<section class="card"><h2 style="margin-bottom:6px">Was du bekommst</h2>${opts.map(([k,t])=>`<label class="check" style="padding:9px 0"><input type="checkbox" data-pref="${k}"${pr[k]===false?'':' checked'}><span>${esc(t)}</span></label>`).join('')}<p class="hint">Gilt für alle deine Geräte. Erinnerungen kommen etwa 15 Minuten vor einem Termin, ganztägige Termine um 7.30 Uhr.</p></section>`;
+ return h}
+document.addEventListener('change',e=>{const p=e.target&&e.target.closest&&e.target.closest('[data-pref]');if(!p||!db||!S.me)return;const v={...(S.pushPrefs||{}),[p.dataset.pref]:p.checked};S.pushPrefs=v;db.doc('data/users/'+S.me+'/push').set({...v,updatedAt:now()}).then(()=>toast('Gespeichert.')).catch(err=>toast(errMsg(err)))});
+async function pushRefresh(){if(B&&B.push){try{S.pushState=await B.push.status()}catch(e){S.pushState='unsupported'}}else S.pushState='unconfigured';schedule()}
+
+/* --- Aktionen der Erweiterungen --- */
+async function act2(k,id,a){
+ if(k==='talk'){const j=S.jobs.find(x=>x.id===id);if(j)openTalk(j);return true}
+ if(k==='umfneu'){openUmfrageNeu();return true}
+ if(k==='umfedit'){S.umfEdit=id;S.umfSel[id]=(meineWahl(id)||[]).slice();render();return true}
+ if(k==='umfcancel'){S.umfEdit=null;delete S.umfSel[id];render();return true}
+ if(k==='umfmore'){S.umfMore=(S.umfMore||5)+10;render();return true}
+ if(k==='quiz'){const ck=$('#cons_ck');if(ck&&!ck.checked){toast('Bitte zuerst das Häkchen setzen.');return true}openQuiz();return true}
+ if(k==='leitfaden'){openLeitfadenEdit();return true}
+ if(k==='ziele'){openZiele();return true}
+ if(k==='sperreadd'){openSperreAdd();return true}
+ if(k==='offer'){const l=S.leads.find(x=>x.id===id);if(l)openOffer(l);return true}
+ if(k==='abr'){S.abrM=addM(S.abrM,+a.dataset.v||0);render();return true}
+ if(k==='csv'){csvExport();return true}
+ if(k==='pushon'){if(!B||!B.push)return true;a.disabled=true;try{S.pushState=await B.push.enable();toast(S.pushState==='on'?'Mitteilungen eingeschaltet.':PUSHMSG[S.pushState]||'Nicht eingeschaltet.')}catch(err){console.error(err);toast('Das hat nicht geklappt. Bitte nochmals versuchen.')}finally{a.disabled=false}render();return true}
+ if(k==='pushoff'){if(!B||!B.push)return true;a.disabled=true;try{S.pushState=await B.push.disable();toast('Mitteilungen auf diesem Gerät ausgeschaltet.')}catch(err){console.error(err)}finally{a.disabled=false}render();return true}
+ const danger=['sperredel','unpay','umfdel'];
+ if(danger.includes(k)&&!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent='Sicher? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return true}
+ const known=['adv','pay','unpay','sperredel','sperreclose','sperretake','umfclose','umfopen','umfdel'];if(!known.includes(k))return false;
+ a.disabled=true;
+ try{
+  if(k==='adv'){const l=S.leads.find(x=>x.id===id);if(l)await advance(l)}
+  else if(k==='pay'){const r=calcAbr(S.abrM)[id];if(!r)return true;await db.doc('auszahlungen/'+S.abrM+'_'+id).set({uid:id,monat:S.abrM,betrag:r.total,bezahltAm:today(),by:S.me,createdAt:now()});await log('pay',`Provision ${mlabel(S.abrM)} für ${who(id)} ausbezahlt: ${chf(r.total)}`);toast('Als ausbezahlt markiert.')}
+  else if(k==='unpay'){await db.doc('auszahlungen/'+id).delete();toast('Zurückgesetzt.')}
+  else if(k==='umfclose'){await db.doc('umfragen/'+id).update({offen:false,beendetAm:now()});toast('Umfrage beendet.')}
+  else if(k==='umfopen'){await db.doc('umfragen/'+id).update({offen:true,endet:null,beendetAm:null});toast('Die Umfrage ist wieder offen.')}
+  else if(k==='umfdel'){const ss=await db.collection('umfragen/'+id+'/stimmen').get(),bt=db.batch();ss.docs.forEach(d=>bt.delete('umfragen/'+id+'/stimmen/'+d.id));bt.delete('umfragen/'+id);await bt.commit();delete S.alleStimmen[id];toast('Umfrage gelöscht.')}
+  else if(k==='sperredel'){await db.doc('sperrliste/'+id).delete();toast('Von der Sperrliste entfernt.')}
+  else if(k==='sperreclose'){const js=S.jobs.filter(j=>['offen','angenommen'].includes(j.status)&&S.sperre[telNorm(j.telefon)]);for(let i=0;i<js.length;i+=400){const b=db.batch();js.slice(i,i+400).forEach(j=>b.update('jobs/'+j.id,{status:'gesperrt',ergebnis:'Auf der Sperrliste',assignee:null,wiedervorlage:null,doneBy:S.me,doneAt:now(),updatedAt:now()}));await b.commit()}await log('sperre',`${js.length} Aufträge mit gesperrter Nummer abgeschlossen`);toast(js.length+' Aufträge abgeschlossen.')}
+  else if(k==='sperretake'){const js=S.jobs.filter(j=>j.status==='gesperrt'&&telNorm(j.telefon)&&!S.sperre[telNorm(j.telefon)]);const seen=new Set();for(let i=0;i<js.length;i+=400){const b=db.batch();js.slice(i,i+400).forEach(j=>{const t=telNorm(j.telefon);if(seen.has(t))return;seen.add(t);b.set('sperrliste/'+t,{telefon:j.telefon||'',betrieb:j.betrieb||'',grund:j.ergebnis||'Gesperrt',by:S.me,createdAt:now(),jobId:j.id})});await b.commit()}toast(seen.size+' Nummern übernommen.')}
+ }catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}
+ return true}
+
+/* ---------- Aktionen ---------- */
+async function act(a){
+ const k=a.dataset.act,id=a.dataset.id;
+ if(k==='copy')return copy(a.dataset.v||'');
+ if(k==='more'){S.more+=30;return render()}
+ if(k==='ev'){const e=(a.dataset.p==='1'?S.priv:S.events).find(x=>x.id===id);if(e)openEvent({...e,privat:a.dataset.p==='1'});return}
+ if(k==='logout'){a.disabled=true;if(B&&B.signOut)B.signOut();return}
+ if(!db||!S.me){toast('Bitte zuerst anmelden.');return}
+ if(k==='newlead')return openLead();
+ if(k==='newevent')return openNewEvent(a.dataset.d);
+ if(k==='newnews')return openNews();
+ if(k==='newjob')return openNewJob();
+ if(k==='settings')return openSettings();
+ if(k==='rulesedit')return openRulesEdit();
+ if(k==='import')return openImport();
+ if(k==='member'){const m=S.members.find(x=>x.id===id);if(m)openMember(m);return}
+ if(['approve','reject','block','unblock','mkadmin','rmadmin'].includes(k))return teamAct(k,id,a);
+ {const r2=await act2(k,id,a);if(r2)return}
+ if(k==='result'){const j=S.jobs.find(x=>x.id===id);if(j)openResult(j);return}
+ if(k==='bew'){const l=S.leads.find(x=>x.id===id);if(l)openBew(l);return}
+ if((k==='evdel'||k==='newsdel')&&!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent='Wirklich löschen? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return}
+ a.disabled=true;
+ try{
+  if(k==='claim'){if(!consented()){toast('Bitte zuerst die Regeln bestätigen.');return go('regeln')}if(myJobs().length>=LIMIT){toast(`Du hast schon ${LIMIT} Aufträge. Schliesse zuerst welche ab.`);return}
+   const ref=db.doc('jobs/'+id),s=await ref.get(),d=s.exists?s.data():null;if(!d||d.status!=='offen'){toast('Den hat gerade jemand anders genommen.');return}{const sp=await gesperrt(d.telefon);if(sp){toast('Diese Nummer steht auf der Sperrliste ('+(sp.grund||'gesperrt')+') – bitte nicht anrufen.');return}}
+   try{await ref.update({status:'angenommen',assignee:S.me,claimedAt:now(),updatedAt:now()})}catch(err){if(err&&err.code==='not_granted'){toast('Den hat gerade jemand anders genommen.');return}throw err}await log('claim',`Auftrag «${d.betrieb}» angenommen`);toast('Angenommen. Viel Erfolg beim Anruf!')}
+  else if(k==='release'){const j=S.jobs.find(x=>x.id===id);await db.doc('jobs/'+id).update({status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()});await log('release',`Auftrag «${j?j.betrieb:''}» ${j&&j.assignee!==S.me?'freigegeben':'zurückgegeben'}`);toast('Der Auftrag ist wieder offen.')}
+  else if(k==='reopen'){const j=S.jobs.find(x=>x.id===id);await db.doc('jobs/'+id).update({status:'offen',assignee:null,claimedAt:null,ergebnis:'',doneBy:null,doneAt:null,versuche:0,wiedervorlage:null,updatedAt:now()});await log('reopen',`Auftrag «${j?j.betrieb:''}» wieder geöffnet`);toast('Wieder geöffnet.')}
+  else if(k==='consent'){const ck=$('#cons_ck');if(!ck||!ck.checked){toast('Bitte zuerst das Häkchen setzen.');return}await db.doc('consent/'+S.me).set({version:rulesV(),at:now()});await log('consent',`Regeln bestätigt (Version ${rulesV()})`);toast('Danke! Du kannst jetzt Aufträge annehmen.')}
+  else if(k==='evdel'){await db.doc((a.dataset.p==='1'?privPath():'events')+'/'+id).delete();closeSheet();toast('Termin gelöscht.')}
+  else if(k==='newsdel'){await db.doc('news/'+id).delete();toast('News gelöscht.')}
+ }catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}}
+
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.dataset.jf){S.jf=g.dataset.jf;S.jfTouched=true;S.more=30}closeSheet();go(g.dataset.go);return}
+ const x=e.target.closest('[data-x]');if(x){const p=x.dataset.x.split(':');if(p[0]==='go')go(p[1]);return}
+ const c=e.target.closest('[data-jf]');if(c){S.jf=c.dataset.jf;S.jfTouched=true;S.more=30;render();return}
+ const lf=e.target.closest('[data-lf]');if(lf){S.lf=lf.dataset.lf;render();return}
+ const dy=e.target.closest('[data-day]');if(dy){S.calSel=dy.dataset.day;const d=pday(S.calSel);if(d.getMonth()!==S.calM){S.calY=d.getFullYear();S.calM=d.getMonth()}render();return}
+ const cm=e.target.closest('[data-cal]');if(cm){const v=+cm.dataset.cal;if(!v){const d=new Date();S.calY=d.getFullYear();S.calM=d.getMonth();S.calSel=today()}else{const d=new Date(S.calY,S.calM+v,1);S.calY=d.getFullYear();S.calM=d.getMonth()}render();return}
+ const a=e.target.closest('[data-act]');if(a){e.preventDefault();act(a)}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='jq'){S.q=e.target.value;S.more=30;render()}else if(e.target&&e.target.id==='sq'){S.sq=e.target.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='jq')e.target.blur()});
+
+/* ---------- Umfragen ---------- */
+Object.assign(S,{umfragen:[],stimmen:{},alleStimmen:{},umfSub:{},umfSel:{},umfEdit:null,umfMore:5});
+const umfOffen=u=>u.offen!==false&&!(u.endet&&u.endet<today());
+const meineWahl=id=>S.stimmen[id]||null;
+const offeneOhneStimme=()=>S.umfragen.filter(u=>umfOffen(u)&&!meineWahl(u.id)).length;
+function watchUmfragen(list){list.forEach(u=>{if(S.umfSub[u.id])return;S.umfSub[u.id]=1;
+ watchDoc(db.doc('umfragen/'+u.id+'/stimmen/'+S.me),d=>{if(d&&Array.isArray(d.wahl))S.stimmen[u.id]=d.wahl;else delete S.stimmen[u.id]});
+ if(S.admin)watch(db.collection('umfragen/'+u.id+'/stimmen'),d=>{S.alleStimmen[u.id]=d})})}
+function umfZahlen(u){const opts=(u.optionen||[]).map(t=>({t,n:0,wer:[]}));
+ if(S.admin&&S.alleStimmen[u.id]){const st=S.alleStimmen[u.id];st.forEach(s=>[...new Set(s.wahl||[])].forEach(i=>{if(opts[i]){opts[i].n++;opts[i].wer.push(s.id)}}));return{opts,total:st.length}}
+ const e=u.ergebnis;if(e&&Array.isArray(e.zahlen)){e.zahlen.forEach((n,i)=>{if(opts[i])opts[i].n=+n||0});return{opts,total:+e.total||0}}
+ return null}
+function umfrageCard(u){const offen=umfOffen(u),mine=meineWahl(u.id),edit=S.umfEdit===u.id,fuerAlle=u.ergebnisFuerAlle!==false,chef=firm().chef;
+ let h=`<article class="card umf${offen?'':' zu'}"><div class="ch"><h2>${esc(u.frage)}</h2>${offen?pill('Offen','open'):pill('Beendet')}</div>`;
+ h+=`<p class="meta">${esc(who(u.by))} · ${esc(ago(u.createdAt))}${u.endet?(offen?' · läuft bis '+esc(fdate(u.endet)):' · lief bis '+esc(fdate(u.endet))):''}${u.mehrfach?' · mehrere Antworten möglich':''}</p>`;
+ if(offen&&(!mine||edit)){const sel=S.umfSel[u.id]||mine||[];
+  h+=`<form class="umfv" data-umf="${esc(u.id)}" novalidate><div class="opts">${(u.optionen||[]).map((t,i)=>`<label class="opt"><input type="${u.mehrfach?'checkbox':'radio'}" name="w" value="${i}"${sel.includes(i)?' checked':''}><span><b>${esc(t)}</b></span></label>`).join('')}</div><div class="row-btns"><button type="submit" class="btn">${mine?'Stimme ändern':'Abstimmen'}</button>${edit?`<button type="button" class="btn sec" data-act="umfcancel" data-id="${esc(u.id)}">Abbrechen</button>`:''}</div></form>`}
+ else if(mine)h+=`<p class="umfmine">${ic('check')}<span>Deine Stimme: <b>${esc(mine.map(i=>(u.optionen||[])[i]).filter(Boolean).join(', '))}</b></span>${offen?`<button type="button" class="lnk" data-act="umfedit" data-id="${esc(u.id)}">Ändern</button>`:''}</p>`;
+ if(S.admin||(fuerAlle&&(mine||!offen))){const r=umfZahlen(u);
+  if(r)h+=`<div class="umfres">${r.opts.map(o=>`<div class="goal"><div class="gl"><span>${esc(o.t)}</span><b>${o.n}</b></div><div class="gb"><i style="width:${r.total?Math.round(o.n/r.total*100):0}%"></i></div>${S.admin&&o.wer.length?`<p class="meta wer">${esc(o.wer.map(who).join(', '))}</p>`:''}</div>`).join('')}<p class="meta">${r.total} ${r.total===1?'Stimme':'Stimmen'}${S.admin&&!fuerAlle?' · das Ergebnis siehst nur du':''}</p></div>`;
+  else h+=`<p class="hint">Das Ergebnis erscheint hier, sobald die Stimmen ausgezählt sind.</p>`}
+ else if(!fuerAlle&&(mine||!offen))h+=`<p class="hint">Das Ergebnis sieht nur ${esc(chef)}.</p>`;
+ if(!S.admin&&offen)h+=`<p class="hint">${esc(chef)} sieht, wer was gewählt hat${fuerAlle?'. Das Team sieht nur die Zahlen.':'.'}</p>`;
+ if(S.admin)h+=`<div class="row-btns">${offen?`<button type="button" class="btn sec" data-act="umfclose" data-id="${esc(u.id)}">Beenden</button>`:`<button type="button" class="btn sec" data-act="umfopen" data-id="${esc(u.id)}">Wieder öffnen</button>`}<button type="button" class="btn sec danger" data-act="umfdel" data-id="${esc(u.id)}">Löschen</button></div>`;
+ return h+'</article>'}
+function vUmfragen(){const op=S.umfragen.filter(umfOffen),zu=S.umfragen.filter(u=>!umfOffen(u)),n=S.umfMore||5;
+ let h=backTo()+`<div class="ph"><div><h1>Umfragen</h1><p>${S.admin?'Frag dein Team – alle bekommen eine Mitteilung.':'Stimm ab – das dauert nur ein paar Sekunden.'}</p></div>${S.admin?`<button type="button" class="btn" data-act="umfneu">${ic('plus')}Umfrage starten</button>`:''}</div>`;
+ if(!S.umfragen.length)return h+empty(S.admin?'Noch keine Umfrage. Starte die erste!':'Gerade läuft keine Umfrage.');
+ h+=op.length?op.map(umfrageCard).join(''):empty('Gerade läuft keine Umfrage.');
+ if(zu.length)h+=`<h2 class="umfsect">Beendet</h2>`+zu.slice(0,n).map(umfrageCard).join('')+(zu.length>n?`<button type="button" class="btn sec block" data-act="umfmore">Ältere anzeigen</button>`:'');
+ return h}
+function openUmfrageNeu(){openSheet({title:'Umfrage starten',submit:'Umfrage starten',body:`<label class="f"><span>Frage *</span><input name="q" id="u_q" required maxlength="140" autocomplete="off" placeholder="z. B. Wann passt euch der Team-Call?"></label>${[0,1,2,3,4,5].map(i=>`<label class="f"><span>Antwort ${i+1}${i<2?' *':' (optional)'}</span><input name="o${i}" id="u_o${i}" maxlength="80" autocomplete="off"${i<2?' required':''}></label>`).join('')}<label class="check" style="margin-top:14px"><input type="checkbox" name="m" id="u_m"><span>Mehrere Antworten erlaubt</span></label><label class="check" style="margin-top:10px"><input type="checkbox" name="r" id="u_r" checked><span>Ergebnis fürs Team sichtbar (nur Zahlen, ohne Namen)</span></label><label class="f"><span>Läuft bis (optional)</span><input type="date" name="e" id="u_e" min="${today()}"></label><p class="hint">Alle im Team bekommen eine Mitteilung. Du siehst, wer was gewählt hat – das steht auch bei der Umfrage.</p>`,
+ onSubmit:async f=>{const E=f.elements,q=E.q.value.trim(),opts=[0,1,2,3,4,5].map(i=>E['o'+i].value.trim()).filter(Boolean);
+  if(q.length<3){toast('Bitte eine Frage eingeben.');return false}
+  if(opts.length<2){toast('Bitte mindestens zwei Antworten eingeben.');return false}
+  if(new Set(opts.map(o=>o.toLowerCase())).size!==opts.length){toast('Zwei Antworten sind gleich.');return false}
+  await db.collection('umfragen').add({frage:q,optionen:opts,mehrfach:E.m.checked,ergebnisFuerAlle:E.r.checked,endet:E.e.value||null,offen:true,by:S.me,createdAt:now()});
+  await log('umfrage',`Umfrage «${q}» gestartet`);toast('Umfrage gestartet.')}})}
+document.addEventListener('change',e=>{const f=e.target&&e.target.closest&&e.target.closest('form.umfv');if(!f)return;S.umfSel[f.dataset.umf]=[...f.querySelectorAll('input[name=w]:checked')].map(x=>+x.value)});
+document.addEventListener('submit',async e=>{const f=e.target&&e.target.closest&&e.target.closest('form.umfv');if(!f)return;e.preventDefault();
+ const id=f.dataset.umf,u=S.umfragen.find(x=>x.id===id);if(!u||!db||!S.me)return;
+ const wahl=[...f.querySelectorAll('input[name=w]:checked')].map(x=>+x.value).sort((a,b)=>a-b);if(!wahl.length){toast('Bitte eine Antwort wählen.');return}
+ const bt=f.querySelector('[type=submit]');if(bt)bt.disabled=true;
+ try{await db.doc('umfragen/'+id+'/stimmen/'+S.me).set({wahl:u.mehrfach?wahl:wahl.slice(0,1),uid:S.me,at:now()});S.stimmen[id]=u.mehrfach?wahl:wahl.slice(0,1);delete S.umfSel[id];S.umfEdit=null;toast('Danke für deine Stimme!');schedule()}
+ catch(err){console.error(err);toast(err&&err.code==='not_granted'?'Diese Umfrage ist schon beendet.':errMsg(err))}finally{if(bt&&bt.isConnected)bt.disabled=false}});
+
+/* ---------- Navigation & Darstellung ---------- */
+function fromHash(){const h=(location.hash||'').slice(1);return VIEWS[h]?h:'heute'}
+function go(v){if(v==='news')S.seenBefore=LS.get('seenNews','');if(location.hash!=='#'+v){try{location.hash=v}catch(e){S.view=v;render();window.scrollTo(0,0)}}else{S.view=v;render();window.scrollTo(0,0)}}
+window.addEventListener('hashchange',()=>{const v=fromHash();if(v==='news')S.seenBefore=LS.get('seenNews','');S.view=v;closeSheet();render();window.scrollTo(0,0)});
+function renderTabs(){$('#tabs').innerHTML=[['heute','home','Heute'],['auftraege','list','Aufträge'],['kalender','cal','Kalender'],['melden','plus','Melden'],['mehr','more','Mehr']].map(([v,i,t])=>`<button type="button" data-go="${v}" data-tab="${v}">${ic(i)}<span>${t}</span><i class="bdg" id="bg-${v}" hidden></i></button>`).join('')}
+function setB(k,n){const b=document.getElementById('bg-'+k);if(!b)return;b.hidden=!n;b.textContent=typeof n==='number'?(n>9?'9+':String(n)):String(n)}
+function updateChrome(){const fm=firm();$('#firmName').textContent=fm.name;$('#logo').textContent=(fm.name.trim()[0]||'K').toUpperCase();$('#me').textContent=initials(S.myName)||'···';
+ const tab=TAB_OF[S.view]||S.view;document.querySelectorAll('#tabs [data-tab]').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const t=today();setB('heute',myJobs().filter(j=>j.wiedervorlage&&j.wiedervorlage.date&&j.wiedervorlage.date<=t).length);setB('kalender',dayEvents(t).length);setB('melden',S.admin?S.leads.filter(l=>bewOf(l).status==='neu').length:0);setB('mehr',newsUnread()+offeneOhneStimme()+(S.rules&&!consented()?1:0)+(S.admin?S.members.filter(m=>m.status==='pending').length:0))}
+function render(){const main=$('#main');if(!main||!S.ready)return;updateChrome();
+ const ae=document.activeElement,keep=ae&&ae.id&&main.contains(ae)&&ae.tagName==='INPUT'?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null,y=window.scrollY;
+ let html='';try{html=(VIEWS[S.view]||vHeute)()}catch(err){console.error(err);html=empty('Diese Ansicht konnte nicht geladen werden. Bitte die Seite neu laden.')}
+ main.innerHTML=(S.err?banner('Verbindung unterbrochen – die Daten sind vielleicht nicht aktuell.','','','warn'):'')+html;
+ if(keep){const el=document.getElementById(keep.id);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
+ if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
+let rq=0,nt=0;
+function schedule(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()});clearTimeout(nt);nt=setTimeout(resolveNames,200)}
+function resolveNames(){}
+function watch(q,apply,fb,onFirst){let first=true;const fin=()=>{if(first){first=false;onFirst&&onFirst()}};
+ try{q.onSnapshot(s=>{apply(s.docs.map(d=>({id:d.id,...d.data()})));S.err='';fin();schedule()},e=>{console.error(e);if(fb){watch(fb,apply,null,onFirst)}else{S.err=(e&&e.code)||'error';fin();schedule()}})}catch(e){if(fb)watch(fb,apply,null,onFirst);else fin()}}
+function watchDoc(ref,apply){try{ref.onSnapshot(s=>{apply(s.exists?s.data():null);schedule()},e=>console.error(e))}catch(e){}}
+const byNew=(a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''));
+
+/* ---------- Start ---------- */
+let started=false;
+function start(backend){
+ if(started)return;started=true;B=backend;db=B.db;
+ S.me=B.me.id;S.myName=B.me.name||'';S.email=B.me.email||'';S.admin=!!B.me.admin;S.names[S.me]=S.myName;
+ renderTabs();updateChrome();
+ S.view=fromHash();
+ const timer=setTimeout(()=>{if(!S.ready){const m=$('#bootMsg');if(m)m.textContent='Das dauert länger als üblich. Prüfe die Internetverbindung und lade die Seite neu.'}},12000);
+ const ready=()=>{if(!S.ready){S.ready=true;clearTimeout(timer);render()}};
+ watch(db.collection('jobs'),d=>{S.jobs=d},null,ready);
+ watch(S.admin?db.collection('leads'):db.collection('leads').where('by','==',S.me),d=>{S.leads=d});
+ watch(S.admin?db.collection('bewertung'):db.collection('bewertung').where('leadBy','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.bew=m});
+ watch(db.collection('news').orderBy('createdAt','desc').limit(40),d=>{S.news=d.sort(byNew)});
+ watch(db.collection('umfragen').orderBy('createdAt','desc').limit(30),d=>{S.umfragen=d.sort(byNew);watchUmfragen(S.umfragen)});
+ watch(db.collection('events'),d=>{S.events=d});
+ watch(db.collection(privPath()),d=>{S.priv=d});
+ watch(db.collection('activity').orderBy('createdAt','desc').limit(60),d=>{S.act=d.sort(byNew)});
+ watch(db.collection('consent'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.consent=m});
+ watch(db.collection('names'),d=>{d.forEach(x=>{S.names[x.id]=x.name||''});if(S.myName)S.names[S.me]=S.myName});
+ if(S.admin)watch(db.collection('members'),d=>{S.members=d;const me=d.find(x=>x.id===S.me);if(me&&me.name)S.myName=me.name});
+ watchDoc(db.doc('config/regeln'),d=>{S.rules=d});
+ watchDoc(db.doc('config/firma'),d=>{S.firma=d||{}});
+ S.abrM=mkey(new Date());
+ if(S.admin){watch(db.collection('sperrliste'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.sperre=m});watch(db.collection('intern'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.intern=m});watch(db.collection('ziele'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.zieleAll=m})}
+ else watchDoc(db.doc('ziele/'+S.me),d=>{S.meinZiel=d});
+ watch(S.admin?db.collection('auszahlungen'):db.collection('auszahlungen').where('uid','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.pay=m});
+ watch(db.collection('stats').where('woche','==',isoWeek(new Date())),d=>{S.stats=d});
+ watchDoc(db.doc('config/ziele'),d=>{S.ziele=d||{}});
+ watchDoc(db.doc('config/leitfaden'),d=>{S.leitfaden=d});
+ watchDoc(db.doc('data/users/'+S.me+'/push'),d=>{S.pushPrefs=d||{}});
+ pushRefresh();
+}
+return{start};
+})();

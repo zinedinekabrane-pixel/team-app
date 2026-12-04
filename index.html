@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kabra Team</title>
+<meta name="description" content="Team-App für Aufträge, Termine und Meldungen.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#123528">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Team">
+<link rel="stylesheet" href="app.css">
+<script src="config.js"></script>
+</head>
+<body>
+<div id="gate"><div class="gwrap"><div class="boot"><div class="spin"></div><p id="gateMsg">Wird geladen …</p></div></div></div>
+<div id="appRoot" hidden>
+<header class="top"><div class="topin"><div class="logo" id="logo" aria-hidden="true">K</div><div class="firm"><b id="firmName">Team</b><span>Team-App</span></div><button class="av" id="me" data-go="mehr" aria-label="Mehr">···</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Hauptmenü"></nav>
+<main class="wrap" id="main"><div class="boot"><div class="spin"></div><p id="bootMsg">Daten werden geladen …</p></div></main>
+</div>
+<noscript><p style="padding:24px">Bitte JavaScript einschalten.</p></noscript>
+<script src="app.js"></script>
+<script type="module" src="fb.js"></script>
+<script>
+setTimeout(function(){if(!window.__teamBoot){var m=document.getElementById('gateMsg');if(m)m.innerHTML='Die App lädt nicht. Bitte Internetverbindung prüfen und <a href="" onclick="location.reload();return false">neu laden</a>. Auf älteren Handys bitte zuerst iOS oder Android aktualisieren.'}},15000);
+</script>
+</body>
+</html>

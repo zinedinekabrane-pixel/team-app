@@ -1,0 +1,160 @@
+rules_version = '2';
+
+// Team-App – Sicherheitsregeln für Cloud Firestore.
+// Wer Daten sieht: nur angemeldete Personen mit bestätigter E-Mail, die ein Admin freigegeben hat.
+// Inhaber (immer Admin): die E-Mail-Adresse in isOwnerEmail(). Ändert sie, hier anpassen.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myUid() { return request.auth.uid; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function isOwnerEmail() { return verified() && request.auth.token.email.lower() == 'kabrane.studio@gmx.ch'; }
+    function mePath() { return /databases/$(database)/documents/members/$(request.auth.uid); }
+    function meActive() { return verified() && exists(mePath()) && get(mePath()).data.status == 'active'; }
+    function isAdmin() { return isOwnerEmail() || (meActive() && get(mePath()).data.role == 'admin'); }
+    function isActive() { return isOwnerEmail() || meActive(); }
+    function newData() { return request.resource.data; }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function umfrage(id) { return get(/databases/$(database)/documents/umfragen/$(id)).data; }
+
+    // Konten: jede Person legt ihr eigenes an (wartet auf Freigabe), nur Admins ändern Status und Rolle.
+    match /members/{id} {
+      allow get: if isAdmin() || (signedIn() && myUid() == id);
+      allow list: if isAdmin();
+      allow create: if verified() && myUid() == id
+        && newData().keys().hasOnly(['name', 'email', 'role', 'status', 'createdAt'])
+        && newData().name is string && newData().name.size() >= 2 && newData().name.size() <= 60
+        && newData().email == request.auth.token.email
+        && ((newData().role == 'member' && newData().status == 'pending')
+            || (isOwnerEmail() && newData().role == 'admin' && newData().status == 'active'));
+      allow update, delete: if isAdmin();
+    }
+
+    // Anzeigenamen fürs Team (ohne E-Mail-Adressen).
+    match /names/{id} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+
+    // Aufträge: alle Freigegebenen sehen sie; annehmen nur offene, bearbeiten nur eigene.
+    match /jobs/{id} {
+      allow read: if isActive();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isActive() && (
+        (resource.data.status == 'offen'
+          && newData().status == 'angenommen'
+          && newData().assignee == myUid()
+          && changedOnly(['status', 'assignee', 'claimedAt', 'updatedAt']))
+        ||
+        (resource.data.status == 'angenommen'
+          && resource.data.assignee == myUid()
+          && changedOnly(['status', 'assignee', 'claimedAt', 'wiedervorlage', 'ergebnis', 'notiz', 'kontakt', 'versuche', 'doneBy', 'doneAt', 'updatedAt'])
+          && newData().status in ['angenommen', 'offen', 'erledigt', 'gesperrt']
+          && newData().get('assignee', null) in [myUid(), null]
+          && newData().get('doneBy', null) in [myUid(), null])
+      ));
+    }
+
+    // Meldungen: jede Person sieht nur die eigenen, Admins alle.
+    match /leads/{id} {
+      allow read: if isAdmin() || (isActive() && resource.data.by == myUid());
+      allow create: if isActive() && newData().by == myUid();
+      allow update, delete: if isAdmin();
+    }
+
+    // Bewertung und Beträge: nur Admins schreiben; die meldende Person sieht ihre eigenen.
+    match /bewertung/{id} {
+      allow read: if isAdmin() || (isActive() && resource.data.leadBy == myUid());
+      allow write: if isAdmin();
+    }
+
+    match /news/{id} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+
+    match /config/{id} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+
+    // Team-Termine: alle sehen sie; ändern nur wer sie eingetragen hat oder Admins.
+    match /events/{id} {
+      allow read: if isActive();
+      allow create: if isActive() && newData().by == myUid();
+      allow update, delete: if isAdmin() || (isActive() && resource.data.by == myUid());
+    }
+
+    match /activity/{id} {
+      allow read: if isActive();
+      allow create: if isActive() && newData().by == myUid()
+        && newData().keys().hasOnly(['typ', 'text', 'by', 'createdAt']);
+      allow update, delete: if isAdmin();
+    }
+
+    // Pipeline intern (Notizen, nächste Schritte, Offerten): nur Admins.
+    match /intern/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Sperrliste: einzelne Nummer prüfen darf jede freigegebene Person, die ganze Liste nur Admins.
+    // Neue Einträge entstehen auch bei «Kein Interesse» / «Keine Werbung» durch die anrufende Person.
+    match /sperrliste/{id} {
+      allow get: if isActive();
+      allow list: if isAdmin();
+      allow create: if isActive() && newData().by == myUid();
+      allow update, delete: if isAdmin();
+    }
+
+    // Ausbezahlte Provision: Admins schreiben, jede Person sieht ihre eigenen.
+    match /auszahlungen/{id} {
+      allow read: if isAdmin() || (isActive() && resource.data.uid == myUid());
+      allow write: if isAdmin();
+    }
+
+    // Wochenzahlen für die Rangliste: Dokument «Woche_Person»; jede Person zählt nur ihre eigenen.
+    match /stats/{id} {
+      allow read: if isActive();
+      allow create, update: if isAdmin() || (isActive() && newData().uid == myUid() && id == newData().woche + '_' + myUid());
+      allow delete: if isAdmin();
+    }
+
+    // Persönliche Wochenziele: Admins setzen sie.
+    match /ziele/{id} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+
+    // Bestätigung der Regeln: jede Person nur ihre eigene.
+    match /consent/{id} {
+      allow read: if isActive();
+      allow write: if isActive() && myUid() == id;
+    }
+
+    // Umfragen: alle Freigegebenen sehen sie; starten, beenden und löschen nur Admins.
+    // Stimmen: jede Person sieht und ändert nur ihre eigene, solange die Umfrage offen ist; Admins sehen alle.
+    // Das Ergebnis fürs Team (nur Zahlen) schreibt die Cloud Function «umfrageZaehlen».
+    match /umfragen/{id} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+      match /stimmen/{uid} {
+        allow get: if isAdmin() || (isActive() && myUid() == uid);
+        allow list: if isAdmin();
+        allow create, update: if isActive() && myUid() == uid
+          && newData().keys().hasOnly(['wahl', 'uid', 'at'])
+          && newData().uid == myUid()
+          && newData().wahl is list && newData().wahl.size() >= 1 && newData().wahl.size() <= 6
+          && newData().wahl.hasOnly([0, 1, 2, 3, 4, 5])
+          && umfrage(id).offen == true
+          && (umfrage(id).mehrfach == true || newData().wahl.size() == 1);
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Private Termine: nur die Person selbst.
+    match /data/users/{id}/{rest=**} {
+      allow read, write: if isActive() && myUid() == id;
+    }
+  }
+}
