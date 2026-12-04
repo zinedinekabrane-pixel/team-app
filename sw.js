@@ -1,5 +1,5 @@
 /* Team-App – Offline-Grundlage. Online wird immer die neueste Version geladen. */
-const V = 'team-v3';
+const V = 'team-v4';
 const SHELL = ['./', './index.html', './app.css', './app.js', './recht.js', './fb.js', './config.js', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => { })) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())) });
@@ -11,6 +11,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return;
+  if (u.pathname.includes('/media/')) return; // Videos direkt laden (Teilanfragen), nicht zwischenspeichern
   e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)) } return res }).catch(() => caches.match(r).then(m => m || caches.match('./index.html'))));
 });
 

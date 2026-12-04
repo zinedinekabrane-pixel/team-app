@@ -17,6 +17,11 @@ service cloud.firestore {
     function newData() { return request.resource.data; }
     function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     function umfrage(id) { return get(/databases/$(database)/documents/umfragen/$(id)).data; }
+    // Start-Training (Videos, Regeln, Verträge, Kurzschulung) abgeschlossen: erst dann Aufträge annehmen.
+    function startOk() {
+      let c = get(/databases/$(database)/documents/consent/$(request.auth.uid)).data;
+      return c.get('start', {}).get('done', null) != null && c.get('quiz', {}).get('ok', false) == true;
+    }
 
     // Konten: jede Person legt ihr eigenes an (wartet auf Freigabe), nur Admins ändern Status und Rolle.
     match /members/{id} {
@@ -45,6 +50,7 @@ service cloud.firestore {
         (resource.data.status == 'offen'
           && newData().status == 'angenommen'
           && newData().assignee == myUid()
+          && startOk()
           && changedOnly(['status', 'assignee', 'claimedAt', 'updatedAt']))
         ||
         (resource.data.status == 'angenommen'

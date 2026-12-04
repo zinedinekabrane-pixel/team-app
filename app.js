@@ -134,7 +134,7 @@ function vHeute(){
  const mine=myJobs(),evs=dayEvents(t),lim=new Date(Date.now()-7*864e5).toISOString();
  const doneWk=S.jobs.filter(j=>S.me&&j.doneBy===S.me&&String(j.doneAt||'')>=lim).length;
  let h=`<section class="hello"><p class="kick">${WDL[d.getDay()]}, ${d.getDate()}. ${MONL[d.getMonth()]}</p><h1>${esc(gr)}${first?', '+esc(first):''}</h1></section>`;
- h+=praesBanner();if(S.admin&&!binDrin())h+=`<div class="praes off sm"><span class="dot"></span><div class="pt"><b>Im Büro?</b><small>Zeig dem Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`;
+ h+=hud();h+=praesBanner();if(S.admin&&!binDrin())h+=`<div class="praes off sm"><span class="dot"></span><div class="pt"><b>Im Büro?</b><small>Zeig dem Team, dass du erreichbar bist.</small></div><button type="button" class="btn sm" data-act="praesan">${ic('office')}Ich bin im Büro</button></div>`;
  if(S.admin&&regelnAlt())h+=`<div class="banner warn"><p>Die Regeln nennen noch die alte Provision (50 % vom Verkaufspreis). Aktualisiere den Abschnitt – danach bestätigt das Team die Regeln neu.</p><button type="button" class="btn sm" data-act="regelnprov">Regeln aktualisieren</button></div>`;
  if(S.rules&&!consented())h+=banner('Bitte lies die Regeln und bestätige sie. Danach kannst du Aufträge annehmen.','Regeln lesen','go:regeln','warn');
  {const ou=S.umfragen.filter(u=>umfOffen(u)&&!meineWahl(u.id));if(ou.length)h+=banner(ou.length>1?ou.length+' Umfragen warten auf deine Stimme.':'Neue Umfrage: «'+ou[0].frage+'»','Abstimmen','go:umfragen')}
@@ -202,6 +202,7 @@ function vMehr(){
  if(S.admin)it.push(['team','team','Team & Zugänge','Anmeldungen freigeben, Team verwalten',pend],['abrechnung','coin','Abrechnung','Provision pro Monat, ausbezahlt, Excel-Export',0],['sperre','x','Sperrliste','Nummern, die nie mehr angerufen werden',0]);
  let h=`<div class="ph"><div><h1>Mehr</h1></div></div><section class="card" style="margin-bottom:14px"><div class="menu">${it.map(([v,i,t,s,b])=>`<button type="button" class="mi" data-go="${v}"><span class="mic">${ic(i)}</span><span class="mt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${b?`<span class="pill new">${esc(b)}</span>`:''}${ic('chev','chev')}</button>`).join('')}${S.admin?`<button type="button" class="mi" data-act="settings"><span class="mic">${ic('gear')}</span><span class="mt"><b>Einstellungen</b><small>Firmendaten, Regeln, Gesprächshilfe, Ziele, Import</small></span>${ic('chev','chev')}</button>`:''}</div></section>`;
  h+=`<section class="card"><div class="acct"><button type="button" class="avbtn" data-act="profil" aria-label="Profilbild ändern">${avatar(S.me,46)}<i>${ic('camera')}</i></button><div class="acctt"><b>${esc(S.myName||'Teammitglied')}</b><small>${esc(S.email||'')}${S.admin?' · Admin':''}</small></div><button type="button" class="btn sec sm" data-act="logout">Abmelden</button></div></section>`;
+ h+=`<section class="card" style="margin-top:14px"><div class="ch"><h2>Look</h2><div class="seg2" role="group" aria-label="Look"><button type="button" class="${lookNow()==='game'?'on':''}" data-act="look" data-id="game">Game</button><button type="button" class="${lookNow()==='klassisch'?'on':''}" data-act="look" data-id="klassisch">Klassisch</button></div></div><p class="hint" style="margin:4px 0 0">Game: Neon-Look mit Einblendungen bei Missionen, Deals und Beförderungen. Gilt nur auf diesem Gerät.</p></section>`;
  h+=`<p class="foot">${esc(firm().name)} · Fragen? ${esc(firm().chef)}${firm().tel?', '+esc(firm().tel):''}</p>`;
  return h}
 function vNews(){
@@ -355,7 +356,7 @@ function openRulesEdit(){openSheet({title:'Regeln bearbeiten',submit:'Regeln spe
 
 /* ---------- Team & Zugänge ---------- */
 function openMember(m){const st=memberStats(m.id),self=m.id===S.me;
- openSheet({title:m.name||'Teammitglied',submit:'Namen speichern',body:`<p class="shsub">${esc(m.email||'')}</p><dl class="dl"><div><dt>Status</dt><dd>${m.status==='active'?'Freigegeben':m.status==='blocked'?'Gesperrt':'Wartet auf Freigabe'}${m.role==='admin'?' · Admin':''}</dd></div><div><dt>Dabei seit</dt><dd>${esc(m.createdAt?fdate(dstr(new Date(m.createdAt))):'–')}</dd></div><div><dt>Regeln</dt><dd>${st.ok&&st.quiz?'bestätigt, Kurzschulung bestanden':st.ok?'bestätigt, Kurzschulung fehlt':'noch nicht bestätigt'}</dd></div><div><dt>In Arbeit</dt><dd>${st.bei} ${st.bei===1?'Auftrag':'Aufträge'}</dd></div><div><dt>Meldungen</dt><dd>${st.leads}, davon ${st.won} gewonnen</dd></div><div><dt>Verträge gelesen</dt><dd>${rechtOk(m.id)?'ja, am '+esc(fdate(dstr(new Date(S.consent[m.id].recht.at)))):'noch nicht'}</dd></div><div><dt>Vertrag unterschrieben</dt><dd>${m.vertragAm?esc(fdate(m.vertragAm)):'noch nicht'}</dd></div></dl>
+ openSheet({title:m.name||'Teammitglied',submit:'Namen speichern',body:`<p class="shsub">${esc(m.email||'')}</p><dl class="dl"><div><dt>Status</dt><dd>${m.status==='active'?'Freigegeben':m.status==='blocked'?'Gesperrt':'Wartet auf Freigabe'}${m.role==='admin'?' · Admin':''}</dd></div><div><dt>Dabei seit</dt><dd>${esc(m.createdAt?fdate(dstr(new Date(m.createdAt))):'–')}</dd></div><div><dt>Regeln</dt><dd>${st.ok&&st.quiz?'bestätigt, Kurzschulung bestanden':st.ok?'bestätigt, Kurzschulung fehlt':'noch nicht bestätigt'}</dd></div><div><dt>In Arbeit</dt><dd>${st.bei} ${st.bei===1?'Auftrag':'Aufträge'}</dd></div><div><dt>Meldungen</dt><dd>${st.leads}, davon ${st.won} gewonnen</dd></div><div><dt>Start-Training</dt><dd>${m.role==='admin'?'nicht nötig (Admin)':startDone(m.id)?'abgeschlossen am '+esc(fdate(dstr(new Date(S.consent[m.id].start.done)))):(()=>{const c=S.consent[m.id]||{},st=c.start||{};return 'noch nicht – '+[st.tutorial?'Tutorial ✓':'Tutorial offen',st.training?'Training ✓':'Training offen',c.quiz&&c.quiz.ok?'Kurzschulung ✓':'Kurzschulung offen'].join(', ')})()}</dd></div><div><dt>Verträge gelesen</dt><dd>${rechtOk(m.id)?'ja, am '+esc(fdate(dstr(new Date(S.consent[m.id].recht.at)))):'noch nicht'}</dd></div><div><dt>Vertrag unterschrieben</dt><dd>${m.vertragAm?esc(fdate(m.vertragAm)):'noch nicht'}</dd></div></dl>
  <label class="f"><span>Name</span><input name="nm" id="m_nm" required maxlength="60" value="${esc(m.name||'')}"></label>
  ${istInhaber(m.id)?'':`<p class="lbl">Lohn und Vertrag</p><label class="check"><input type="checkbox" name="ab"${m.abzug?' checked':''}><span>Sozialabzüge AHV/IV/EO und ALV (ab CHF 2'500 Jahreslohn oder auf Wunsch)</span></label><label class="check"><input type="checkbox" name="nb"${m.nbu?' checked':''}><span>Nichtberufsunfall abziehen (8 Std. oder mehr pro Woche)</span></label><label class="check"><input type="checkbox" name="f5"${m.ferien5?' checked':''}><span>5 Wochen Ferien (unter 20 Jahren)</span></label><div class="f2"><label class="f"><span>Quellensteuer in %</span><input type="number" inputmode="decimal" min="0" max="40" step="0.01" name="qs" value="${esc(m.qst||'')}" placeholder="0"></label><label class="f"><span>Vertrag unterschrieben am</span><input type="date" name="va" value="${esc(m.vertragAm||'')}"></label></div><button type="button" class="btn sec block" data-act="vertragneu" data-id="${esc(m.id)}">${ic('doc')}Arbeitsvertrag erstellen</button>`}
  ${self?'<p class="hint">Das bist du.</p>':`<div class="btnstack">${m.role==='admin'?`<button type="button" class="btn sec block" data-act="rmadmin" data-id="${esc(m.id)}">Admin-Rechte entfernen</button>`:`<button type="button" class="btn sec block" data-act="mkadmin" data-id="${esc(m.id)}">Zum Admin machen</button>`}${m.status==='blocked'?`<button type="button" class="btn sec block" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button>`:`<button type="button" class="btn ghost danger block" data-act="block" data-id="${esc(m.id)}">Zugang sperren</button>`}</div><p class="hint">Sperren: Die Person sieht sofort nichts mehr. Ihre offenen Aufträge gehen zurück in die Liste. Admins können alles bearbeiten, auch Regeln und Provisionen.</p>`}`,
@@ -497,7 +498,7 @@ const QUIZ=[
 /* ---------- Erweiterungen: Funktionen ---------- */
 const stOf=l=>{const s=bewOf(l).status||'neu';return s==='in Arbeit'?'kontakt':s};
 function firmFull(){const f=S.firma||{},b=firm();const ort=f.ort||CFG.ort||'';return{...b,voll:f.inhaberVoll||CFG.inhaberVoll||'',adresse:f.adresse||'',ort,ortKurz:ort.replace(/^\d{4}\s*/,''),email:f.email||CFG.email||'',web:f.web||CFG.web||'',mwst:f.mwst||''}}
-function bumpStat(f,uid,n){uid=uid||S.me;if(!db||!uid||!db.inc)return;const wk=isoWeek(new Date());db.doc('stats/'+wk+'_'+uid).set({uid,woche:wk,[f]:db.inc(n||1),...(uid===S.me?{at:now()}:{})},{merge:true}).catch(e=>console.warn('stats',e))}
+function bumpStat(f,uid,n){uid=uid||S.me;if(!db||!uid||!db.inc)return;const wk=isoWeek(new Date());db.doc('stats/'+wk+'_'+uid).set({uid,woche:wk,[f]:db.inc(n||1),...(uid===S.me?{at:now()}:{})},{merge:true}).catch(e=>console.warn('stats',e));if(uid===S.me){if(f==='anrufe')gameXP(PUNKTE.anrufe*(n||1));else if(f==='meldungen')gameFx({kind:'start',t:'Kunde gemeldet',s:'+'+PUNKTE.meldungen+' Punkte'})}}
 async function gesperrt(t){const k=telNorm(t);if(!k)return null;if(S.admin)return S.sperre[k]||null;try{const s=await db.doc('sperrliste/'+k).get();return s&&s.exists?s.data():null}catch(e){return null}}
 async function addSperre(j,grund){const k=telNorm(j.telefon);if(!k)return;try{await db.doc('sperrliste/'+k).set({telefon:j.telefon||'',betrieb:j.betrieb||'',grund,by:S.me,createdAt:now(),jobId:j.id||null})}catch(e){/* steht schon drauf */}}
 
@@ -528,7 +529,7 @@ function openQuiz(){
  onSubmit:async f=>{if(f.dataset.retried){closeSheet();openQuiz();return false}let ok=0;const sets=[...f.querySelectorAll('.qz')];
   sets.forEach((fs,n)=>{const v=(f.elements['q'+n]||{}).value,q=QUIZ[+fs.dataset.q],x=fs.querySelector('.qx'),right=v==='0';if(right)ok++;fs.classList.toggle('bad',!right);fs.classList.toggle('good',right);x.hidden=right;x.textContent=right?'':'Richtig wäre: '+qv(q[1][0])+' – '+qv(q[2])});
   if(ok<sets.length){toast(`${ok} von ${sets.length} richtig. Lies die Hinweise – dann gibt es neue Fragen.`);const b=f.querySelector('[type=submit]');if(b)b.textContent='Neue Fragen';f.dataset.retried='1';f.querySelectorAll('input[type=radio]').forEach(i=>i.disabled=true);return false}
-  await db.doc('consent/'+S.me).set({version:rulesV(),at:now(),quiz:{ok:true,at:now(),n:sets.length},...((S.consent[S.me]||{}).recht?{recht:S.consent[S.me].recht}:{})});
+  await db.doc('consent/'+S.me).set({version:rulesV(),at:now(),quiz:{ok:true,at:now(),n:sets.length}},{merge:true});
   await log('consent',`Regeln bestätigt und Kurzschulung bestanden (Version ${rulesV()})`);
   toast('Bestanden! Du kannst jetzt Aufträge annehmen.')}})}
 
@@ -699,12 +700,12 @@ async function act(a){
  if((k==='evdel'||k==='newsdel')&&!a.classList.contains('armed')){a.classList.add('armed');a.dataset.old=a.textContent;a.textContent='Wirklich löschen? Nochmals tippen';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent=a.dataset.old}},4000);return}
  a.disabled=true;
  try{
-  if(k==='claim'){if(!consented()){toast('Bitte zuerst die Regeln bestätigen.');return go('regeln')}if(myJobs().length>=LIMIT){toast(`Du hast schon ${LIMIT} Aufträge. Schliesse zuerst welche ab.`);return}
+  if(k==='claim'){if(startNoetig()){toast('Bitte zuerst das Start-Training abschliessen.');return go('heute')}if(!consented()){toast('Bitte zuerst die Regeln bestätigen.');return go('regeln')}if(myJobs().length>=LIMIT){toast(`Du hast schon ${LIMIT} Aufträge. Schliesse zuerst welche ab.`);return}
    const ref=db.doc('jobs/'+id),s=await ref.get(),d=s.exists?s.data():null;if(!d||d.status!=='offen'){toast('Den hat gerade jemand anders genommen.');return}{const sp=await gesperrt(d.telefon);if(sp){toast('Diese Nummer steht auf der Sperrliste ('+(sp.grund||'gesperrt')+') – bitte nicht anrufen.');return}}
-   try{await ref.update({status:'angenommen',assignee:S.me,claimedAt:now(),updatedAt:now()})}catch(err){if(err&&err.code==='not_granted'){toast('Den hat gerade jemand anders genommen.');return}throw err}await log('claim',`Auftrag «${d.betrieb}» angenommen`);toast('Angenommen. Viel Erfolg beim Anruf!')}
+   try{await ref.update({status:'angenommen',assignee:S.me,claimedAt:now(),updatedAt:now()})}catch(err){if(err&&err.code==='not_granted'){toast('Den hat gerade jemand anders genommen.');return}throw err}await log('claim',`Auftrag «${d.betrieb}» angenommen`);if(lookNow()==='game')gameFx({kind:'start',t:'Mission gestartet',s:d.betrieb});else toast('Angenommen. Viel Erfolg beim Anruf!')}
   else if(k==='release'){const j=S.jobs.find(x=>x.id===id);await db.doc('jobs/'+id).update({status:'offen',assignee:null,claimedAt:null,wiedervorlage:null,updatedAt:now()});await log('release',`Auftrag «${j?j.betrieb:''}» ${j&&j.assignee!==S.me?'freigegeben':'zurückgegeben'}`);toast('Der Auftrag ist wieder offen.')}
   else if(k==='reopen'){const j=S.jobs.find(x=>x.id===id);await db.doc('jobs/'+id).update({status:'offen',assignee:null,claimedAt:null,ergebnis:'',doneBy:null,doneAt:null,versuche:0,wiedervorlage:null,updatedAt:now()});await log('reopen',`Auftrag «${j?j.betrieb:''}» wieder geöffnet`);toast('Wieder geöffnet.')}
-  else if(k==='consent'){const ck=$('#cons_ck');if(!ck||!ck.checked){toast('Bitte zuerst das Häkchen setzen.');return}await db.doc('consent/'+S.me).set({version:rulesV(),at:now(),...((S.consent[S.me]||{}).recht?{recht:S.consent[S.me].recht}:{})});await log('consent',`Regeln bestätigt (Version ${rulesV()})`);toast('Danke! Du kannst jetzt Aufträge annehmen.')}
+  else if(k==='consent'){const ck=$('#cons_ck');if(!ck||!ck.checked){toast('Bitte zuerst das Häkchen setzen.');return}await db.doc('consent/'+S.me).set({version:rulesV(),at:now()},{merge:true});await log('consent',`Regeln bestätigt (Version ${rulesV()})`);toast(startNoetig()?'Danke! Regeln bestätigt.':'Danke! Du kannst jetzt Aufträge annehmen.')}
   else if(k==='evdel'){await db.doc((a.dataset.p==='1'?privPath():'events')+'/'+id).delete();closeSheet();toast('Termin gelöscht.')}
   else if(k==='newsdel'){await db.doc('news/'+id).delete();toast('News gelöscht.')}
  }catch(err){console.error(err);toast(errMsg(err))}finally{a.disabled=false}}
@@ -979,6 +980,7 @@ async function regelnProvUpdate(){const t=String(S.rules.text||''),neu=t.replace
 /* ---------- Aktionen der neuen Bereiche ---------- */
 async function act3(k,id,a){
  if(k==='profil'){openProfil();return true}
+ if(k==='look'){LS.set('look',id==='klassisch'?'klassisch':'game');applyLook();render();if(id!=='klassisch')gameFx({kind:'start',t:'Game-Look an',s:'Viel Erfolg da draussen!'});return true}
  if(k==='praesan'){openPraes();return true}
  if(k==='praesaus'){a.disabled=true;try{await praesAus()}finally{a.disabled=false}return true}
  if(k==='lbp'){S.lbP=id==='gesamt'?'gesamt':'woche';render();return true}
@@ -995,6 +997,62 @@ async function act3(k,id,a){
  if(k==='regelnprov'){if(!S.admin)return true;a.disabled=true;try{await regelnProvUpdate()}finally{a.disabled=false}return true}
  return false}
 
+/* ---------- Game-Look ---------- */
+const lookNow=()=>LS.get('look','game')==='klassisch'?'klassisch':'game';
+function applyLook(){const l=lookNow();document.documentElement.dataset.look=l;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',l==='game'?'#1b1140':'#123528')}
+function gameFx(o){if(lookNow()!=='game'){if(o.toast)toast(o.toast);return}
+ document.querySelectorAll('.gfx').forEach(x=>x.remove());const el=document.createElement('div');el.className='gfx '+(o.kind||'');el.setAttribute('role','status');
+ el.innerHTML=`<div class="band">${o.icon||''}<div class="gt">${esc(o.t)}</div>${o.cash!=null?`<div class="gcash">+CHF 0.00</div>`:''}${o.s?`<div class="gs">${esc(o.s)}</div>`:''}</div>`;
+ document.body.appendChild(el);
+ if(o.cash!=null){const c=el.querySelector('.gcash'),t0=performance.now(),D=1000,fmt=v=>(Math.round(v*100)/100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);c.textContent='+CHF '+fmt(o.cash*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
+ setTimeout(()=>el.remove(),o.ms||3000)}
+function gameXP(n){if(lookNow()!=='game'||!n)return;const el=document.createElement('div');el.className='gxp';el.textContent='+'+n+(n===1?' Punkt':' Punkte');document.body.appendChild(el);setTimeout(()=>el.remove(),1600)}
+function dealCheck(alt,neu){if(!S.bwOk)return;Object.keys(neu).forEach(id=>{const b=neu[id],a=alt[id]||{};if(b.status==='gewonnen'&&a.status!=='gewonnen'&&b.leadBy===S.me){const c=pv();gameFx({kind:'cash',t:'Deal abgeschlossen',s:b.betrieb||'',cash:rechne(b.betrag,b.kosten,c.anteil).du,toast:'Abschluss! «'+(b.betrieb||'')+'» ist gewonnen.',ms:3600})}})}
+function rangCheck(){if(!S.me||!S.statsLoaded||!S.raengeLoaded)return;const i=rangVon(gesamtPunkte(S.me)).i,k='rangI_'+S.me,last=LS.get(k,null);
+ if(last===null||i<last){LS.set(k,i);return}if(i>last){LS.set(k,i);const r=raenge()[i];gameFx({kind:'rang',icon:rangIcon(i,84),t:'Befördert: '+r.name,s:r.vorteil?'Vorteil: '+r.vorteil:'Neuer Rang im Live-Board',toast:'Neuer Rang: '+r.name+'!',ms:4000})}}
+function hud(){const gp=gesamtPunkte(S.me),{r,nx,i}=rangVon(gp),pct=nx?Math.max(3,Math.min(100,Math.round((gp-r.ab)/Math.max(1,nx.ab-r.ab)*100))):100,M=mkey(new Date()),cash=((calcAbr(M)[S.me])||{}).total||0;
+ return `<button type="button" class="hud" data-go="rang" aria-label="Rang und Punkte ansehen">${rangIcon(i,46)}<span class="hudm"><b>${esc(r.name)}</b><span class="hudbar"><i style="width:${pct}%"></i></span><small>${gp} Punkte${nx?' · noch '+(nx.ab-gp)+' bis '+esc(nx.name):''}</small></span><span class="hudc"><small>${esc(MONL[new Date().getMonth()])}</small><b>${chf(cash)}</b></span></button>`}
+
+/* ---------- Start-Training (Pflicht vor dem ersten Auftrag) ---------- */
+const START_VIDEOS={tutorial:{t:'So funktioniert die App',s:'In knapp 2 Minuten durch alle Schritte.',src:'media/App-Tutorial.mp4',poster:'media/App-Tutorial.jpg'},training:{t:'Akquise-Training',s:'So führst du ein gutes Telefongespräch.',src:'media/Akquise-Training.mp4',poster:'media/Akquise-Training.jpg'}};
+const startC=()=>S.consent[S.me]||{};
+function startSchritte(){const c=startC(),st=c.start||{};return[
+ {k:'tutorial',t:'Video: So funktioniert die App',ok:!!st.tutorial},
+ {k:'training',t:'Video: Akquise-Training',ok:!!st.training},
+ {k:'regeln',t:'Regeln lesen und bestätigen',ok:!S.rules||(c.version||0)>=rulesV()},
+ {k:'recht',t:'Provision und Vertrag lesen',ok:rechtOk(S.me)},
+ {k:'quiz',t:'Kurzschulung bestehen',ok:!!(c.quiz&&c.quiz.ok)}]}
+const startDone=uid=>{const c=S.consent[uid]||{};return !!(c.start&&c.start.done)};
+const startNoetig=()=>!S.admin&&!!S.me&&!!S.consentLoaded&&!startDone(S.me);
+let startWriting=false;
+async function startCheck(){if(!startNoetig()||startWriting)return;if(!startSchritte().every(x=>x.ok))return;startWriting=true;
+ try{await db.doc('consent/'+S.me).set({start:{...(startC().start||{}),done:now()}},{merge:true});await log('start','hat das Start-Training abgeschlossen');gameFx({kind:'rang',t:'Training geschafft',s:'Jetzt kannst du Aufträge annehmen. Viel Erfolg!',toast:'Start-Training geschafft! Jetzt kannst du Aufträge annehmen.',ms:3600})}catch(e){console.error(e);toast(errMsg(e))}finally{startWriting=false}}
+function startVideoHTML(k,done){const v=START_VIDEOS[k];return `<div class="svid"><video id="sv_${k}" data-k="${k}" playsinline controls controlslist="nodownload noplaybackrate" disablepictureinpicture preload="metadata" poster="${esc(v.poster)}" src="${esc(v.src)}"></video><div class="svbar"><i id="svp_${k}" style="width:${done?100:0}%"></i></div><p class="hint" id="svh_${k}">${done?'Angeschaut.':'Schau das Video bis zum Schluss. Vorspulen geht nur bis zur Stelle, die du schon gesehen hast.'}</p></div>`}
+function vStart(){const st=startSchritte(),cur=st.findIndex(x=>!x.ok),n=st.filter(x=>x.ok).length;
+ let h=`<section class="hello"><p class="kick">Start-Training · ${n} von ${st.length} erledigt</p><h1>Willkommen${S.myName?', '+esc(S.myName.split(' ')[0]):''}!</h1><p class="meta" style="margin-top:6px">Bevor du Aufträge annehmen kannst, machst du diese ${st.length} Schritte. Das dauert etwa 15 Minuten. Du kannst aufhören und später weitermachen – dein Stand bleibt gespeichert.</p></section>`;
+ h+=`<div class="sprog"><i style="width:${Math.round(n/st.length*100)}%"></i></div><ol class="steps">`;
+ st.forEach((x,i)=>{const state=x.ok?'ok':i===cur?'cur':'lock';let body='';
+  if(i===cur){if(x.k==='tutorial'||x.k==='training'){const v=START_VIDEOS[x.k];body=`<p class="meta">${esc(v.s)}</p>${startVideoHTML(x.k,false)}`}
+   else if(x.k==='regeln')body=`<div class="sdoc rules">${rulesHTML(S.rules&&S.rules.text)}</div><div class="consent"><label class="check"><input type="checkbox" id="cons_ck"><span>Ich habe die Regeln gelesen und halte mich daran.</span></label><button type="button" class="btn block" data-act="consent">Regeln bestätigen</button></div>`;
+   else if(x.k==='recht'){const R=RECHT(),v=rvars();body=`<p class="meta">So wirst du bezahlt und das steht in deinem Vertrag. Den Vertrag unterschreibst du später mit ${esc(firm().chef)} auf Papier.</p>${['reglement','merkblatt','vertrag'].map((id,j)=>{const d=R.docs.find(y=>y.id===id);return d?`<details class="sdet"${j===0?' open':''}><summary>${esc(d.titel)}</summary><div class="sdoc rdoc">${rechtHTML(d.text,v)}</div></details>`:''}).join('')}<div class="consent"><label class="check"><input type="checkbox" id="recht_ck"><span>Ich habe das Provisionsreglement, das Merkblatt und den Arbeitsvertrag gelesen und verstanden.</span></label><button type="button" class="btn block" data-act="rechtok">Bestätigen</button></div>`}
+   else if(x.k==='quiz')body=`<p class="meta">5 Fragen zu Regeln, Angebot und Provision. Alle richtig = bestanden. Du kannst es beliebig oft versuchen.</p><button type="button" class="btn block amber" data-act="quiz">Kurzschulung starten</button>`}
+  h+=`<li class="step ${state}"><div class="sth"><span class="stn">${x.ok?ic('check'):i+1}</span><b>${esc(x.t)}</b>${state==='lock'?'<small>gesperrt</small>':''}</div>${body?`<div class="stb">${body}</div>`:''}</li>`});
+ h+=`</ol>`;
+ if(cur<0)h+=`<section class="card"><div class="okline">${ic('check')}Alles erledigt – einen Moment …</div></section>`;
+ h+=`<p class="foot">Fragen? ${esc(firm().chef)}${firm().tel?', <a href="tel:'+esc(telHref(firm().tel))+'">'+esc(firm().tel)+'</a>':''} · <button type="button" class="lnk" style="min-height:0;padding:0" data-act="logout">Abmelden</button></p>`;
+ return h}
+const startSig=()=>JSON.stringify([startSchritte().map(x=>x.ok),rulesV(),!!S.rules,lookNow()]);
+function startBind(){document.querySelectorAll('.svid video').forEach(v=>{if(v.dataset.bound)return;v.dataset.bound='1';const k=v.dataset.k,LK='svmax_'+S.me+'_'+k;let max=+LS.get(LK,0)||0,saved=0,done=false;
+ const bar=document.getElementById('svp_'+k),hint=document.getElementById('svh_'+k);
+ const show=()=>{const d=v.duration;if(bar&&d>0)bar.style.width=Math.min(100,Math.round(max/d*100))+'%'};
+ v.addEventListener('loadedmetadata',()=>{if(max>2&&v.duration&&max<v.duration-2){try{v.currentTime=max}catch(e){}}show()});
+ v.addEventListener('ratechange',()=>{if(v.playbackRate!==1)v.playbackRate=1});
+ v.addEventListener('timeupdate',()=>{const t=v.currentTime;if(!v.seeking&&t<=max+2.5&&t>max){max=t;if(Date.now()-saved>2000){LS.set(LK,max);saved=Date.now()}}show()});
+ v.addEventListener('seeking',()=>{if(v.currentTime>max+1.5){v.currentTime=max;if(hint)hint.textContent='Vorspulen geht erst, wenn du das Video einmal ganz gesehen hast.'}});
+ v.addEventListener('ended',async()=>{const d=v.duration;LS.set(LK,max);if(done)return;if(!(d>0)||max<d-2.5){if(hint)hint.textContent='Bitte das ganze Video anschauen – ein Stück fehlt noch.';return}done=true;
+  try{await db.doc('consent/'+S.me).set({start:{...(startC().start||{}),[k]:now()}},{merge:true});LS.del(LK);gameFx({kind:'start',t:'Video geschafft',s:START_VIDEOS[k].t,toast:'Video angeschaut. Weiter geht’s!'})}catch(e){done=false;toast(errMsg(e))}});
+ v.addEventListener('webkitendfullscreen',()=>{})})}
+
 /* ---------- Navigation & Darstellung ---------- */
 function fromHash(){const h=(location.hash||'').slice(1);return VIEWS[h]?h:'heute'}
 function go(v){if(v==='news')S.seenBefore=LS.get('seenNews','');if(location.hash!=='#'+v){try{location.hash=v}catch(e){S.view=v;render();window.scrollTo(0,0)}}else{S.view=v;render();window.scrollTo(0,0)}}
@@ -1005,6 +1063,9 @@ function updateChrome(){const fm=firm();$('#firmName').textContent=fm.name;$('#l
  const tab=TAB_OF[S.view]||S.view;document.querySelectorAll('#tabs [data-tab]').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  const t=today();setB('heute',myJobs().filter(j=>j.wiedervorlage&&j.wiedervorlage.date&&j.wiedervorlage.date<=t).length);setB('kalender',dayEvents(t).length);setB('melden',S.admin?S.leads.filter(l=>bewOf(l).status==='neu').length:0);setB('mehr',newsUnread()+offeneOhneStimme()+(S.rules&&!consented()?1:0)+(S.admin?S.members.filter(m=>m.status==='pending').length:0))}
 function render(){const main=$('#main');if(!main||!S.ready)return;updateChrome();if(S.admin)topfSync();
+ if(!S.admin&&!S.consentLoaded){main.innerHTML='<div class="boot" style="min-height:200px"><div class="spin"></div></div>';return}
+ if(startNoetig()){document.body.classList.add('startlock');const sig=startSig();if(main.dataset.startSig===sig&&main.querySelector('.steps'))return;main.dataset.startSig=sig;main.innerHTML=vStart();startBind();return}
+ if(document.body.classList.contains('startlock')){document.body.classList.remove('startlock');delete main.dataset.startSig;if(S.view!=='heute'){S.view='heute';try{history.replaceState(null,'','#heute')}catch(e){}}}
  const ae=document.activeElement,keep=ae&&ae.id&&main.contains(ae)&&ae.tagName==='INPUT'?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null,y=window.scrollY;
  let html='';try{html=(VIEWS[S.view]||vHeute)()}catch(err){console.error(err);html=empty('Diese Ansicht konnte nicht geladen werden. Bitte die Seite neu laden.')}
  main.innerHTML=(S.err?banner('Verbindung unterbrochen – die Daten sind vielleicht nicht aktuell.','','','warn'):'')+html;
@@ -1022,21 +1083,21 @@ const byNew=(a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')
 let started=false;
 function start(backend){
  if(started)return;started=true;B=backend;db=B.db;
- S.me=B.me.id;S.myName=B.me.name||'';S.email=B.me.email||'';S.admin=!!B.me.admin;S.names[S.me]=S.myName;
+ applyLook();S.me=B.me.id;S.myName=B.me.name||'';S.email=B.me.email||'';S.admin=!!B.me.admin;S.names[S.me]=S.myName;
  renderTabs();updateChrome();
  S.view=fromHash();
  const timer=setTimeout(()=>{if(!S.ready){const m=$('#bootMsg');if(m)m.textContent='Das dauert länger als üblich. Prüfe die Internetverbindung und lade die Seite neu.'}},12000);
  const ready=()=>{if(!S.ready){S.ready=true;clearTimeout(timer);render()}};
  watch(db.collection('jobs'),d=>{S.jobs=d},null,ready);
  watch(S.admin?db.collection('leads'):db.collection('leads').where('by','==',S.me),d=>{S.leads=d},null,()=>{S.ldOk=true});
- watch(S.admin?db.collection('bewertung'):db.collection('bewertung').where('leadBy','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.bew=m},null,()=>{S.bwOk=true});
+ watch(S.admin?db.collection('bewertung'):db.collection('bewertung').where('leadBy','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});dealCheck(S.bew||{},m);S.bew=m},null,()=>{S.bwOk=true});
  watch(db.collection('news').orderBy('createdAt','desc').limit(40),d=>{S.news=d.sort(byNew)});
  watch(db.collection('umfragen').orderBy('createdAt','desc').limit(30),d=>{S.umfragen=d.sort(byNew);watchUmfragen(S.umfragen)});
  watch(db.collection('events'),d=>{S.events=d});
  watch(db.collection(privPath()),d=>{S.priv=d});
  watch(db.collection('activity').orderBy('createdAt','desc').limit(60),d=>{S.act=d.sort(byNew)});
  if(S.admin)watch(db.collection('adminlog').orderBy('createdAt','desc').limit(60),d=>{S.actA=d.sort(byNew)});
- watch(db.collection('consent'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.consent=m});
+ watch(db.collection('consent'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.consent=m;startCheck()},null,()=>{S.consentLoaded=true;startCheck()});
  watch(db.collection('names'),d=>{d.forEach(x=>{S.names[x.id]=x.name||''});if(S.myName)S.names[S.me]=S.myName});
  if(S.admin)watch(db.collection('members'),d=>{S.members=d;const me=d.find(x=>x.id===S.me);if(me&&me.name)S.myName=me.name});
  watchDoc(db.doc('config/regeln'),d=>{S.rules=d});
@@ -1045,10 +1106,10 @@ function start(backend){
  if(S.admin){watch(db.collection('sperrliste'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.sperre=m});watch(db.collection('intern'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.intern=m});watch(db.collection('ziele'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.zieleAll=m})}
  else watchDoc(db.doc('ziele/'+S.me),d=>{S.meinZiel=d});
  watch(S.admin?db.collection('auszahlungen'):db.collection('auszahlungen').where('uid','==',S.me),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.pay=m});
- watch(db.collection('stats'),d=>{S.statsAll=d;const wk=isoWeek(new Date());S.stats=d.filter(x=>x.woche===wk)});
+ watch(db.collection('stats'),d=>{S.statsAll=d;const wk=isoWeek(new Date());S.stats=d.filter(x=>x.woche===wk);rangCheck()},null,()=>{S.statsLoaded=true;rangCheck()});
  watch(db.collection('profil'),d=>{const m={};d.forEach(x=>{m[x.id]=x});S.profil=m});
  watchDoc(db.doc('config/praesenz'),d=>{S.praes=d||{}});
- watchDoc(db.doc('config/raenge'),d=>{S.raenge=d});
+ watchDoc(db.doc('config/raenge'),d=>{S.raenge=d;S.raengeLoaded=true;rangCheck()});
  watchDoc(db.doc('config/provision'),d=>{S.provCfg=d;S.provLoaded=true});
  watchDoc(db.doc('config/teamtopf'),d=>{S.topf=d;S.topfExists=!!d;S.topfLoaded=true});
  if(!S.admin)watchDoc(db.doc('members/'+S.me),d=>{S.meMember=d||{}});
