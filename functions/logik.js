@@ -34,6 +34,7 @@ function zaehlen(anzahl, stimmen) {
   return { zahlen, total };
 }
 const umfrageAbgelaufen = (u, datum) => !!u && u.offen !== false && !!u.endet && String(u.endet) < datum;
+const textHinweis = (h, id) => ({ title: h.titel || 'Erinnerung', body: String(h.text || ''), url: './#heute', tag: 'hinweis-' + id });
 const textUmfrage = (u, id) => ({ title: 'Umfrage: ' + (u.frage || ''), body: (u.optionen || []).join(' · ') || 'Jetzt abstimmen', url: './#umfragen', tag: 'umfrage-' + id });
 const textTermin = ev => ({ title: (ev.time ? ev.time + ' · ' : 'Heute · ') + (ev.title || 'Termin'), body: [ev.time ? 'Beginnt um ' + ev.time + ' Uhr' : 'Ganztägig', ev.ort, ev.notiz].filter(Boolean).join(' · '), url: './#kalender', tag: 'ev-' + (ev.id || ''), ttl: 3600 });
-module.exports = { OWNER, lokal, vorlaufVon, faellig, admins, empfaenger, willMitteilung, tokenUngueltig, daten, textMeldung, textAnmeldung, textNews, istAuftragsAktivitaet, textAuftraege, textTermin, zaehlen, umfrageAbgelaufen, textUmfrage };
+module.exports = { OWNER, lokal, vorlaufVon, faellig, admins, empfaenger, willMitteilung, tokenUngueltig, daten, textMeldung, textAnmeldung, textNews, istAuftragsAktivitaet, textAuftraege, textTermin, zaehlen, umfrageAbgelaufen, textUmfrage, textHinweis };

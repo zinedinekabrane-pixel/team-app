@@ -55,6 +55,11 @@ exports.neueUmfrage = onDocumentCreated('umfragen/{id}', async ev => {
   const ms = await aktive();
   await senden(ms.map(m => m.id).filter(id => id !== u.by), L.textUmfrage(u, ev.params.id), 'umfragen');
 });
+exports.neuerHinweis = onDocumentCreated('hinweise/{id}', async ev => {
+  const h = ev.data && ev.data.data(); if (!h || !Array.isArray(h.an)) return;
+  const aktiv = new Set((await aktive()).map(m => m.id));
+  await senden(h.an.filter(u => aktiv.has(u)), L.textHinweis(h, ev.params.id), 'news');
+});
 /* Stimmen auszählen: das Team sieht nur die Zahlen, nie wer was gewählt hat */
 exports.umfrageZaehlen = onDocumentWritten('umfragen/{id}/stimmen/{uid}', async ev => {
   const ref = db.doc(`umfragen/${ev.params.id}`);

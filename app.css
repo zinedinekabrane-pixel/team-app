@@ -616,3 +616,21 @@ body.startlock main{padding-bottom:40px}
 .ptab tr.hi td{color:var(--ok,#1f7a52)}
 .prech .seg2 button{font-size:13px;padding:6px 10px}
 .stk .sprog{margin:6px 0 10px}
+/* Übung, Team-Fortschritt, Projekte, Team-Ziel */
+.fstab td,.fstab th{white-space:nowrap}
+.fsok{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ok-soft,rgba(46,158,106,.15));color:var(--ok,#1f7a52)}
+.fsok svg{width:14px;height:14px}
+.fsno{color:var(--mute)}
+.pstep{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.pstep button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 4px;font:inherit;font-size:13px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.pstep button svg{width:14px;height:14px}
+.pstep button.ok{color:var(--ok,#1f7a52);border-color:transparent;background:var(--ok-soft,rgba(46,158,106,.12))}
+.pstep button.cur{color:#fff;background:var(--brand,#1f5c45);border-color:transparent}
+.pcl .check{padding:7px 0;border-bottom:1px solid var(--line)}
+.pcl .check:last-child{border-bottom:0}
+.zbig{margin:4px 0 8px;font-size:15px;color:var(--mute)}
+.zbig b{font-size:30px;color:var(--ink,inherit);margin-right:4px}
+.zielk.ok{border-color:var(--ok,#2e9e6a)}
+.zbar{height:10px}
+.hinw{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.hinw p{margin:0}

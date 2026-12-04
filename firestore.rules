@@ -116,6 +116,27 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Kundenprojekte: Admins alles; wer die Website baut, sieht sein Projekt und pflegt Status, Checkliste, Links und Notizen.
+    match /projekte/{id} {
+      allow read: if isAdmin() || (isActive() && resource.data.uid == myUid());
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isActive() && resource.data.uid == myUid()
+        && changedOnly(['status', 'checkliste', 'links', 'notiz', 'updatedAt', 'by'])
+        && newData().by == myUid()
+        && newData().status in ['entwurf', 'korrektur', 'abnahme', 'live']
+        && newData().checkliste is list && newData().checkliste.size() <= 30
+        && newData().links is list && newData().links.size() <= 20
+        && newData().notiz is string && newData().notiz.size() <= 3000);
+    }
+
+    // Erinnerungen an einzelne Personen: nur Admins schreiben, jede Person sieht nur ihre eigenen.
+    match /hinweise/{id} {
+      allow read: if isAdmin() || (isActive() && myUid() in resource.data.an);
+      allow create: if isAdmin() && newData().an is list && newData().an.size() >= 1 && newData().an.size() <= 50
+        && newData().text is string && newData().text.size() <= 500;
+      allow update, delete: if isAdmin();
+    }
+
     match /news/{id} {
       allow read: if isActive();
       allow write: if isAdmin();
