@@ -474,16 +474,6 @@ ol.calc li{margin:3px 0}
 .gforgot button{border:0;background:none;color:var(--brand2);font-weight:600;padding:6px 0;min-height:40px;font-size:14.5px}
 .gfix{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft)}
 .gfix p{margin:0 0 8px;font-size:14px;color:var(--mute)}
-/* ---------- HUD (Rang, Punkte, Provision) ---------- */
-.hud{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;padding:12px 14px;margin:0 0 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);cursor:pointer}
-.hudm{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
-.hudm b{font-size:16px;line-height:1.2}
-.hudm small{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hudbar{display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
-.hudbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--brand2))}
-.hudc{flex:0 0 auto;text-align:right;display:flex;flex-direction:column}
-.hudc small{color:var(--mute);font-size:12px;font-weight:600}
-.hudc b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
 /* ---------- Start-Training ---------- */
 body.startlock #tabs{display:none}
 body.startlock main{padding-bottom:40px}
@@ -510,60 +500,9 @@ body.startlock main{padding-bottom:40px}
 .sdet{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
 .sdet summary{padding:12px 14px;font-weight:700;cursor:pointer}
 .sdet .sdoc{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px;margin:0}
-/* ---------- Einblendungen (Game-Look) ---------- */
-.gfx{position:fixed;inset:0;z-index:95;pointer-events:none;display:grid;place-items:center;padding:0 0 10vh}
-.gfx .band{width:100%;padding:22px 16px 20px;text-align:center;background:linear-gradient(90deg,transparent,rgba(10,6,28,.93) 10%,rgba(10,6,28,.93) 90%,transparent);border-top:2px solid rgba(255,79,163,.7);border-bottom:2px solid rgba(255,194,61,.7);transform:skewY(-3deg);animation:gfxIn .42s cubic-bezier(.2,1.5,.4,1) both,gfxOut .45s ease-in 2.5s forwards}
-.gfx.cash .band{animation:gfxIn .42s cubic-bezier(.2,1.5,.4,1) both,gfxOut .45s ease-in 3.1s forwards}
-.gfx.rang .band{animation:gfxIn .42s cubic-bezier(.2,1.5,.4,1) both,gfxOut .45s ease-in 3.5s forwards}
-.gfx .band>*{transform:skewY(3deg)}
-.gfx .gt{font-family:'Anton',Impact,'Arial Narrow',sans-serif;font-size:clamp(34px,9vw,58px);line-height:1.02;letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(90deg,#ffd23f,#ff8a3d 45%,#ff4fa3);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
-.gfx .gs{color:#fff;font-weight:700;font-size:16px;margin-top:8px;opacity:.92}
-.gfx .gcash{font-family:'Anton',Impact,sans-serif;font-size:clamp(34px,10vw,52px);color:#3ff0c0;text-shadow:0 0 22px rgba(63,240,192,.55);margin-top:6px;font-variant-numeric:tabular-nums}
-.gfx .rgi{display:block;margin:0 auto 6px;filter:drop-shadow(0 0 16px rgba(255,194,61,.55))}
-.gxp{position:fixed;z-index:96;right:18px;top:calc(env(safe-area-inset-top,0px) + 74px);pointer-events:none;font-family:'Anton',Impact,sans-serif;font-size:26px;letter-spacing:.02em;color:#ffd23f;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 14px rgba(255,210,63,.6);animation:xpUp 1.5s ease-out forwards}
-@keyframes gfxIn{from{opacity:0;transform:skewY(-3deg) scaleX(1.6)}to{opacity:1;transform:skewY(-3deg) scaleX(1)}}
-@keyframes gfxOut{to{opacity:0;transform:skewY(-3deg) translateX(18%)}}
-@keyframes xpUp{0%{opacity:0;transform:translateY(12px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.08)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
-@media (prefers-reduced-motion:reduce){.gfx .band,.gfx.cash .band,.gfx.rang .band{animation:gfxFade 3s linear both}.gxp{animation:gfxFade 1.5s linear both}}
-@keyframes gfxFade{0%,100%{opacity:0}10%,85%{opacity:1}}
-/* ---------- Game-Look ---------- */
-@font-face{font-family:'Anton';src:url(fonts/Anton.woff) format('woff');font-display:swap}
-:root[data-look=game]{color-scheme:dark;--onBrand:#fff;--bg:#0c0920;--surface:#171236;--soft:#231b4a;--ink:#f5f1ff;--mute:#a9a1d4;--line:#30276a;--brand:#1b1140;--brand2:#ff4fa3;--amber:#ffc23d;--amberInk:#2a1a00;--amberBg:#2e2148;--red:#ff7a7a;--redBg:#3b1530;--okBg:#0f3330;--ok:#3ff0c0;--tab:rgba(17,12,42,.94);--shadow:0 10px 26px rgba(0,0,0,.35)}
-:root[data-look=game] body{background:radial-gradient(1100px 520px at 85% -8%,rgba(255,79,163,.20),transparent 62%),radial-gradient(900px 520px at -15% 12%,rgba(63,240,192,.10),transparent 60%),radial-gradient(800px 600px at 50% 115%,rgba(255,138,61,.12),transparent 60%),var(--bg);background-attachment:fixed}
-:root[data-look=game] .top{background:linear-gradient(100deg,#1b1140 0%,#4a1666 38%,#b8306f 72%,#ff7a3d 100%);border-bottom:1px solid rgba(255,194,61,.35)}
-:root[data-look=game] .logo{background:linear-gradient(135deg,#ffd23f,#ff4fa3);color:#1b1140;box-shadow:0 0 18px rgba(255,79,163,.45)}
-:root[data-look=game] .firm b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:19px;letter-spacing:.04em;text-transform:uppercase}
-:root[data-look=game] .ph h1,:root[data-look=game] .hello h1{font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;font-size:clamp(32px,8vw,46px);line-height:1.02;background:linear-gradient(90deg,#ffd23f,#ff8a3d 40%,#ff4fa3 75%,#b06bff);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:2px}
-:root[data-look=game] .card h2{letter-spacing:.01em}
-:root[data-look=game] .kpi b,:root[data-look=game] .hudc b,:root[data-look=game] .rp,:root[data-look=game] .topfhero b,:root[data-look=game] .lbp{font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.02em}
-:root[data-look=game] .kpi b{color:#ffd23f}
-:root[data-look=game] .card,:root[data-look=game] .kpi,:root[data-look=game] .hud,:root[data-look=game] .step,:root[data-look=game] .praes{border-color:var(--line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)) ,var(--surface)}
-:root[data-look=game] .btn:not(.sec):not(.ghost):not(.amber):not(.armed){background:linear-gradient(90deg,#ff4fa3,#ff7a3d);color:#fff;box-shadow:0 6px 18px rgba(255,79,163,.35)}
-:root[data-look=game] .btn.amber{background:linear-gradient(90deg,#ffd23f,#ffb02e);box-shadow:0 6px 18px rgba(255,194,61,.3)}
-:root[data-look=game] .btn.sec{background:rgba(255,255,255,.04);border-color:#3b3180}
-:root[data-look=game] .tabs{border-top-color:#30276a}
-:root[data-look=game] .tabs button[aria-current=page]{color:#ffd23f;text-shadow:0 0 12px rgba(255,210,63,.45)}
-:root[data-look=game] .hud{border-color:rgba(255,194,61,.35);box-shadow:0 0 0 1px rgba(255,79,163,.15),0 10px 30px rgba(0,0,0,.35)}
-:root[data-look=game] .hudm b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.03em;text-transform:uppercase}
-:root[data-look=game] .hudc b{color:#3ff0c0;font-size:24px;text-shadow:0 0 14px rgba(63,240,192,.35)}
-:root[data-look=game] .hudbar i,:root[data-look=game] .sprog i,:root[data-look=game] .gb i{background:linear-gradient(90deg,#ffd23f,#ff4fa3);box-shadow:0 0 12px rgba(255,79,163,.5)}
-:root[data-look=game] .sg.r{background:linear-gradient(180deg,#ff5a7a,#e0303f);box-shadow:0 0 14px rgba(255,90,122,.35)}
-:root[data-look=game] .sg.g{background:linear-gradient(180deg,#5dfad0,#1fbf93);box-shadow:0 0 14px rgba(63,240,192,.3)}
-:root[data-look=game] .sg.y{background:linear-gradient(180deg,#ffe066,#ffb02e);box-shadow:0 0 14px rgba(255,194,61,.35)}
-:root[data-look=game] .sg.g em{color:#06261d}
-:root[data-look=game] .topfhero{background:linear-gradient(120deg,#2a1466,#7a1e78 55%,#d23a6b)}
-:root[data-look=game] .promise{background:#2a1e46;border-color:rgba(255,194,61,.5)}
-:root[data-look=game] .rrow{background:#1e1843}
-:root[data-look=game] .rrow.me{background:#33204a}
-:root[data-look=game] .rk.r1{background:linear-gradient(135deg,#ffd23f,#ff9d2e);color:#2b1700;box-shadow:0 0 12px rgba(255,194,61,.5)}
-:root[data-look=game] .banner.warn{background:#3a2b16;border-color:rgba(255,194,61,.5)}
-:root[data-look=game] .step.cur{border-color:#ff4fa3}
-:root[data-look=game] .step.ok .stn{background:#1fbf93;color:#06261d}
-:root[data-look=game] .avt{box-shadow:0 0 0 1px #3b3180,0 0 0 3px var(--surface)}
 /* Team-Start */
 .pill.ok{background:var(--okBg);color:var(--ok)}
 .pill.warn{background:var(--amberBg);color:#9a5b00}
-:root[data-look=game] .pill.warn{color:#ffd23f}
 .tcl{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px}
 .tcl li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .tcl li>div{flex:1 1 auto;min-width:0}
@@ -583,7 +522,6 @@ body.startlock main{padding-bottom:40px}
 .abz small{font-size:11.5px;color:var(--mute);line-height:1.3}
 .abzm{margin-left:6px;letter-spacing:1px;font-size:13px}
 .gbadge{display:block;font-size:64px;line-height:1;margin:0 auto 6px;filter:drop-shadow(0 0 18px rgba(255,194,61,.55));transform:skewY(3deg)}
-:root[data-look=game] .abz.on{background:linear-gradient(180deg,rgba(255,194,61,.12),rgba(255,79,163,.06)),var(--surface);border-color:rgba(255,194,61,.45)}
 /* Umsetzung */
 .umsk .umsi,.umsbox{padding:10px 0;border-top:1px solid var(--line)}
 .umsk .umsi:first-of-type{border-top:0}
@@ -730,9 +668,6 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .fmt b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .fml{display:inline-flex;align-items:center;gap:2px;font-weight:600;color:var(--brand2);font-size:14px}
 .fml .ic{width:16px;height:16px}
-:root[data-look=game] .ntop,:root[data-look=game] .fmini{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--surface)}
-:root[data-look=game] .ntop.neu{border-color:#ff4fa3;box-shadow:0 0 0 1px rgba(255,79,163,.35),0 0 26px rgba(255,79,163,.22)}
-:root[data-look=game] .fmt b{font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.02em;color:#3ff0c0}
 
 /* ---------- Firmen-Fonds-Glas ---------- */
 .fjar{flex:0 0 auto;line-height:0;color:#fff}
@@ -765,7 +700,6 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .fmb{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
 .fmb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffe08a,#f2b544)}
 .fmini .fjar{margin:0 2px}
-:root[data-look=game] .fplus{font-family:'Anton',Impact,sans-serif;font-weight:400;color:#ffd23f}
 @media (prefers-reduced-motion:reduce){.fjar .fwave,.fjar .fb,.fjar .fshine,.fjar.fpop svg{animation:none}.fjar .fb{opacity:0}}
 
 /* ---------- Sechs Tabs, Menü-Gruppen, Feier-Effekte ---------- */
@@ -826,3 +760,276 @@ h2{font-size:18px;line-height:1.25}
 .mi{min-height:56px;padding:10px 2px}
 .cj{padding:12px 0}
 .kpis{margin-bottom:0}
+
+/* ---------- Geld-Zentrale (erste Seite) ---------- */
+.gz{position:relative;display:grid;gap:10px;padding:var(--pad);border-radius:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.gzb{display:none}
+.gzh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+.gzl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:650;color:var(--mute);line-height:1.25}
+.gzl .ic{width:18px;height:18px;color:var(--amber);fill:currentColor;stroke:none}
+.hud{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:36px;padding:3px 12px 3px 6px;border:1px solid var(--line);border-radius:99px;background:var(--soft);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
+.hud b{font-weight:650}
+.gzn{display:flex;align-items:baseline;gap:8px;border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.gzn small{font-size:16px;font-weight:700;color:var(--mute);white-space:nowrap}
+.gzv{font-size:min(60px,calc((100vw - 150px)/(var(--n,5)*.62)));font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gzs{margin:0;font-size:15px;line-height:1.4}
+.gzs b{color:var(--ok);font-weight:750;white-space:nowrap}
+.gzs small{display:block;color:var(--mute);font-size:13.5px}
+.gzc{display:flex;gap:3px;margin-top:4px}
+.gzc i{flex:1 1 0;height:8px;border-radius:2px;background:var(--soft)}
+.gzc i.on{background:var(--amber)}
+.gzx{margin:0;color:var(--mute);font-size:13.5px;line-height:1.4}
+.gzgo{justify-content:flex-start;margin-top:4px;min-height:52px;white-space:normal}
+.gzgo .ic{fill:currentColor;stroke:none}
+.gzgo span{flex:1 1 auto;min-width:0;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.1;padding:7px 0}
+.gzgo i{flex:0 0 auto;font-style:normal;font-size:13.5px;font-weight:750;min-width:26px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.18);text-align:center}
+.gzld .gzv{color:var(--mute)}
+/* Geld-Streifen über der Auftragsliste */
+.gst{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.gst .ic{width:18px;height:18px;flex:none;color:var(--amber);fill:currentColor;stroke:none}
+.gst span{flex:1 1 auto;min-width:0;color:var(--mute);line-height:1.3}
+.gst b{flex:none;font-size:17px;font-weight:800;color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabi{display:none}
+.ntk em{font-style:normal}
+.btn:disabled{background:var(--soft);color:var(--mute);border-color:var(--line);opacity:1;cursor:default}
+/* Blitze und Lichtschein liegen über allem, fangen aber keine Berührung ab */
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px}
+.lgd span{display:inline-flex;align-items:center;gap:6px}
+.lgd i{width:8px;height:8px;border-radius:50%;background:var(--brand2);flex:none}
+.lgd i.p{background:var(--amber)}.lgd i.a{background:#d92d20}
+.bz{position:fixed;inset:0;width:100%;height:100%;z-index:94;pointer-events:none}
+.bzf{position:fixed;inset:0;z-index:93;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,rgba(190,235,255,.5),rgba(111,232,255,.16) 45%,transparent 75%);animation:bzf .42s ease-out both}
+@keyframes bzf{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+
+/* ============================================================
+   VOLT – der Hochspannungs-Look (data-look=game). Standard seit Dezember 2026.
+   IDEE     Das Team steht unter Strom: Geld ist die Ladung, jeder Anruf lädt auf.
+   BILD     Warnschild «Hochspannung»: Schwarz, Signalgelb, schräge Schrift. Dazu echte, gezeichnete Blitze.
+   FARBE    Schwarz #000 · Kohle #0d0f13 · Signalgelb #ffd400 · Lichtbogen-Blau #6fe8ff · Grün #3be88f · Rot #ff5a6a
+   SCHRIFT  Barlow Condensed 800 kursiv für Titel, Zahlen und Knöpfe. Systemschrift für Lesetext.
+   REGELN   Gelb heisst antippen oder Geld. Blau heisst Strom: bei dir, live.
+            Schraffur (gelb-schwarz) heisst Pflicht. Blitze gibt es nur, wenn etwas passiert.
+   ============================================================ */
+@font-face{font-family:'Barlow Condensed';src:url(fonts/BarlowCondensed-ExtraBoldItalic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
+:root[data-look=game]{color-scheme:dark;--onBrand:#0b0a00;--bg:#000;--surface:#0d0f13;--soft:#181b22;--ink:#f4f6f9;--mute:#9aa3b2;--line:#262b35;--brand:#000;--brand2:#ffd400;--amber:#ffd400;--amberInk:#0b0a00;--amberBg:#2b2500;--red:#ff5a6a;--redBg:#35131b;--okBg:#0b2a1b;--ok:#3be88f;--tab:rgba(0,0,0,.9);--shadow:none;--volt:#ffd400;--arc:#6fe8ff;--arc2:#3d6bff;--disp:'Barlow Condensed','Arial Narrow','Helvetica Neue',system-ui,sans-serif}
+:root[data-look=game] body::before{content:'';position:fixed;left:0;right:0;top:0;height:460px;z-index:-1;pointer-events:none;background:radial-gradient(700px 360px at 50% -140px,rgba(61,107,255,.26),transparent 72%)}
+:root[data-look=game] ::selection{background:var(--volt);color:#000}
+:root[data-look=game] :focus-visible{outline:2px solid var(--arc);outline-offset:2px}
+:root[data-look=game] a{color:var(--volt)}
+
+/* Schrift: alles, was Titel, Zahl oder Knopf ist, steht in der Schildschrift */
+:root[data-look=game] :is(.ph h1,.hello h1,.card:not(.umf) .ch h2,.card:not(.umf)>h2,.todo>h2,.wrap>h2,.rolk h2,.shh h3,.gbody h1,.chhead h1,.calbar b,.firm b,.ghead b,.btn,.pill,.kick,.gzl,.hud,.toast,.tabs button,.seg2 button,.lnk,.back,.chip,.kpi b,.num,.sum,.fmt b,.topfhero b,.zbig b,.rp,.evt,.gzv,.gzn small,.gzs b,.lbp,.gl b,.stn,.rk,.chn,.bdg,.gzgo i,.cfm,.todomore summary,.glinks button,.gforgot button,.pw button){font-family:var(--disp);font-style:italic;font-weight:800}
+:root[data-look=game] :is(.ph h1,.hello h1,.card:not(.umf) .ch h2,.card:not(.umf)>h2,.todo>h2,.wrap>h2,.rolk h2,.shh h3,.gbody h1,.chhead h1,.calbar b,.firm b,.ghead b,.btn,.pill,.kick,.gzl,.hud,.tabs button,.seg2 button,.lnk,.back,.chip,.todomore summary,.glinks button,.gforgot button,.pw button){text-transform:uppercase;letter-spacing:.03em}
+:root[data-look=game] :is(.kpi b,.num,.sum,.fmt b,.topfhero b,.zbig b,.rp,.evt,.gzv,.gzs b,.lbp,.gl b,.cfm){font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:.01em}
+:root[data-look=game] :is(.ph h1,.hello h1){font-size:clamp(34px,9.6vw,50px);line-height:.96;letter-spacing:.01em}
+:root[data-look=game] .hello h1{font-size:clamp(30px,8.4vw,44px)}
+:root[data-look=game] .hello{display:grid;gap:2px}
+:root[data-look=game] .kick{font-size:15px;letter-spacing:.09em;color:var(--mute);margin:0}
+:root[data-look=game] .ph p{color:var(--mute)}
+:root[data-look=game] :is(.card:not(.umf) .ch h2,.card:not(.umf)>h2,.todo>h2,.wrap>h2:not(.mgh),.rolk h2){font-size:22px;line-height:1.08}
+:root[data-look=game] .wrap>h2.umfsect{font-size:17px;color:var(--mute)}
+:root[data-look=game] .mgh{font-family:var(--disp);font-style:italic;font-weight:800;font-size:16px;letter-spacing:.14em;color:#7c8595}
+:root[data-look=game] .shh h3{font-size:26px;line-height:1.05}
+:root[data-look=game] .gbody h1{font-size:34px;line-height:1}
+:root[data-look=game] :is(.lnk,.back,.todomore summary,.glinks button,.gforgot button,.pw button){font-size:16px;color:var(--volt)}
+
+/* Kopf und Leiste */
+:root[data-look=game] .top{background:#000;border-bottom:1px solid var(--line)}
+:root[data-look=game] .logo{background:var(--volt);color:#000;border-radius:0;clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);width:44px;font-family:var(--disp);font-style:italic;font-weight:800;font-size:27px;letter-spacing:0}
+:root[data-look=game] .firm b{font-size:22px;line-height:1.05;letter-spacing:.035em}
+:root[data-look=game] .firm span{display:none}
+:root[data-look=game] .ghead span{display:block;opacity:.6}
+:root[data-look=game] .av{border-color:#343b48;background:#13161c}
+:root[data-look=game] .tabs{background:rgba(0,0,0,.9);border-top:1px solid var(--line)}
+:root[data-look=game] .tabs button{color:#7c8595;font-size:13.5px;letter-spacing:.07em;gap:2px;transition:color .2s}
+:root[data-look=game] .tabs button[aria-current=page]{color:var(--volt)}
+:root[data-look=game] .tabs button:active .ic{transform:scale(.86)}
+:root[data-look=game] .tabs .ic{transition:transform .12s}
+:root[data-look=game] .tabi{display:block;position:absolute;left:0;top:-1px;width:38px;height:3px;margin-left:-19px;border-radius:0 0 3px 3px;background:var(--volt);box-shadow:0 0 14px 2px rgba(255,212,0,.7);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.3,1.35,.5,1),opacity .2s}
+:root[data-look=game] .bdg{background:#ff3b4e;font-family:var(--disp);font-style:italic;font-size:13px}
+@media(max-width:400px){:root[data-look=game] .tabs button{font-size:12px;letter-spacing:.04em}}
+@media(max-width:340px){:root[data-look=game] .tabs button{font-size:11.5px;letter-spacing:.02em}}
+@media(min-width:900px){
+:root[data-look=game] .tabs{background:#000;border-bottom:1px solid var(--line)}
+:root[data-look=game] .tabs button{font-size:16px}
+:root[data-look=game] .tabs button[aria-current=page]{background:#13161c;color:var(--volt)}
+:root[data-look=game] .tabi{top:auto;bottom:-1px;border-radius:3px 3px 0 0}
+}
+
+/* Flächen */
+:root[data-look=game] :is(.card,.kpi,.step,.praes,.ntop,.fmini,.qbtn,.banner.td,.obj,.opt,.chip,.iconbtn,.icb){background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 56px),var(--surface);border-color:var(--line);box-shadow:none}
+:root[data-look=game] .card{border-radius:18px}
+:root[data-look=game] .empty{border-color:#2f3643}
+:root[data-look=game] .ov{background:rgba(0,0,0,.72)}
+:root[data-look=game] .sh{border-top:2px solid var(--volt)}
+:root[data-look=game] .toast{background:var(--volt);color:#0b0a00;font-size:18px;letter-spacing:.02em;border-radius:10px;box-shadow:0 10px 30px -8px rgba(255,212,0,.5)}
+:root[data-look=game] .gcard{border-color:#1f2940;box-shadow:0 30px 90px -20px rgba(61,107,255,.35)}
+:root[data-look=game] .ghead{background:#000;border-bottom:1px solid var(--line)}
+:root[data-look=game] .avt{box-shadow:0 0 0 1px #343b48,0 0 0 3px var(--surface)}
+
+/* Knöpfe: Gelb ist die eine Farbe zum Antippen */
+:root[data-look=game] .btn{font-size:18.5px;border-radius:10px;background:var(--volt);color:#0b0a00;border-color:transparent;transition:transform .08s,filter .12s}
+:root[data-look=game] .btn:active{transform:scale(.97);filter:brightness(1.12)}
+:root[data-look=game] .btn.sm{font-size:16px;border-radius:8px}
+:root[data-look=game] .btn.sec{background:#13161c;color:var(--ink);border-color:#343b48}
+:root[data-look=game] .btn.ghost{background:none;color:var(--volt)}
+:root[data-look=game] .btn.danger{color:var(--red)}
+:root[data-look=game] .btn.armed{background:var(--red);color:#fff}
+:root[data-look=game] .btn:disabled{background:var(--soft);color:#6f7887;border-color:transparent}
+:root[data-look=game] .chip{font-size:15.5px;border-radius:8px;letter-spacing:.05em}
+:root[data-look=game] .chip[aria-pressed=true]{background:var(--volt);border-color:var(--volt);color:#0b0a00}
+:root[data-look=game] .chip i{font-size:15.5px}
+:root[data-look=game] .seg2{background:#13161c;border-radius:9px}
+:root[data-look=game] .seg2 button{border-radius:7px;font-size:15.5px;letter-spacing:.05em}
+:root[data-look=game] .seg2 button.on{background:var(--volt);color:#0b0a00;box-shadow:none}
+:root[data-look=game] .iconbtn.call{color:var(--volt);border-color:rgba(255,212,0,.45)}
+
+/* Etiketten */
+:root[data-look=game] .pill{font-size:13.5px;letter-spacing:.05em;border-radius:5px;padding:2px 8px;line-height:1.35;background:#1d212a;color:#bcc4d1}
+:root[data-look=game] .pill.open{background:var(--volt);color:#0b0a00}
+:root[data-look=game] .pill.mine{background:var(--arc);color:#00161c}
+:root[data-look=game] .pill.won,:root[data-look=game] .pill.ok{background:rgba(59,232,143,.16);color:var(--ok)}
+:root[data-look=game] .pill.lost{background:rgba(255,90,106,.16);color:var(--red)}
+:root[data-look=game] .pill.new{background:#ff3b4e;color:#fff}
+:root[data-look=game] .pill.imp{background:none;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+:root[data-look=game] .pill.warn{background:rgba(255,212,0,.14);color:var(--volt)}
+:root[data-look=game] .job.is-mine{border-color:rgba(111,232,255,.5)}
+:root[data-look=game] .due.now{background:rgba(255,212,0,.14);color:var(--volt)}
+:root[data-look=game] .banner.warn{background:#231e00;border-color:rgba(255,212,0,.5)}
+:root[data-look=game] .praes.on{background:#0b2a1b}
+
+/* Geld-Zentrale unter Strom */
+:root[data-look=game] .gz{gap:8px;border-color:#1c2538;background:radial-gradient(130% 80% at 50% -10%,rgba(61,107,255,.30),transparent 62%),linear-gradient(180deg,#0a0e1b,#06070b)}
+:root[data-look=game] .gzb{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+:root[data-look=game] .gzr{fill:none;stroke:var(--arc);stroke-width:2;stroke-linecap:round;stroke-dasharray:7 93;filter:drop-shadow(0 0 5px var(--arc));animation:gzLauf 5s linear infinite;animation-delay:var(--ph,0s)}
+:root[data-look=game] .gzr.b{stroke:var(--volt);filter:drop-shadow(0 0 5px var(--volt));animation-delay:calc(var(--ph,0s) - 2.5s)}
+@keyframes gzLauf{to{stroke-dashoffset:-100}}
+:root[data-look=game] .gzl{font-size:16.5px;letter-spacing:.06em;color:#cbd4e4}
+:root[data-look=game] .gzl .ic{color:var(--volt);filter:drop-shadow(0 0 6px rgba(255,212,0,.8))}
+:root[data-look=game] .hud{border-radius:8px;background:#11141a;border-color:#2c3340;font-size:16px;letter-spacing:.05em;padding:3px 11px 3px 6px}
+:root[data-look=game] .hud b{font-weight:800}
+:root[data-look=game] .gzn{align-items:flex-start;gap:8px;margin-top:2px}
+:root[data-look=game] .gzn small{font-size:clamp(20px,6vw,28px);color:#fff;line-height:1;padding-top:.28em}
+:root[data-look=game] .gzv{font-size:min(112px,calc((100vw - 2*max(5vw,16px) - 120px)/(var(--n,5)*.42)));line-height:.86;letter-spacing:.005em;color:var(--volt);text-shadow:0 0 30px rgba(255,212,0,.42);padding-right:.06em}
+:root[data-look=game] .gzv.zap,.gfx .gt.zap{animation:zapTxt .62s linear}
+@keyframes zapTxt{0%{color:#fff;text-shadow:0 0 36px #6fe8ff,0 0 10px #fff}16%{opacity:.4}28%{opacity:1;color:#eafcff;text-shadow:0 0 30px #6fe8ff}44%{opacity:.65}58%{opacity:1}}
+:root[data-look=game] .gzs{font-size:15px;color:#cbd4e4}
+:root[data-look=game] .gzs b{color:var(--volt);font-size:22px;letter-spacing:.01em;margin-left:4px}
+:root[data-look=game] .gzc{gap:4px;padding:0 4px;margin-top:8px}
+:root[data-look=game] .gzc i{height:14px;border-radius:1px;background:#1a1e28;transform:skewX(-24deg)}
+:root[data-look=game] .gzc i.on{background:var(--volt);box-shadow:0 0 10px rgba(255,212,0,.55)}
+:root[data-look=game] .gz.gzan .gzc i.on{animation:gzSeg .34s both;animation-delay:calc(var(--i)*45ms + 380ms - var(--el,0ms))}
+@keyframes gzSeg{0%{background:#1a1e28;box-shadow:none}55%{background:#fff;box-shadow:0 0 14px #6fe8ff}}
+:root[data-look=game] .gzgo{min-height:58px;font-size:23px;border-radius:12px;margin-top:8px;padding:0 16px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,212,0,.35),0 12px 34px -12px rgba(255,212,0,.65)}
+:root[data-look=game] .gzgo .ic{width:22px;height:22px}
+:root[data-look=game] .gzgo i{font-size:18px;background:#0b0a00;color:var(--volt);border-radius:5px;padding:1px 10px}
+:root[data-look=game] .gzgo::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.8) 50%,transparent 62%);transform:translateX(-100%);animation:gzGlanz 5s ease-in-out infinite;animation-delay:var(--ph,0s);pointer-events:none}
+@keyframes gzGlanz{0%,72%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+:root[data-look=game] .gzld .gzv{color:#2c3340;text-shadow:none}
+:root[data-look=game] .gzgo:disabled{box-shadow:none}
+:root[data-look=game] .gzgo:disabled::after{display:none}
+:root[data-look=game] .gst{border-color:#1c2538;border-radius:12px;background:linear-gradient(90deg,rgba(61,107,255,.22),transparent 72%),#090c14}
+:root[data-look=game] .gst .ic{color:var(--volt);filter:drop-shadow(0 0 6px rgba(255,212,0,.8))}
+:root[data-look=game] .gst span{font-family:var(--disp);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:16px;line-height:1.12;color:#cbd4e4}
+:root[data-look=game] .gst b{font-family:var(--disp);font-style:italic;font-size:26px;line-height:1;letter-spacing:.01em;color:var(--volt);text-shadow:0 0 18px rgba(255,212,0,.4);font-feature-settings:"tnum" 1}
+@media(max-width:360px){:root[data-look=game] .gzgo{font-size:20px;padding:0 13px}:root[data-look=game] .gzl{font-size:15px}}
+
+/* Neuigkeit: gelesen eine Zeile, ungelesen mit Text */
+:root[data-look=game] .ntop{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:12px 14px;border-radius:14px}
+:root[data-look=game] .ntk em{display:none}
+:root[data-look=game] .ntk{color:var(--volt);gap:6px}
+:root[data-look=game] .ntk .ic{width:20px;height:20px}
+:root[data-look=game] .ntop>b{font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
+:root[data-look=game] .ntop .ntx{display:none}
+:root[data-look=game] .ntf{font-size:0;gap:0}
+:root[data-look=game] .ntf>span{display:none}
+:root[data-look=game] .ntf i{font-size:0;color:var(--mute)}
+:root[data-look=game] .ntf i .ic{width:18px;height:18px}
+:root[data-look=game] .ntop.neu{grid-template-columns:minmax(0,1fr);gap:8px;padding:var(--pad);border-color:rgba(255,212,0,.6);box-shadow:0 0 0 1px rgba(255,212,0,.25),0 0 30px -6px rgba(255,212,0,.35)}
+:root[data-look=game] .ntop.neu>b{font-size:18px;font-weight:700;white-space:normal}
+:root[data-look=game] .ntop.neu .ntx{display:-webkit-box}
+:root[data-look=game] .ntop.neu .ntf{font-size:13.5px;gap:10px}
+:root[data-look=game] .ntop.neu .ntf>span{display:inline}
+:root[data-look=game] .ntop.neu .ntf i{font-family:var(--disp);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:16px;color:var(--volt)}
+
+/* Aufgaben: Schraffur heisst Pflicht */
+:root[data-look=game] .banner.td{border-left:0;padding-left:22px;position:relative;overflow:hidden}
+:root[data-look=game] .banner.td::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--volt)}
+:root[data-look=game] .banner.td.must::before,:root[data-look=game] .stk::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:repeating-linear-gradient(135deg,var(--volt) 0 7px,#000 7px 14px)}
+:root[data-look=game] .banner.td.tip::before{background:#343b48}
+:root[data-look=game] .stk{border-left:1px solid var(--line);padding-left:calc(var(--pad) + 9px);position:relative;overflow:hidden}
+:root[data-look=game] .alldone{background:rgba(59,232,143,.12)}
+
+/* Zahlenleiste: ein Feld, drei Anzeigen */
+:root[data-look=game] .kpis{gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+:root[data-look=game] .kpi{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:14px 12px 12px}
+:root[data-look=game] .kpi:first-child{border-left:0}
+:root[data-look=game] .kpi b{font-size:clamp(28px,8vw,38px);line-height:1;color:#fff}
+:root[data-look=game] .kpi span{margin-top:4px}
+
+/* Zahlen, Balken, Auftragskarte */
+:root[data-look=game] .num{font-size:30px;color:#fff;line-height:1.05}
+:root[data-look=game] .num.sm{font-size:18px;color:var(--volt)}
+:root[data-look=game] .phone{background:#11141a;border:1px solid var(--line)}
+:root[data-look=game] .evt{font-size:19px}
+:root[data-look=game] .sum{font-size:24px}
+:root[data-look=game] .fmt b{font-size:26px;color:var(--volt)}
+:root[data-look=game] .rp{font-size:28px}
+:root[data-look=game] .zbig b{font-size:38px}
+:root[data-look=game] .gl b{font-size:18px}
+:root[data-look=game] :is(.gb i,.sprog i,.svbar i,.fmb i){background:var(--volt);box-shadow:0 0 10px rgba(255,212,0,.5)}
+:root[data-look=game] :is(.gb,.sprog,.svbar){background:#1a1e28}
+:root[data-look=game] .d.today{border-color:var(--volt)}
+:root[data-look=game] .evb .tagp.p,:root[data-look=game] .dots i.p,:root[data-look=game] .lgd i.p{background:var(--arc)}
+:root[data-look=game] .evb .tagp.a,:root[data-look=game] .dots i.a,:root[data-look=game] .lgd i.a{background:var(--red)}
+:root[data-look=game] .d.sel .dots i{background:var(--onBrand)}
+:root[data-look=game] .step.cur{border-color:var(--volt);box-shadow:0 0 0 1px rgba(255,212,0,.4)}
+:root[data-look=game] .step.ok .stn{background:var(--ok);color:#00170c}
+:root[data-look=game] .stn{font-size:18px}
+:root[data-look=game] .opt:has(input:checked){border-color:var(--volt);background:rgba(255,212,0,.08)}
+:root[data-look=game] .mi .mic,:root[data-look=game] .fmini .mic{background:#14171e;border-radius:10px;color:var(--volt)}
+:root[data-look=game] .qbtn .ic{color:var(--volt)}
+:root[data-look=game] .topfhero{border:1px solid #1c2538;background:radial-gradient(120% 120% at 0% 0%,rgba(61,107,255,.34),transparent 60%),linear-gradient(135deg,#0a0e1b,#06070b)}
+:root[data-look=game] .topfhero b{color:var(--volt);font-size:44px;line-height:1;text-shadow:0 0 26px rgba(255,212,0,.35)}
+:root[data-look=game] .promise{background:#1c1900;border-color:rgba(255,212,0,.45)}
+:root[data-look=game] .rk.r1{background:var(--volt);color:#0b0a00}
+:root[data-look=game] .rrow.me,:root[data-look=game] tr.me td{background:rgba(255,212,0,.1)}
+:root[data-look=game] .rrow.me{box-shadow:inset 0 0 0 1px rgba(255,212,0,.4)}
+:root[data-look=game] .abz.on{border-color:rgba(255,212,0,.45);background:linear-gradient(180deg,rgba(255,212,0,.1),rgba(255,212,0,0)),var(--surface)}
+:root[data-look=game] .fplus{font-family:var(--disp);font-style:italic;font-weight:800;font-size:24px;color:var(--volt)}
+
+/* Chat: eigene Nachrichten dunkelblau statt gelb, damit Gelb zum Antippen bleibt */
+:root[data-look=game] .msg.me .mb{background:#141b2b;color:var(--ink);border-color:#2f3d5c}
+:root[data-look=game] .mb .mn{color:var(--arc)}
+:root[data-look=game] .mb.menme{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt)}
+:root[data-look=game] .chin{background:#000}
+:root[data-look=game] .avt.chgrp{background:#13161c;color:var(--volt)}
+
+/* Einblendungen (nur Volt): schwarzes Band mit Schraffur oben und unten */
+.gfx{position:fixed;inset:0;z-index:95;pointer-events:none;display:grid;place-items:center;padding:0 0 10vh}
+.gfx .band{width:100%;padding:20px 16px 18px;text-align:center;background:rgba(0,0,0,.94);border-style:solid;border-width:9px 0;border-image:repeating-linear-gradient(135deg,#ffd400 0 12px,#000 12px 24px) 9;transform:skewY(-3deg);animation:gfxIn .38s cubic-bezier(.2,1.5,.4,1) both,gfxOut .45s ease-in 2.5s forwards}
+.gfx.cash .band{animation:gfxIn .38s cubic-bezier(.2,1.5,.4,1) both,gfxOut .45s ease-in 3.1s forwards}
+.gfx.rang .band{animation:gfxIn .38s cubic-bezier(.2,1.5,.4,1) both,gfxOut .45s ease-in 3.5s forwards}
+.gfx.lang .band{animation:gfxIn .38s cubic-bezier(.2,1.5,.4,1) both,gfxOut .45s ease-in 4.2s forwards}
+.gfx .band>*{transform:skewY(3deg)}
+.gfx .gt{font-family:var(--disp,'Barlow Condensed',sans-serif);font-style:italic;font-weight:800;font-size:clamp(44px,13vw,80px);line-height:.95;letter-spacing:.02em;text-transform:uppercase;color:#ffd400;text-shadow:0 0 34px rgba(255,212,0,.5)}
+.gfx .gs{color:#fff;font-weight:650;font-size:16px;margin-top:8px;opacity:.94}
+.gfx .gcash{font-family:var(--disp,'Barlow Condensed',sans-serif);font-style:italic;font-weight:800;font-size:clamp(44px,13vw,72px);line-height:1;color:#fff;text-shadow:0 0 26px #6fe8ff,0 0 6px rgba(111,232,255,.8);margin-top:6px;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.gfx .rgi{display:block;margin:0 auto 6px;filter:drop-shadow(0 0 16px rgba(255,212,0,.55))}
+.gxp{position:fixed;z-index:96;right:18px;top:calc(env(safe-area-inset-top,0px) + 74px);pointer-events:none;font-family:var(--disp,'Barlow Condensed',sans-serif);font-style:italic;font-weight:800;font-size:30px;letter-spacing:.02em;color:#ffd400;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 14px rgba(255,212,0,.6);animation:xpUp 1.5s ease-out forwards}
+@keyframes gfxIn{from{opacity:0;transform:skewY(-3deg) scaleX(1.6)}to{opacity:1;transform:skewY(-3deg) scaleX(1)}}
+@keyframes gfxOut{to{opacity:0;transform:skewY(-3deg) translateX(18%)}}
+@keyframes xpUp{0%{opacity:0;transform:translateY(12px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.08)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
+@keyframes gfxFade{0%,100%{opacity:0}10%,85%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+.gfx .band,.gfx.cash .band,.gfx.rang .band{animation:gfxFade 3s linear both}.gfx.lang .band{animation:gfxFade 4.6s linear both}.gxp{animation:gfxFade 1.5s linear both}
+:root[data-look=game] :is(.gzr,.gzgo::after,.gz.gzan .gzc i.on,.gzv.zap),.gfx .gt.zap{animation:none}
+:root[data-look=game] .gzgo::after{display:none}
+:root[data-look=game] .tabi{transition:none}
+.bzf{display:none}
+}
+
+/* Volt: Rangordnung der Knöpfe. Voll gelb sind nur der Geld-Knopf und Pflichten; alles andere ist gelb umrandet. */
+:root[data-look=game] :is(.banner.td:not(.must),.praes,.empty,.umfmine) .btn:not(.sec):not(.ghost):not(.amber):not(.armed){background:rgba(255,212,0,.07);color:var(--volt);border-color:rgba(255,212,0,.55)}
+:root[data-look=game] .ntop.neu .ntx{display:none}
+:root[data-look=game] .gzh{min-height:32px}

@@ -6,8 +6,8 @@
 <title>Kabra Team</title>
 <meta name="description" content="Team-App für Aufträge, Termine und Meldungen.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#123528">
-<script>try{if(!localStorage.getItem('kteam.lookMig')){localStorage.setItem('kteam.look','"klassisch"');localStorage.setItem('kteam.lookMig','1')}document.documentElement.dataset.look=JSON.parse(localStorage.getItem('kteam.look'))==='game'?'game':'klassisch'}catch(e){document.documentElement.dataset.look='klassisch'}</script>
+<meta name="theme-color" content="#000000">
+<script>try{if(localStorage.getItem('kteam.lookMig')!=='2'){localStorage.setItem('kteam.look','"game"');localStorage.setItem('kteam.lookMig','2')}document.documentElement.dataset.look=JSON.parse(localStorage.getItem('kteam.look'))==='klassisch'?'klassisch':'game'}catch(e){document.documentElement.dataset.look='game'}</script>
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -17,6 +17,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Team">
+<link rel="preload" href="fonts/BarlowCondensed-ExtraBoldItalic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <script src="config.js"></script>
 </head>
