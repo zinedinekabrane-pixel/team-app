@@ -27,7 +27,7 @@ more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle c
 check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
 news:'<path d="M4 5h12v14H6a2 2 0 0 1-2-2zM16 9h4v8a2 2 0 0 1-2 2M8 9h4M8 13h4"/>',
 pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
-bolt:'<path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6z"/>',
+bolt:'<path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6z"/>',mehr1:'<path d="M12 5v14M5 12h14"/>',weniger1:'<path d="M5 12h14"/>',
 coin:'<circle cx="12" cy="12" r="9"/><path d="M14.6 9.4c-.5-.9-1.5-1.4-2.6-1.4-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.5-2.6-1.4M12 6.5V8M12 16v1.5"/>',
 shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.8"/>',
 phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
@@ -201,18 +201,45 @@ function geldHero(){if(!S.viewT)S.viewT=Date.now();
  else{const cash=((calcAbr(M)[S.me])||{}).total||0,nd=naechsterDeal(),was=`Website «${esc(nd.name)}» für ${chf(nd.preis)}, dein Satz ${nd.satz} %`;
   if(cash>0){lab='Verdient im '+mon;val=cash;sub=`Nächster Abschluss <b>+ ${chf(nd.du)}</b><small>${was}</small>`}
   else{lab=dealTitel(nd);val=nd.du;plus=true;kind='p';sub=`<small>${was}</small>`}}
- const txt=chf(val),segs=Array.from({length:SEG},(_,k)=>`<i style="--i:${k}"${k<on?' class="on"':''}></i>`).join('');
+ const txt=chf(val),segs=Array.from({length:SEG},(_,k)=>`<i style="--i:${k}"${k<on?' class="on"':''}></i>`).join(''),gz=geldZiel(),zz=gz?`<button type="button" class="gzz" data-go="provision">Monatsziel: <b>${monatDeals()} von ${gz.n}</b> ${gz.n===1?'Abschluss':'Abschlüssen'}</button>`:'';
  const stand=`${gp.toLocaleString('de-CH')} Punkte${nx?` · noch ${(nx.ab-gp).toLocaleString('de-CH')} bis ${esc(nx.name)}${!S.admin&&nx.satz>r.satz?` (${nx.satz} % Provision)`:''}`:' · höchster Rang'}`;
  return `<section class="gz${el<1600?' gzan':''}" style="--el:${el}ms;--ph:-${ph}s" aria-label="${esc(lab)}">${rahmen}
  <div class="gzh"><span class="gzl">${ic('bolt')}${esc(lab)}</span><button type="button" class="hud" data-go="rang" aria-label="Rang ${esc(r.name)} ansehen">${rangIcon(i,24)}<b>${esc(r.name)}</b></button></div>
  <button type="button" class="gzn" data-go="${nav}" aria-label="${esc(lab)}: ${plus?'plus ':''}${esc(txt)} Franken"><small>${plus?'+ ':''}CHF</small><b class="gzv" data-v="${val}" data-k="${kind}" style="--n:${txt.length}">${esc(txt)}</b></button>
- <p class="gzs">${sub}</p>
+ <p class="gzs">${sub}</p>${zz}
  <div class="gzc" role="img" aria-label="Fortschritt zum nächsten Rang: ${Math.round(fr*100)} Prozent">${segs}</div><p class="gzx">${stand}</p>
  ${z?`<button type="button" class="btn block gzgo" ${z.attr}>${ic('bolt')}<span>${esc(z.label)}</span>${z.nr?`<i>${z.nr}</i>`:''}</button>`:`<button type="button" class="btn block gzgo" disabled><span>Einen Moment …</span></button>`}</section>`}
 const dealTitel=nd=>nd.grund==='erster Abschluss'?'Dein erster Abschluss bringt dir':'Dein nächster Abschluss bringt dir';
 /* Schmaler Geld-Streifen über der Auftragsliste: was ein Abschluss wert ist – nur für Leute, die schon anrufen dürfen */
 function geldStreifen(){if(S.admin||!geldBereit()||!S.rollenOk||!hatRolle('akquise')||startNoetig()||!teamOffen())return '';const nd=naechsterDeal();
  return `<button type="button" class="gst" data-go="provision" aria-label="${esc(dealTitel(nd))}: plus ${esc(chf(nd.du))} Franken. Website ${esc(nd.name)} für ${esc(chf(nd.preis))}, dein Satz ${nd.satz} Prozent">${ic('bolt')}<span>${esc(dealTitel(nd))}</span><b>+ ${esc(chf(nd.du))}</b></button>`}
+/* ---------- Geld-Rechner (Seite «Provision»): was x Abschlüsse im Monat bringen ----------
+   Gleiche Rechnung wie die Abrechnung, bewusst vorsichtig: ohne direkte Kosten, ohne Rang-Bonus,
+   pro Abschluss nur dessen eigene Punkte, und für den Satz zählt der Rang VOR dem Abschluss. */
+const GRMAX=20,grS=()=>S.gr||(S.gr={n:4,pk:refPaket()[0]}),grPreis=g=>PAKET[g.pk]||refPaket()[1];
+function geldPlan(n,preis){const c=pv();let pts=gesamtPunkte(S.me),hat=wonList(S.me).length>0,sum=0;const teile=[];
+ for(let k=0;k<n;k++){const r=rangVon(pts).r;let satz=r.satz,grund=r.name;if(!hat&&c.erster>satz){satz=c.erster;grund='erster Abschluss'}
+  const du=rechne(preis,0,satz).du,last=teile[teile.length-1];sum+=du;if(last&&last.satz===satz&&last.grund===grund)last.n++;else teile.push({n:1,satz,grund,du});hat=true;pts+=PUNKTE.gewonnen}
+ return{sum:rd(sum),teile}}
+/* Eigenes Monatsziel (Anzahl Abschlüsse): nur auf diesem Gerät gemerkt, gilt für den Monat, in dem es gesetzt wurde */
+const geldZiel=()=>{const z=LS.get('geldZiel',null);return !S.admin&&z&&z.m===mkey(new Date())&&+z.n>0?z:null};
+const monatDeals=()=>{const M=mkey(new Date());return wonList(S.me).filter(x=>String(x.d).slice(0,7)===M).length};
+const abschl=n=>n===1?'Abschluss':'Abschlüsse';
+function geldRechner(){if(!geldBereit())return '';const g=grS(),p=geldPlan(g.n,grPreis(g)),z=geldZiel(),done=z?monatDeals():0;
+ return `<section class="card grc" aria-label="Geld-Rechner"><div class="ch"><h2>Geld-Rechner</h2></div>
+ <p class="gro"><small>CHF</small><b class="grv" data-v="${p.sum}" style="--n:${chf(p.sum).length}">${esc(chf(p.sum))}</b></p>
+ <div class="grs"><button type="button" class="btn sec" data-act="grn" data-id="-" aria-label="Ein Abschluss weniger"${g.n<=1?' disabled':''}>${ic('weniger1')}</button><p><b>${g.n}</b> ${abschl(g.n)} im Monat</p><button type="button" class="btn" data-act="grn" data-id="+" aria-label="Ein Abschluss mehr"${g.n>=GRMAX?' disabled':''}>${ic('mehr1')}</button></div>
+ <div class="grp" role="group" aria-label="Website-Paket">${Object.entries(PAKET).map(([k,v])=>`<button type="button" class="chip" data-act="grp" data-id="${esc(k)}" aria-pressed="${g.pk===k}">${esc(k)}<i>${chf(v)}</i></button>`).join('')}</div>
+ <ul class="grt">${p.teile.map(t=>`<li><b>${t.n} × ${chf(t.du)}</b><span>${t.satz} % · ${esc(t.grund)}</span></li>`).join('')}</ul>
+ ${S.admin?'':z?`<div class="grz"><p>Dein Monatsziel: <b>${done} von ${z.n}</b> ${z.n===1?'Abschluss':'Abschlüssen'}</p>${z.n!==g.n?`<button type="button" class="btn sec sm" data-act="grziel">Auf ${g.n} ändern</button>`:''}<button type="button" class="btn ghost sm" data-act="grzielweg">Entfernen</button></div>`:`<button type="button" class="btn sec block" data-act="grziel">Als mein Monatsziel merken</button>`}
+ <p class="hint">Beispiel für Websites, brutto und ohne direkte Kosten. Jeder Abschluss bringt ${PUNKTE.gewonnen} Punkte – steigt dein Rang, steigt dein Satz.${S.admin?'':' Das Monatsziel bleibt auf diesem Gerät.'}</p></section>`}
+/* Zahl im Rechner: zählt vom alten zum neuen Betrag; steigt sie, fährt ein Lichtbogen hindurch */
+function grFx(alt){const el=document.querySelector('.grv');if(!el)return;const to=+el.dataset.v||0;if(to===alt)return;if(!rmo())countTo(el,alt,to,performance.now(),420);if(to>alt)stromstoss(el)}
+/* Monatsziel erreicht: einmal feiern – nach einer laufenden Einblendung, nicht mittendrin */
+let gzT=0;
+function geldZielCheck(){const z=geldZiel();if(!z||z.fest||!geldBereit()||monatDeals()<z.n)return;
+ if(document.querySelector('.gfx,.cfx')){clearTimeout(gzT);gzT=setTimeout(geldZielCheck,1200);return}
+ LS.set('geldZiel',{...z,fest:true});gameFx({kind:'rang',t:'Monatsziel erreicht!',s:z.n+' '+abschl(z.n)+' im '+MONL[new Date().getMonth()]+' – stark!',toast:'Monatsziel erreicht!',ms:3600})}
 /* Zahl in der Geld-Zentrale: zählt beim Öffnen hoch und läuft nach einem Neuzeichnen weiter, statt neu zu starten */
 let HA=null,heroView=null,heroZap=false;
 function heroZahl(el,from,to,t0,ms){const k=String(++heroZahl.n);el.dataset.cu=k;const ganz=to%1===0,f=v=>chf(ganz?Math.round(v):Math.round(v*100)/100);
@@ -325,6 +352,7 @@ function vProv(){
  const c=pv(),ml=myLeads(),won=ml.filter(l=>bewOf(l).status==='gewonnen'),p=sumProv(ml);
  let h=backTo()+`<div class="ph"><div><h1>Provision</h1><p>Zählt, sobald ${esc(firm().chef)} deine Meldung auf «Gewonnen» setzt. Beträge brutto – netto nach den Lohnabzügen.</p></div></div>`;
  h+=`<div class="kpis"><div class="kpi"><b>${chf(p.o)}</b><span>Einmalig</span></div><div class="kpi"><b>${chf(p.m)}</b><span>Pro Monat aus Abos</span></div><div class="kpi"><b>${won.length}</b><span>Abschlüsse</span></div></div>`;
+ h+=geldRechner();
  const cur=mkey(new Date()),months=[0,-1,-2,-3,-4,-5].map(n=>addM(cur,n)).map(M=>({M,r:(calcAbr(M)[S.me])||null,pay:S.pay[M+'_'+S.me]||null})).filter(x=>x.r||x.pay);
  h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Pro Monat</h2>${months.length?months.map(x=>{const br=x.r?x.r.total:(x.pay&&x.pay.betrag)||0,L=lohn(br,S.me),net=x.pay&&x.pay.netto!=null?x.pay.netto:L.netto;return `<div class="mini"><div><b>${esc(mlabel(x.M))}</b><small>${x.r?x.r.items.map(i=>esc(i.betrieb)+' ('+esc(i.art)+')').join(' · '):''}</small></div><div style="text-align:right"><b>${chf(br)}</b><small style="display:block;color:var(--mute);font-size:12.5px">${L.inhaber?'':net!==br?'netto '+chf(net)+' · ':''}${x.pay?'ausbezahlt '+esc(fdate(x.pay.bezahltAm)):'offen'}</small></div></div>`}).join(''):`<p class="meta">Noch keine Provision. Die erste kommt mit dem ersten Abschluss!</p>`}</section>`;
  h+=`<div class="g2"><section class="card"><h2>So wird gerechnet</h2><ol class="calc"><li><b>Verkaufspreis</b> des Kunden</li><li>minus MWST${c.mwst>0?' ('+c.mwst+' %)':' (zurzeit keine)'} und <b>direkte Kosten</b> des Auftrags</li><li>davon <b>${c.topf} % in den Firmen-Fonds</b></li><li>vom Rest bekommst du bei Verkäufen <b>${c.erster} % auf deinen allerersten Abschluss</b>, danach den <b>Satz deines Rangs</b> (zurzeit ${rangVon(gesamtPunkte(S.me)).r.satz} % als ${esc(rangVon(gesamtPunkte(S.me)).r.name)}), bei Abos <b>${c.aboAnteil} %</b>${c.aboMonate?' (höchstens '+c.aboMonate+' Monatsraten pro Abo)':''}</li></ol>${provBeispiel()}<div class="row-btns"><button type="button" class="btn sec sm" data-act="rechtdoc" data-id="reglement">Provisionsreglement</button><button type="button" class="btn ghost sm" data-go="topf">Firmen-Fonds ansehen</button></div></section>
@@ -1174,6 +1202,9 @@ async function act3(k,id,a){
  if(k==='ton'){LS.set('ton',id!=='aus');render();if(id!=='aus'){acx();setTimeout(()=>ton('start'),60)}return true}
  if(k==='teamauf'||k==='teamzu'){if(!S.admin)return true;a.disabled=true;try{await teamSetzen(k==='teamauf')}finally{a.disabled=false}return true}
  if(k==='look'){LS.set('look',id==='klassisch'?'klassisch':'game');LS.set('voltGruss',true);applyLook();render();tabMark();if(id!=='klassisch')gameFx({kind:'start',t:'Unter Strom',s:'Volt-Look ist an. Viel Erfolg da draussen!'});return true}
+ if(k==='grn'||k==='grp'){const g=grS(),alt=geldPlan(g.n,grPreis(g)).sum;if(k==='grn')g.n=Math.min(GRMAX,Math.max(1,g.n+(id==='+'?1:-1)));else if(PAKET[id])g.pk=id;render();grFx(alt);return true}
+ if(k==='grziel'){const g=grS(),da=monatDeals()>=g.n;LS.set('geldZiel',{m:mkey(new Date()),n:g.n,fest:da});render();toast(da?'Schon geschafft – setz dir ein höheres Ziel.':'Monatsziel gemerkt: '+g.n+' '+abschl(g.n)+'.');return true}
+ if(k==='grzielweg'){try{localStorage.removeItem('kteam.geldZiel')}catch(e){}render();toast('Monatsziel entfernt.');return true}
  if(k==='blitzSch'){LS.set('blitz',id!=='aus');render();if(id!=='aus')setTimeout(()=>einschlag(document.querySelector('[data-act=blitzSch].on')),90);return true}
  if(k==='praesan'){openPraes();return true}
  if(k==='praesaus'){a.disabled=true;try{await praesAus()}finally{a.disabled=false}return true}
@@ -1229,6 +1260,9 @@ function einschlag(el,o={}){if(!blitzAn()||!el||!el.getBoundingClientRect)return
  if(licht){const f=document.createElement('div');f.className='bzf';document.body.appendChild(f);setTimeout(()=>f.remove(),460)}
  if(gross){const m=$('#main');
   try{m&&m.animate([{transform:'translate(0,0)'},{transform:'translate(-5px,3px)'},{transform:'translate(4px,-3px)'},{transform:'translate(-3px,2px)'},{transform:'translate(2px,-1px)'},{transform:'translate(0,0)'}],{duration:320,easing:'linear'})}catch(e){}}}
+/* Kurzer Lichtbogen quer durch ein Element, z. B. wenn eine Zahl steigt */
+function stromstoss(el){if(!blitzAn()||!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;const y=r.top+r.height*.52,h=r.height*.35;
+ blitz(r.left-14,y+(Math.random()-.5)*h,r.right+14,y+(Math.random()-.5)*h,{ms:300,w:1.7,ast:1,rau:.16});funken(r.right,y,6);el.classList.remove('zap');void el.offsetWidth;el.classList.add('zap')}
 /* Kleiner Stromschlag an jedem gelben Knopf */
 document.addEventListener('pointerdown',e=>{if(!blitzAn()||!e.target||!e.target.closest)return;const b=e.target.closest('.btn:not(.sec):not(.ghost):not(:disabled)');if(!b)return;const x=e.clientX,y=e.clientY;
  for(let k=0;k<3;k++){const a=Math.random()*6.283,L=24+Math.random()*34;blitz(x,y,x+Math.cos(a)*L,y+Math.sin(a)*L,{ms:190,w:1.3,ast:0,rau:.34,tiefe:3})}funken(x,y,5)},{passive:true});
@@ -1261,7 +1295,7 @@ function voltGruss(){if(!volt()||LS.get('voltGruss',false)===true)return;heroZap
 let wzAlt=null;function wocheCheck(){if(!S.me||!S.statsLoaded)return;const st=S.stats.find(x=>x.uid===S.me)||{},z=zielOf(S.me),cur={anrufe:+st.anrufe||0,meldungen:+st.meldungen||0},wk=isoWeek(new Date());
  if(wzAlt&&wzAlt.wk===wk)[['anrufe','Anrufe'],['meldungen','Meldungen']].forEach(([f,t])=>{if(z[f]>0&&wzAlt[f]<z[f]&&cur[f]>=z[f])gameFx({kind:'rang',t:'Wochenziel erreicht!',s:z[f]+' '+t+' diese Woche – stark!',toast:'Wochenziel erreicht: '+z[f]+' '+t+'!',ms:3600})});
  wzAlt={wk,...cur}}
-function gameXP(n){if(lookNow()!=='game'||!n)return;const el=document.createElement('div');el.className='gxp';el.textContent='+'+n+(n===1?' Punkt':' Punkte');document.body.appendChild(el);ton('xp');setTimeout(()=>el.remove(),1600)}
+function gameXP(n){if(lookNow()!=='game'||!n)return;const el=document.createElement('div');el.className='gxp';el.textContent='+'+n+(n===1?' Punkt':' Punkte');document.body.appendChild(el);ton('xp');if(blitzAn()){const r=el.getBoundingClientRect();funken(r.left+r.width/2,r.top+r.height/2,7)}setTimeout(()=>el.remove(),1600)}
 function dealCheck(alt,neu){if(!S.bwOk)return;Object.keys(neu).forEach(id=>{const b=neu[id],a=alt[id]||{};if(b.status==='gewonnen'&&a.status!=='gewonnen'&&b.leadBy===S.me){const l=S.leads.find(x=>x.id===id);gameFx({kind:'cash',t:'Deal abgeschlossen',s:b.betrieb||'',cash:l?prov(l).o:rechne(b.betrag,b.kosten,pv().erster).du,toast:'Abschluss! «'+(b.betrieb||'')+'» ist gewonnen.',ms:3600})}})}
 function rangCheck(){if(!S.me||!S.statsLoaded||!S.raengeLoaded)return;const i=rangVon(gesamtPunkte(S.me)).i,k='rangI_'+S.me,last=LS.get(k,null);
  if(last===null||i<last){LS.set(k,i);return}if(i>last){LS.set(k,i);const r=raenge()[i];gameFx({kind:'rang',icon:rangIcon(i,84),t:'Befördert: '+r.name,s:r.vorteil?'Vorteil: '+r.vorteil:'Neuer Rang im Live-Board',toast:'Neuer Rang: '+r.name+'!',ms:4000})}}
@@ -1748,7 +1782,7 @@ function render(){const main=$('#main');if(!main||!S.ready)return;updateChrome()
  Object.entries(kv).forEach(([id,v])=>{const el=document.getElementById(id);if(el&&el.hasAttribute('data-keep'))el.value=v});
  if(keep){const el=document.getElementById(keep.id);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
  if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
- chatHook();fondsHook();heroHook()}
+ chatHook();fondsHook();heroHook();geldZielCheck()}
 let rq=0,nt=0;
 function schedule(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()});clearTimeout(nt);nt=setTimeout(resolveNames,200)}
 function resolveNames(){}
