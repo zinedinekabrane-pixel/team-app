@@ -16,7 +16,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--brand2)}
 .ic{width:22px;height:22px;flex:0 0 auto}
-.top{background:var(--brand);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + 12px) max(5vw,16px,env(safe-area-inset-right,0px),calc((100% - 1100px)/2 + 5vw)) 12px max(5vw,16px,env(safe-area-inset-left,0px),calc((100% - 1100px)/2 + 5vw))}
+.top{background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) max(5vw,16px,env(safe-area-inset-right,0px),calc((100% - 1100px)/2 + 5vw)) 12px max(5vw,16px,env(safe-area-inset-left,0px),calc((100% - 1100px)/2 + 5vw))}
 .topin{display:flex;align-items:center;gap:12px}
 .logo{width:40px;height:40px;border-radius:11px;background:var(--amber);color:#123528;display:grid;place-items:center;font-weight:800;font-size:19px;flex:0 0 auto;letter-spacing:-.02em}
 .firm{flex:1;line-height:1.25}
@@ -733,3 +733,37 @@ button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer}
 :root[data-look=game] .ntop,:root[data-look=game] .fmini{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),var(--surface)}
 :root[data-look=game] .ntop.neu{border-color:#ff4fa3;box-shadow:0 0 0 1px rgba(255,79,163,.35),0 0 26px rgba(255,79,163,.22)}
 :root[data-look=game] .fmt b{font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.02em;color:#3ff0c0}
+
+/* ---------- Firmen-Fonds-Glas ---------- */
+.fjar{flex:0 0 auto;line-height:0;color:#fff}
+.fjar svg{width:100%;height:auto;overflow:visible}
+.fjar.big{width:clamp(78px,22vw,104px)}
+.fjar.small{width:34px;color:var(--brand2)}
+.fjar .flid{fill:#2b2118}
+.fjar .flids{stroke:rgba(255,255,255,.22);stroke-width:2}
+.fjar .fglass{fill:rgba(255,255,255,.10)}
+.fjar.small .fglass{fill:color-mix(in srgb,var(--brand2) 8%,transparent)}
+.fjar .frim{fill:none;stroke:currentColor;stroke-opacity:.6;stroke-width:3}
+.fjar .fhl{stroke:#fff;stroke-opacity:.45;stroke-width:5;stroke-linecap:round}
+.fjar .fc{fill:#ffd66b;stroke:#a86a0c;stroke-width:1.2;opacity:.9}
+.fjar .fb{fill:#fff7d6;opacity:0}
+.fjar .fshine{fill:#fff;opacity:.16}
+.fjar .fwave{animation:fwave 3.2s linear infinite}
+.fjar .fb{animation:fbub 3.6s ease-in infinite}
+.fjar .fb.b2{animation-delay:1.2s}.fjar .fb.b3{animation-delay:2.4s}
+.fjar .fshine{animation:fshine 5.5s ease-in-out infinite}
+.fjar.fpop svg{animation:fpop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fwave{to{transform:translateX(-60px)}}
+@keyframes fbub{0%{transform:translateY(0);opacity:0}15%{opacity:.85}100%{transform:translateY(-60px);opacity:0}}
+@keyframes fshine{0%,55%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(220px) skewX(-18deg)}}
+@keyframes fpop{40%{transform:scale(1.08)}}
+.fcoin{position:fixed;z-index:95;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4c2,#ffd23f 45%,#c98a17 100%);box-shadow:0 0 0 1.5px #a86a0c inset,0 2px 6px rgba(0,0,0,.25)}
+.fplus{position:fixed;z-index:96;pointer-events:none;font-weight:800;font-size:18px;color:#f2b544;text-shadow:0 1px 0 rgba(0,0,0,.35),0 0 10px rgba(242,181,68,.5);white-space:nowrap}
+.topfhero.fwrap{gap:18px;align-items:center}
+.fht{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.fmk{display:grid;gap:6px;margin-top:8px;font-size:13px;opacity:.9}
+.fmb{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.fmb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffe08a,#f2b544)}
+.fmini .fjar{margin:0 2px}
+:root[data-look=game] .fplus{font-family:'Anton',Impact,sans-serif;font-weight:400;color:#ffd23f}
+@media (prefers-reduced-motion:reduce){.fjar .fwave,.fjar .fb,.fjar .fshine,.fjar.fpop svg{animation:none}.fjar .fb{opacity:0}}

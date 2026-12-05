@@ -153,7 +153,7 @@ function cockpitJob(j){const t=today(),wv=j.wiedervorlage&&j.wiedervorlage.date?
 function cockpitOffen(){const off=openJobs(),zu=!S.admin&&!teamOffen();if(!off.length&&!zu)return `<section class="card"><div class="ch"><h2>Neue Aufträge annehmen</h2></div>${empty('Gerade sind keine Aufträge offen.')}</section>`;
  const grund=zu?firm().chef+' schaltet die Aufträge frei, sobald alles bereit ist.':startNoetig()?'Zuerst das Start-Training, dann kannst du annehmen.':S.rules&&!consented()?'Zuerst die Regeln bestätigen, dann kannst du annehmen.':myJobs().length>=LIMIT?'Du hast schon '+LIMIT+' Aufträge. Trag zuerst ein Ergebnis ein.':'';
  return `<section class="card"><div class="ch"><h2>Neue Aufträge annehmen</h2><button type="button" class="lnk" data-go="auftraege" data-jf="offen">Alle ${off.length}</button></div>${grund?`<p class="meta warn" style="margin:0 0 6px">${esc(grund)}</p>`:''}${off.slice(0,3).map(j=>`<div class="cj"><div class="cjt"><b>${esc(j.betrieb)}</b><small>${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</small></div><button type="button" class="btn sec sm" data-act="talk" data-id="${esc(j.id)}" aria-label="Gesprächshilfe für ${esc(j.betrieb)}">Infos</button>${zu?'':`<button type="button" class="btn amber sm" data-act="claim" data-id="${esc(j.id)}">Annehmen</button>`}</div>`).join('')}</section>`}
-function fondsMini(){if(!S.topfLoaded&&!S.topf)return '';const d=topfDaten();return `<button type="button" class="fmini" data-go="topf"><span class="mic">${ic('piggy')}</span><span class="fmt"><small>Firmen-Fonds</small><b>${chf(d.stand)}</b></span><span class="fml">Ansehen${ic('chev')}</span></button>`}
+function fondsMini(){if(!S.topfLoaded&&!S.topf)return '';const d=topfDaten();return `<button type="button" class="fmini fwrap" data-go="topf">${fondsJar(d.stand,'small')}<span class="fmt"><small>Firmen-Fonds</small><b class="fnum">${chf(d.stand)}</b></span><span class="fml">Ansehen${ic('chev')}</span></button>`}
 function vHeute(){
  const d=new Date(),t=today(),hr=d.getHours(),gr=hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend',first=(S.myName||'').split(' ')[0];
  const mine=myJobs(),evs=dayEvents(t),lim=new Date(Date.now()-7*864e5).toISOString();
@@ -954,9 +954,42 @@ function openTopfAus(u){const f=u.fonds||{},z=fondsZahl(u);if(!z.ok){toast('Die 
   await db.doc('umfragen/'+u.id).update({offen:false,fonds:{...f,ja:z.ja,n:z.n,ok:true,ausId:x.id}});
   await log('topf',`Firmen-Fonds: ${chf(b)} für «${f.zweck}» ausgegeben (Team: ${z.ja} von ${z.n} Ja)`);toast('Ausgabe gespeichert.')}})}
 
+/* ---------- Firmen-Fonds als Glas: füllt sich, Wellen, Münzen bei neuem Geld ---------- */
+const FONDS_MARKEN=[250,500,1000,2000,3000,5000,7500,10000,15000,20000,30000,50000,75000,100000];
+function fondsMarke(v){return FONDS_MARKEN.find(m=>m>v)||Math.ceil((v+1)/50000)*50000}
+const fondsFrac=v=>v>0?Math.max(.08,Math.min(1,v/fondsMarke(v))):0;
+let fjN=0;
+function fondsJar(v,cls=''){const id='fj'+(++fjN),f=fondsFrac(v),R=(a,b,i)=>a+((i*37+11)%97)/97*(b-a);
+ const coins=Array.from({length:14},(_,i)=>`<ellipse cx="${R(22,98,i).toFixed(1)}" cy="${R(46,138,i*3+1).toFixed(1)}" rx="7.5" ry="3.2" class="fc"/>`).join('');
+ return `<div class="fjar ${cls}" data-v="${v}" data-f="${f}" aria-hidden="true"><svg viewBox="0 0 120 150"><defs><clipPath id="${id}c"><path d="M18 30Q10 30 10 40V132Q10 144 22 144H98Q110 144 110 132V40Q110 30 102 30Z"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#f2b544"/><stop offset="1" stop-color="#c47f12"/></linearGradient></defs>
+ <rect x="22" y="10" width="76" height="16" rx="5" class="flid"/><path d="M30 14v8M40 14v8M50 14v8M60 14v8M70 14v8M80 14v8M90 14v8" class="flids"/>
+ <path d="M18 30Q10 30 10 40V132Q10 144 22 144H98Q110 144 110 132V40Q110 30 102 30Z" class="fglass"/>
+ <g clip-path="url(#${id}c)"><g class="fliq" style="transform:translateY(${((1-f)*112).toFixed(1)}px)"><g class="fwave"><path d="M-130 34q15-5 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V160H-130Z" fill="url(#${id}g)"/></g>${coins}${f>.3?`<circle cx="36" cy="132" r="2.4" class="fb"/><circle cx="72" cy="136" r="1.8" class="fb b2"/><circle cx="58" cy="128" r="2" class="fb b3"/>`:''}</g><rect x="-60" y="20" width="26" height="140" class="fshine" transform="skewX(-18)"/></g>
+ <path d="M22 44V120" class="fhl"/><path d="M18 30Q10 30 10 40V132Q10 144 22 144H98Q110 144 110 132V40Q110 30 102 30Z" class="frim"/></svg></div>`}
+function countTo(el,from,to,t0,ms){const k=String(++countTo.n);el.dataset.cu=k;const e=t=>1-Math.pow(1-t,3);
+ (function step(now){if(el.dataset.cu!==k||!el.isConnected)return;const p=Math.min(1,Math.max(0,(now-t0)/ms));el.textContent=chf(Math.round((from+(to-from)*e(p))*100)/100);if(p<1)requestAnimationFrame(step)})(performance.now())}
+countTo.n=0;
+let FA=null,fondsLastView=null;
+function fondsCoins(el,plus){const r=el.getBoundingClientRect();if(!r.width)return;const n=Math.min(8,3+Math.floor(plus/100)),s=r.width/120;
+ for(let i=0;i<n;i++){const c=document.createElement('i');c.className='fcoin';c.style.left=(r.left+r.width*(.32+((i*29)%40)/100))+'px';c.style.top=(r.top-40*s)+'px';c.style.width=c.style.height=Math.max(12,16*s)+'px';document.body.appendChild(c);
+  const a=c.animate([{transform:'translateY(-40px) rotate(0)',opacity:0},{transform:'translateY(0) rotate(160deg)',opacity:1,offset:.25},{transform:`translateY(${(r.height*.62).toFixed(0)}px) rotate(420deg)`,opacity:1,offset:.85},{transform:`translateY(${(r.height*.7).toFixed(0)}px) rotate(460deg)`,opacity:0}],{duration:1100,delay:i*140,easing:'cubic-bezier(.45,0,.75,1)',fill:'both'});a.onfinish=()=>c.remove()}
+ const p=document.createElement('b');p.className='fplus';p.textContent='+ '+chf(plus);p.style.left=(r.left+r.width/2)+'px';p.style.top=(r.top-6)+'px';document.body.appendChild(p);
+ p.animate([{transform:'translate(-50%,10px)',opacity:0},{transform:'translate(-50%,-14px)',opacity:1,offset:.2},{transform:'translate(-50%,-34px)',opacity:1,offset:.8},{transform:'translate(-50%,-46px)',opacity:0}],{duration:2200,delay:n*140+300,fill:'both'}).onfinish=()=>p.remove();
+ setTimeout(()=>{ton('cash');el.classList.add('fpop');setTimeout(()=>el.classList.remove('fpop'),600)},n*140+500)}
+function fondsHook(){const els=[...document.querySelectorAll('.fjar')],newView=fondsLastView!==S.view;fondsLastView=S.view;if(!els.length)return;
+ const to=+els[0].dataset.v||0,ok=!!S.topfLoaded,RMo=matchMedia('(prefers-reduced-motion: reduce)').matches,ms=1500,now=performance.now();
+ const setLvl=(el,f,dur)=>{const l=el.querySelector('.fliq');if(!l)return;l.style.transition='none';if(dur){l.style.transform=`translateY(${((1-f.a)*112).toFixed(1)}px)`;l.getBoundingClientRect();l.style.transition=`transform ${dur}ms cubic-bezier(.2,.8,.2,1)`}l.style.transform=`translateY(${((1-f.b)*112).toFixed(1)}px)`};
+ const nums=[...document.querySelectorAll('.fnum')];
+ if(!ok||RMo){els.forEach(el=>setLvl(el,{b:+el.dataset.f},0));nums.forEach(n=>n.textContent=chf(to));if(ok&&RMo)LS.set('fondsSeen',to);return}
+ if(newView||!FA)FA={from:0,to,t0:now};else if(FA.to!==to){const p=Math.min(1,(now-FA.t0)/ms),cur=FA.from+(FA.to-FA.from)*(1-Math.pow(1-p,3));FA={from:cur,to,t0:now}}
+ const p=Math.min(1,(now-FA.t0)/ms),rest=Math.max(0,ms-(now-FA.t0)),e=1-Math.pow(1-p,3),curV=FA.from+(FA.to-FA.from)*e;
+ els.forEach(el=>{const fT=+el.dataset.f||0,fC=to>0?fT*Math.max(0,curV)/to:0;if(p>=1)setLvl(el,{b:fT},0);else setLvl(el,{a:fC,b:fT},rest)});
+ nums.forEach(n=>{if(p>=1)n.textContent=chf(to);else countTo(n,curV,to,now,rest)});
+ const seen=+LS.get('fondsSeen',-1);if(seen<0||to<seen){LS.set('fondsSeen',to);return}
+ if(to>seen){LS.set('fondsSeen',to);const el=els[0];setTimeout(()=>{if(el.isConnected)fondsCoins(el,rd(to-seen))},Math.min(rest,900)+150)}}
 function vTopf(){const c=pv(),d=topfDaten(),mons=Object.keys(d.mon).sort().reverse(),an=fondsAntraege(),team=fondsTeam().length,PC={offen:'open',angenommen:'won',ausgegeben:'mine',abgelehnt:'lost'},TX={offen:'Abstimmung läuft',angenommen:'Angenommen',ausgegeben:'Ausgegeben',abgelehnt:'Abgelehnt'};
  let h=backTo()+`<div class="ph"><div><h1>Firmen-Fonds</h1><p>${c.topf} % von jedem Abschluss kommen in den Fonds, bevor die Provision verteilt wird – für Werbung und neue Projekte.</p></div>${S.admin?`<button type="button" class="btn" data-act="fondsneu">${ic('plus')}Ausgabe vorschlagen</button>`:''}</div>`;
- h+=`<section class="card topfhero"><span class="topfic">${ic('piggy')}</span><div><small>Im Firmen-Fonds</small><b>${chf(d.stand)}</b><span>Eingänge ${chf(d.ein)} · Ausgaben ${chf(d.ausS)}</span></div></section>`;
+ {const mk=fondsMarke(d.stand);h+=`<section class="card topfhero fwrap">${fondsJar(d.stand,'big')}<div class="fht"><small>Im Firmen-Fonds</small><b class="fnum">${chf(d.stand)}</b><span>Eingänge ${chf(d.ein)} · Ausgaben ${chf(d.ausS)}</span><span class="fmk"><span class="fmb"><i style="width:${Math.round(fondsFrac(d.stand)*100)}%"></i></span>${d.stand>0?'Nächste Marke '+chf(mk)+' · noch '+chf(rd(mk-d.stand)):'Der erste Abschluss füllt das Glas.'}</span></div></section>`}
  h+=`<section class="promise">${ic('shield')}<div><b>Unser Versprechen</b><p>Jeder Rappen im Firmen-Fonds wird erst ausgegeben, wenn die Mehrheit des Teams Ja stimmt.</p><small>Für Werbung, neue Projekte und andere Investitionen, die Kabra und das Team weiterbringen – nie für private Ausgaben. Jede Abstimmung und jede Ausgabe steht hier mit Datum, Betrag, Zweck und Ergebnis.</small></div></section>`;
  h+=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Abstimmungen</h2>${an.some(u=>fondsStatus(u)==='offen')?pill('läuft','open'):''}</div>${an.length?an.map(u=>{const f=u.fonds||{},st=fondsStatus(u),z=fondsZahl(u),stimme=meineWahl(u.id);
   return `<div class="mini wrapm"><div><b>${esc(f.zweck||'')}</b><small>${chf(f.betrag)} · ${pill(TX[st],PC[st])}${st==='offen'&&u.endet?' bis '+esc(fdate(u.endet)):''}${S.admin||f.ja!=null?` · ${z.ja} von ${z.n} Ja (nötig: ${z.noetig})`:''}${f.notiz?'<br>'+esc(f.notiz):''}</small></div><div class="row-btns">${st==='offen'&&!S.admin?`<button type="button" class="btn ${stimme?'sec ':''}sm" data-go="umfragen">${stimme?'Stimme ändern':'Abstimmen'}</button>`:''}${S.admin&&st==='angenommen'?`<button type="button" class="btn sm" data-act="fondsaus" data-id="${esc(u.id)}">Ausgabe erfassen</button>`:''}${S.admin&&st==='offen'?`<button type="button" class="btn ghost sm" data-act="fondszu" data-id="${esc(u.id)}">Beenden</button>`:''}</div></div>`}).join(''):`<p class="meta">Noch keine Abstimmung. ${S.admin?'Schlag eine Ausgabe vor – das Team stimmt in der App ab.':'Sobald '+esc(firm().chef)+' eine Ausgabe vorschlägt, stimmst du hier mit ab.'}</p>`}<p class="hint">Angenommen ist eine Ausgabe, wenn mehr als die Hälfte des Teams Ja stimmt${team?` – zurzeit ${Math.floor(team/2)+1} von ${team}`:''}.</p></section>`;
@@ -1581,7 +1614,7 @@ function render(){const main=$('#main');if(!main||!S.ready)return;updateChrome()
  Object.entries(kv).forEach(([id,v])=>{const el=document.getElementById(id);if(el&&el.hasAttribute('data-keep'))el.value=v});
  if(keep){const el=document.getElementById(keep.id);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
  if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
- chatHook()}
+ chatHook();fondsHook()}
 let rq=0,nt=0;
 function schedule(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()});clearTimeout(nt);nt=setTimeout(resolveNames,200)}
 function resolveNames(){}
