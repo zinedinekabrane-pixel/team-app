@@ -332,7 +332,7 @@ function vMehr(){
   ['Geld',[['provision','coin','Provision','',0],['topf','piggy','Firmen-Fonds','',S.admin?0:fondsAntraege().filter(u=>fondsStatus(u)==='offen'&&!meineWahl(u.id)).length],['recht','doc','Verträge & AGB','',S.admin||rechtOk(S.me)?0:'!']]],
   ['Lernen',[...(S.admin?[]:[['start','check','Start-Training',startNoetig()?'Noch offen':'Abgeschlossen',startNoetig()?'!':0]]),['uebung','list','Übungsrunde','Ohne echte Anrufe',0],['regeln','shield','Regeln & Kurzschulung','',needR?'!':0]]],
   ['Dein Handy',[['push','bell','Mitteilungen',S.pushState==='on'?'Eingeschaltet':'Ausgeschaltet',S.pushState==='off'?'!':0],['handy','phone','App aufs Handy','',0]]]];
- if(S.admin)G.push(['Verwaltung',[['team','team','Team & Zugänge','',pend],['abrechnung','coin','Abrechnung','',0],['sperre','x','Sperrliste','Nummern, die nie mehr angerufen werden',0]]]);
+ if(S.admin)G.push(['Verwaltung',[['team','team','Team & Zugänge','',pend],['abrechnung','coin','Abrechnung','',0],['sperre','x','Sperrliste','Nummern, die nie mehr angerufen werden',0],['kontrolle','shield','Anruf-Kontrolle','Auffälligkeiten und Stichproben',0]]]);
  const mi=([v,i,t,s,b])=>`<button type="button" class="mi" data-go="${v}"><span class="mic">${ic(i)}</span><span class="mt"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</span>${b?`<span class="pill new">${esc(b)}</span>`:''}${ic('chev','chev')}</button>`;
  let h=`<div class="ph"><div><h1>Mehr</h1></div></div>`+G.map(([t,it])=>`<h2 class="mgh">${esc(t)}</h2><section class="card mgc"><div class="menu">${it.map(mi).join('')}${t==='Verwaltung'?`<button type="button" class="mi" data-act="settings"><span class="mic">${ic('gear')}</span><span class="mt"><b>Einstellungen</b></span>${ic('chev','chev')}</button>`:''}</div></section>`).join('');
  h+=`<section class="card"><div class="acct"><button type="button" class="avbtn" data-act="profil" aria-label="Profilbild ändern">${avatar(S.me,46)}<i>${ic('camera')}</i></button><div class="acctt"><b>${esc(S.myName||'Teammitglied')}</b><small>${esc(S.email||'')}${S.admin?' · Admin':''}</small></div><button type="button" class="btn sec sm" data-act="logout">Abmelden</button></div></section>`;
@@ -399,8 +399,8 @@ function vTeam(){
  if(blk.length)h+=`<section class="card" style="margin-bottom:14px"><h2 style="margin-bottom:6px">Gesperrt</h2>${blk.map(m=>`<div class="mini wrapm"><div><b>${esc(m.name||'')}</b><small>${esc(m.email||'')}</small></div><button type="button" class="btn sec sm" data-act="unblock" data-id="${esc(m.id)}">Entsperren</button></div>`).join('')}</section>`;
  h+=`<h2 style="margin:6px 0 10px">Seit über 3 Tagen in Arbeit</h2>${stale.length?stale.map(jobCard).join(''):empty('Alles im grünen Bereich.')}`;
  return h}
-const VIEWS={topf:vTopf,recht:vRecht,heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen,rollen:vRollen,start:vStartFertig,uebung:vUebung,projekt:vProjekt,chat:vChat,chatraum:vChatraum};
-const TAB_OF={chatraum:'chat',topf:'mehr',recht:'mehr',news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr',rollen:'mehr',start:'heute',uebung:'heute',projekt:'melden'};
+const VIEWS={topf:vTopf,recht:vRecht,heute:vHeute,auftraege:vJobs,kalender:vKal,melden:vMelden,mehr:vMehr,news:vNews,aktivitaet:vAkt,provision:vProv,regeln:vRegeln,handy:vHandy,team:vTeam,rang:vRang,kontrolle:vKontrolle,abrechnung:vAbr,sperre:vSperre,push:vPush,umfragen:vUmfragen,rollen:vRollen,start:vStartFertig,uebung:vUebung,projekt:vProjekt,chat:vChat,chatraum:vChatraum};
+const TAB_OF={chatraum:'chat',topf:'mehr',recht:'mehr',news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',kontrolle:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr',rollen:'mehr',start:'heute',uebung:'heute',projekt:'melden'};
 
 /* ---------- Formulare ---------- */
 function openResult(j){
@@ -755,7 +755,7 @@ function openNachtrag(){const act=S.members.filter(m=>m.status==='active'),wk=is
  openSheet({title:'Anrufe nachtragen',submit:'Nachtragen',body:`<p class="shsub">Für Anrufe, die nicht über einen Auftrag eingetragen wurden. Sie zählen für diese Woche (${esc(wk.split('-W')[1])}) und stehen im Admin-Protokoll.</p><label class="f"><span>Person</span><select name="u" id="na_u" required>${act.map(m=>`<option value="${esc(m.id)}"${m.id===S.me?' selected':''}>${esc(m.name||m.email||'')}</option>`).join('')}</select></label><label class="f"><span>Anzahl Anrufe</span><input type="number" inputmode="numeric" name="n" id="na_n" min="1" max="500" step="1" required></label>`,
  onSubmit:async f=>{const E=f.elements,uid=E.u.value,n=Math.round(+E.n.value||0);if(!uid||n<1||n>500){toast('Bitte Person und Anzahl (1–500) angeben.');return false}
   await db.doc('stats/'+wk+'_'+uid).set({uid,woche:wk,anrufe:db.inc(n),...(uid===S.me?{at:now()}:{})},{merge:true});
-  await logA('stats',`${n} Anrufe für ${nameOf(uid)} nachgetragen (Woche ${wk.split('-W')[1]})`);toast(n+' Anrufe nachgetragen.')}})}
+  try{await db.collection('adminlog').add({typ:'stats',text:`${n} Anrufe für ${nameOf(uid)} nachgetragen (Woche ${wk.split('-W')[1]})`,uid,n,by:S.me,createdAt:now()})}catch(e){}toast(n+' Anrufe nachgetragen.')}})}
 function openZiele(){const t=S.ziele||{},act=S.members.filter(m=>m.status==='active');
  openSheet({title:'Wochenziele',submit:'Speichern',body:`<p class="shsub">Ziel pro Person und Woche. Leer lassen = Teamziel.</p><p class="lbl">Teamziel</p><div class="f2"><label class="f" style="margin-top:0"><span>Anrufe</span><input type="number" min="0" step="1" name="ta" value="${esc(t.anrufe||'')}"></label><label class="f" style="margin-top:0"><span>Meldungen</span><input type="number" min="0" step="1" name="tm" value="${esc(t.meldungen||'')}"></label></div>
  ${act.map(m=>{const z=S.zieleAll[m.id]||{};return `<p class="lbl">${esc(m.name||'')}</p><div class="f2"><label class="f" style="margin-top:0"><span>Anrufe</span><input type="number" min="0" step="1" name="a_${esc(m.id)}" value="${esc(z.anrufe||'')}"></label><label class="f" style="margin-top:0"><span>Meldungen</span><input type="number" min="0" step="1" name="m_${esc(m.id)}" value="${esc(z.meldungen||'')}"></label></div>`}).join('')}`,
@@ -796,7 +796,7 @@ async function act2(k,id,a){
  if(k==='umfmore'){S.umfMore=(S.umfMore||5)+10;render();return true}
  if(k==='quiz'){const ck=$('#cons_ck');if(ck&&!ck.checked){toast('Bitte zuerst das Häkchen setzen.');return true}openQuiz();return true}
  if(k==='leitfaden'){openLeitfadenEdit();return true}
- if(k==='ziele'){openZiele();return true}if(k==='nachtrag'){if(S.admin)openNachtrag();return true}
+ if(k==='ziele'){openZiele();return true}if(k==='ktrper'){S.ktrP=+id===30?30:7;S.ktr=null;render();ktrLaden(true);return true}if(k==='ktrneu'){S.ktr=null;render();ktrLaden(true);return true}if(k==='sp'){if(S.admin)spSetzen(id);return true}if(k==='nachtrag'){if(S.admin)openNachtrag();return true}
  if(k==='sperreadd'){openSperreAdd();return true}
  if(k==='offer'){const l=S.leads.find(x=>x.id===id);if(l)openOffer(l);return true}
  if(k==='abr'){S.abrM=addM(S.abrM,+a.dataset.v||0);render();return true}
@@ -1017,6 +1017,58 @@ function vRang(){const per=S.lbP==='gesamt'?'gesamt':'woche',rows=lbDaten(per),{
  h+=`<section class="card" style="margin-top:14px"><h2>Rangliste ${per==='woche'?'diese Woche':'gesamt'}</h2>${lbListe(rows,per)}</section>`;
  h+=abzKarte();
  h+=rangUebersicht();
+ return h}
+
+/* ---------- Anruf-Kontrolle (nur Admins): Auffälligkeiten und Stichproben ---------- */
+const SP_LABELS=['Interesse – Rückruf gewünscht','Infos per Mail gewünscht','Rückruf vereinbart','Später nochmals anrufen'];
+const fnv=s=>{let h=2166136261>>>0;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
+const spKey=(uid,b)=>uid+'_'+fnv(b).toString(36);
+function ktrRand(seed){let h=fnv(seed);return()=>{h=(h+0x6D2B79F5)>>>0;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+const ktrZeit=s=>{const d=new Date(s);return isNaN(d)?'':WD[d.getDay()]+', '+d.getDate()+'. '+MONS[d.getMonth()]+', '+pad(d.getHours())+':'+pad(d.getMinutes())};
+async function ktrLaden(force){const per=S.ktrP||7,wk=isoWeek(new Date());if(!S.admin||S.ktrLoading)return;if(!force&&S.ktr&&S.ktr.per===per&&S.ktr.wk===wk&&Date.now()-S.ktr.t<60000)return;S.ktrLoading=true;
+ try{const since=new Date(Date.now()-per*864e5).toISOString();
+  const [a,l,sp]=await Promise.all([db.collection('activity').where('createdAt','>=',since).orderBy('createdAt','desc').get(),db.collection('adminlog').where('createdAt','>=',since).orderBy('createdAt','desc').get(),db.doc('intern/stichprobe_'+wk).get()]);
+  S.ktr={per,wk,t:Date.now(),since,act:a.docs.map(d=>({id:d.id,...d.data()})),log:l.docs.map(d=>({id:d.id,...d.data()})),sp:((sp.exists&&sp.data())||{}).items||{}}}
+ catch(e){console.error(e);S.ktr={per,wk,t:Date.now(),err:errMsg(e)}}
+ finally{S.ktrLoading=false;if(S.view==='kontrolle')render()}}
+function ktrDaten(){const k=S.ktr,mo=weekRange().mo.toISOString(),P={},add=uid=>P[uid]=P[uid]||{uid,calls:[],nach:0,nachWk:0};
+ (k.act||[]).forEach(a=>{if(!['try','done','wv'].includes(a.typ)||!a.by)return;const m=/^«([^»]*)»:\s*(.*)$/.exec(a.text||'');if(m)add(a.by).calls.push({at:a.createdAt,betrieb:m[1],txt:m[2]})});
+ (k.log||[]).forEach(x=>{if(x.typ!=='stats')return;const m=/^(\d+) Anrufe für (.+?) nachgetragen/.exec(x.text||''),uid=x.uid||(m&&(S.members.find(y=>(y.name||'')===m[2])||{}).id),n=+x.n||(m?+m[1]:0);if(!uid||!n)return;const p=add(uid);p.nach+=n;if(String(x.createdAt)>=mo)p.nachWk+=n});
+ S.members.filter(m=>m.status==='active').forEach(m=>add(m.id));
+ return Object.values(P).map(p=>{const c=p.calls.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at))),fl=[];
+  let best=0,bestAt='';for(let i=0,j=0;i<c.length;i++){while(Date.parse(c[i].at)-Date.parse(c[j].at)>5*6e4)j++;if(i-j+1>best){best=i-j+1;bestAt=c[i].at}}
+  if(best>=8)fl.push(`${best} Ergebnisse innert 5 Minuten (${ktrZeit(bestAt)})`);
+  const odd=c.filter(x=>{const d=new Date(x.at),h=d.getHours();return d.getDay()===0||h<7||h>=20}).length;if(odd>=3)fl.push(`${odd} Ergebnisse am Sonntag oder ausserhalb von 7 bis 20 Uhr`);
+  const ne=c.filter(x=>/nicht erreicht/i.test(x.txt)).length;if(c.length>=10&&ne/c.length>=.8)fl.push(`${Math.round(ne/c.length*100)} % «nicht erreicht»`);
+  const js=S.jobs.filter(j=>(j.doneBy===p.uid||j.assignee===p.uid)&&String(j.updatedAt||'')>=k.since&&j.ergebnis&&!/^Nicht erreicht|Nummer falsch/i.test(j.ergebnis)),leer=js.filter(j=>!String(j.notiz||'').trim()&&!String(j.kontakt||'').trim()).length;
+  if(js.length>=8&&leer/js.length>=.9)fl.push(`${leer} von ${js.length} Gesprächen ohne Notiz und ohne Ansprechperson`);
+  const st=(S.stats||[]).find(x=>x.uid===p.uid)||{},stA=+st.anrufe||0,wkC=c.filter(x=>String(x.at)>=mo).length,diff=stA-wkC-p.nachWk;
+  if(diff>2)fl.push(`${diff} Anrufe diese Woche gezählt ohne Ergebnis bei einem Auftrag`);
+  const sp=Object.values(k.sp||{}).filter(x=>x&&x.uid===p.uid),spN=sp.filter(x=>x.s==='nein').length;if(spN)fl.push(`${spN} Stichprobe${spN>1?'n':''} nicht bestätigt`);
+  return{...p,c,fl,stA,spOk:sp.filter(x=>x.s==='ja').length,spN}}).filter(p=>p.c.length||p.nach||p.stA)
+  .sort((a,b)=>b.fl.length-a.fl.length||b.c.length-a.c.length)}
+function ktrStich(r){const k=S.ktr,mo=weekRange().mo.toISOString(),out=[],have=new Set();
+ Object.entries(k.sp||{}).forEach(([key,v])=>{if(v&&v.uid===r.uid){out.push({key,uid:r.uid,betrieb:v.betrieb,txt:v.txt||'',at:v.callAt,j:S.jobs.find(j=>j.betrieb===v.betrieb)});have.add(v.betrieb)}});
+ const seen=new Set(),cand=[];
+ r.c.forEach(x=>{if(String(x.at)<mo||!SP_LABELS.some(l=>x.txt.startsWith(l))||seen.has(x.betrieb)||have.has(x.betrieb))return;seen.add(x.betrieb);
+  const j=S.jobs.find(j=>j.betrieb===x.betrieb&&(j.doneBy===r.uid||j.assignee===r.uid))||S.jobs.find(j=>j.betrieb===x.betrieb);if(j&&j.telefon&&j.status!=='gesperrt')cand.push({...x,uid:r.uid,j})});
+ cand.sort((a,b)=>a.betrieb.localeCompare(b.betrieb));const rnd=ktrRand(k.wk+r.uid);for(let i=cand.length-1;i>0;i--){const z=Math.floor(rnd()*(i+1));[cand[i],cand[z]]=[cand[z],cand[i]]}
+ cand.slice(0,Math.max(0,3-out.length)).forEach(x=>out.push({...x,key:spKey(r.uid,x.betrieb)}));
+ out.forEach(x=>{S.ktrCur[x.key]=x});return out}
+async function spSetzen(v){const i=String(v).lastIndexOf('~'),key=v.slice(0,i),s=v.slice(i+1),x=(S.ktrCur||{})[key];if(!x||!S.ktr||S.ktr.err)return;
+ const neu=(S.ktr.sp[key]||{}).s===s?null:s,item=neu?{uid:x.uid,betrieb:x.betrieb,txt:x.txt||'',callAt:x.at||'',s:neu,am:now()}:null;
+ try{await db.doc('intern/stichprobe_'+S.ktr.wk).set({items:{[key]:item},updatedAt:now()},{merge:true});if(item)S.ktr.sp[key]=item;else delete S.ktr.sp[key];render();if(neu==='nein')toast('Vermerkt. Sprich die Person zuerst darauf an.')}catch(e){toast(errMsg(e))}}
+function vKontrolle(){if(!S.admin)return backTo()+empty('Nur für Admins.');ktrLaden(false);const per=S.ktrP||7;S.ktrCur={};
+ let h=backTo()+`<div class="ph"><div><h1>Anruf-Kontrolle</h1><p>Hinweise auf Einträge ohne echten Anruf und Stichproben zum Zurückrufen. Ein Hinweis ist noch kein Beweis: Frag zuerst nach.</p></div><div class="seg2" role="group" aria-label="Zeitraum"><button type="button" class="${per===7?'on':''}" data-act="ktrper" data-id="7">7 Tage</button><button type="button" class="${per===30?'on':''}" data-act="ktrper" data-id="30">30 Tage</button></div></div>`;
+ const k=S.ktr;if(!k||k.per!==per)return h+`<section class="card"><p class="meta">Wird geladen …</p></section>`;
+ if(k.err)return h+`<section class="card"><p class="meta">Konnte nicht geladen werden: ${esc(k.err)}</p><button type="button" class="btn sec sm" data-act="ktrneu">Nochmals laden</button></section>`;
+ const rows=ktrDaten(),nPr=rows.filter(r=>r.fl.length).length;
+ h+=`<section class="card" style="margin-bottom:14px"><div class="ch"><h2>Auffälligkeiten</h2>${pill(nPr?nPr+' prüfen':'alles ruhig',nPr?'warn':'ok')}</div>${rows.length?rows.map(r=>`<div class="mini wrapm"><div><b>${esc(nameOf(r.uid))}</b><small>${r.c.length} Ergebnisse bei Aufträgen in ${per} Tagen · diese Woche ${r.stA} Anrufe gezählt${r.nachWk?', davon '+r.nachWk+' nachgetragen':''}${r.spOk||r.spN?' · Stichproben: '+r.spOk+' bestätigt'+(r.spN?', '+r.spN+' nicht bestätigt':''):''}</small>${r.fl.length?`<ul class="ktrfl">${r.fl.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}</div>${r.fl.length?pill('prüfen','warn'):pill('unauffällig','ok')}</div>`).join(''):empty('In diesem Zeitraum wurden keine Anrufe eingetragen.')}<p class="hint">Geprüft wird: viele Ergebnisse innert 5 Minuten, Einträge nachts oder am Sonntag, fast nur «nicht erreicht», Gespräche ohne Notiz, gezählte Anrufe ohne Ergebnis bei einem Auftrag und nicht bestätigte Stichproben. Nachgetragene Anrufe stehen separat.</p></section>`;
+ const pr=rows.filter(r=>r.uid!==S.me).map(r=>({r,list:ktrStich(r)})).filter(x=>x.list.length);
+ const lbl={ja:['bestätigt','won'],nein:['nicht bestätigt','lost'],weg:['nicht erreicht','open']};
+ h+=`<section class="card"><div class="ch"><h2>Stichproben diese Woche</h2></div><p class="meta">Pro Person bis 3 Betriebe, die laut Eintrag erreicht wurden. Ruf kurz an: «Guten Tag, hier ist ${esc(firm().chef)} von ${esc(firm().name)}. Eine kurze Frage zur Qualität: Hat Sie diese Woche jemand von uns angerufen?» Betriebe mit «Kein Interesse» oder «Keine Werbung» kommen nie in die Stichprobe.</p>
+ ${pr.length?pr.map(({r,list})=>`<h3 style="margin:14px 0 6px">${esc(nameOf(r.uid))}</h3>${list.map(x=>{const s=(k.sp[x.key]||{}).s,b=(v,t)=>`<button type="button" class="btn ${s===v?'':'sec '}sm" data-act="sp" data-id="${esc(x.key+'~'+v)}">${t}</button>`;
+  return `<div class="mini wrapm"><div><b>${esc(x.betrieb)}</b><small>${esc(x.txt)}${x.at?' · '+esc(ktrZeit(x.at)):''}${x.j&&x.j.kontakt?' · '+esc(x.j.kontakt):''}${x.j&&x.j.notiz?'<br>'+esc(x.j.notiz):''}</small><div class="row-btns" style="margin-top:8px">${x.j&&x.j.telefon?`<a class="btn sec sm" href="tel:${esc(telHref(x.j.telefon))}">${ic('phone')}${esc(x.j.telefon)}</a>`:''}${b('ja','Bestätigt')}${b('nein','Nicht bestätigt')}${b('weg','Nicht erreicht')}</div></div>${s?pill(lbl[s][0],lbl[s][1]):''}</div>`}).join('')}`).join(''):empty('Diese Woche gibt es noch keine Gespräche für Stichproben.')}</section>`;
  return h}
 
 /* ---------- Provision, Lohn und Firmen-Fonds ---------- */

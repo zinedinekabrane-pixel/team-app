@@ -1070,3 +1070,4 @@ h2{font-size:18px;line-height:1.25}
 :root[data-look=game] :is(.banner.td:not(.must),.praes,.empty,.umfmine) .btn:not(.sec):not(.ghost):not(.amber):not(.armed){background:rgba(255,212,0,.07);color:var(--volt);border-color:rgba(255,212,0,.55)}
 :root[data-look=game] .ntop.neu .ntx{display:none}
 :root[data-look=game] .gzh{min-height:32px}
+.ktrfl{margin:6px 0 0;padding-left:18px;color:var(--red);font-size:13px;line-height:1.45}
