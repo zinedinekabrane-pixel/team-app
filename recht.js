@@ -4,7 +4,7 @@
    Vorlagen nach Schweizer Recht (OR, AHVG, UVG, UWG, DSG). Keine Rechtsberatung: vor dem ersten
    Einsatz von einer Fachperson (Treuhand, Anwalt) prüfen lassen. */
 window.KABRA_RECHT = {
-  version: '2026-12-04e',
+  version: '2026-12-08',
   docs: [
     {
       id: 'reglement', titel: 'Provisionsreglement und Firmen-Fonds', kurz: 'Wie Provision und Lohn für die Umsetzung gerechnet werden, was in den Firmen-Fonds geht und wann ausbezahlt wird.', fuer: 'team', bestaetigen: true,
@@ -60,6 +60,7 @@ Beispiel mit den aktuellen Sätzen: Website für CHF {BSP_PREIS}, direkte Kosten
 - **Woher:** {TOPF} % von jedem Nettoerlös, bevor die Provision verteilt wird – bei allen Abschlüssen, auch bei denen des Inhabers.
 - **Wofür:** für Werbung, neue Projekte und andere Investitionen, die {FIRMA} und das Team weiterbringen. Nie für private Ausgaben des Inhabers.
 - **Abstimmung:** {INHABER} stellt jede Ausgabe mit Zweck und Betrag in der Team-App zur Abstimmung. Ausgegeben wird nur, wenn mehr als die Hälfte aller aktiven Mitarbeitenden Ja stimmt, und höchstens der angenommene Betrag.
+- **Wer bei Auszahlungen mitmacht:** Laufende Auszahlungen und Sachleistungen aus dem Firmen-Fonds an einzelne Personen erhält nur, wer im betreffenden Monat mindestens CHF 1'500 Umsatz aus eigenen Abschlüssen gebracht oder mindestens 3 Neukunden gewonnen hat. Umsatz sind die Verkaufspreise ohne MWST der Abschlüsse, die in diesem Monat auf «Gewonnen» gesetzt wurden. Ausflüge und Anlässe für das ganze Team sind davon ausgenommen: Dabei sind alle willkommen.
 - **Sichtbar für alle:** Stand, Eingänge pro Monat, jede Abstimmung mit Ergebnis und jede Ausgabe mit Datum, Betrag und Zweck stehen in der Team-App unter «Firmen-Fonds».
 - Der Firmen-Fonds gehört {FIRMA} und wird getrennt vom übrigen Geld geführt (eigenes Konto oder eigene Buchhaltungsposition). Einzelne Personen haben keinen persönlichen Anspruch auf eine Auszahlung. Prämien aus dem Firmen-Fonds sind Lohn und werden mit den üblichen Abzügen ausbezahlt.
 - Wird der Firmen-Fonds aufgelöst oder stellt {FIRMA} den Betrieb ein, wird der Rest an die Mitarbeitenden verteilt, die in den letzten 12 Monaten Provision erhalten haben – im Verhältnis zu ihrer Provision in dieser Zeit.
