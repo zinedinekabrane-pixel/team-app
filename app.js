@@ -113,6 +113,7 @@ function jobCard(j){
  const days=j.claimedAt?Math.floor((Date.now()-new Date(j.claimedAt).getTime())/864e5):0;
  const p=st==='offen'?pill('Offen','open'):st==='angenommen'?(mine?pill('Bei dir','mine'):pill('Bei '+who(j.assignee))):st==='gesperrt'?pill('Gesperrt','lost'):pill('Erledigt');
  let h=`<article class="card job${mine?' is-mine':''}"><div class="jh"><div><h3>${esc(j.betrieb)}</h3><p class="sub">${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</p></div>${p}</div>`;
+ if(!closed&&(st==='offen'||mine||S.admin))h+=rateZeile(j);
  if(!closed&&j.telefon&&(st==='offen'||mine||S.admin))h+=phoneRow(j.telefon,mine?j.id:'');
  if(!closed&&j.spick&&(st==='offen'||mine||S.admin))h+=spickZeile(j);
  if(S.admin&&!closed&&S.sperre[telNorm(j.telefon)])h+=`<p class="meta warn">Nummer steht auf der Sperrliste – nicht anrufen.</p>`;
@@ -682,12 +683,30 @@ function talkHTML(j){
   if(l.startsWith('- ')){if(!ul){h+='<ul class="tl">';ul=true}h+=`<li>${fill(l.slice(2))}</li>`;return}
   if(ul){h+='</ul>';ul=false}const v=fill(l);if(v.trim())h+=`<p class="tp">${v}</p>`});
  close();return h}
+/* ---------- Einschätzung pro Auftrag: Schwierigkeit und Payout. Wird aus den Auftrags- und Spickzettel-Daten berechnet, gilt also auch für alle neuen Aufträge. spick.stufe (0–3) und spick.payout (1–3) überschreiben von Hand. ---------- */
+const SCHW=[['Leicht','s0'],['Mittel','s1'],['Schwer','s2'],['Jordan Belfort','s3']],PAY=['','Low','Medium','High'];
+function einsch(j){const s=j.spick||{},hw=(s.hinweise||[]).join(' '),txt=[j.betrieb,j.branche,s.kurz,(s.punkte||[]).join(' '),hw].join(' '),n=+(s.bewertung&&s.bewertung.n)||0,wi=s.webInfo||'',an=j.angebot||'';
+ const web=/^Keine/.test(wi)?'keine':(/^Nur eine Seite/.test(wi)||/Jimdo/i.test(txt))?'plattform':wi?'eigene':/aktuell halten|Website-Betreuung ab/i.test(an)&&!/Neue Website/i.test(an)?'eigene':'keine';
+ const ag=/\bAG\b/.test(j.betrieb||''),hotel=/hotel|gasthof/i.test(txt),mich=/Michelin/i.test(txt),ma=/(\d+)\s*Mitarbeitende/.exec(txt),team=!!(ma&&+ma[1]>=15);
+ const gross=n>=150||ag||hotel||team||mich,mittel=!gross&&(n>=50||/GmbH/.test(j.betrieb||''));
+ const zu=/dauerhaft geschlossen|als geschlossen|Liquidation|Schliessung/i.test(hw),mehr=/Vereinslokal|Clublokal|Drei Läden|Filialen|mehrere Standorte/i.test(txt);
+ const d=(gross?2:mittel?1:0)+(web==='eigene'?1:0)+(mich?2:0)+(s.person?0:1)+(zu?1:0)+(mehr?1:0);
+ let stufe=d<=1?0:d<=3?1:d===4?2:3,payout=zu?1:web==='eigene'?(gross?3:mittel?2:1):(gross||mittel?3:2);
+ if(Number.isInteger(s.stufe))stufe=Math.min(3,Math.max(0,s.stufe));if(Number.isInteger(s.payout))payout=Math.min(3,Math.max(1,s.payout));
+ const schwer=[s.person?'':'Kein Name bekannt, frag nach der Chefin oder dem Chef',web==='eigene'?'Hat schon eine Website, braucht gute Argumente':'',gross?'Grösserer Betrieb':mittel?'Mittelgrosser Betrieb':'',mich?'Gehobenes Haus (Guide Michelin)':'',mehr?'Verein oder mehrere Standorte':'',zu?'Könnte geschlossen sein':''].filter(Boolean);
+ const leicht=[s.person?'Ansprechperson bekannt':'',web!=='eigene'?'Keine eigene Website, der Bedarf ist klar':'',!gross&&!mittel?'Kleiner Betrieb':''].filter(Boolean);
+ const wp=[web==='keine'?'Keine eigene Website: ganzes Paket möglich':web==='plattform'?'Nur eine Plattform- oder Baukastenseite: eigene Website fehlt':(gross?'Hat schon eine Website: Neuauftritt oder Betreuung':'Hat schon eine Website: eher Überarbeitung oder Betreuung'),gross?'Grösserer Betrieb'+(n?' ('+n+' Google-Bewertungen)':'')+', mehr Budget wahrscheinlich':mittel?'Mittelgrosser Betrieb':'Kleiner Betrieb, eher kleines Budget',zu?'Könnte geschlossen sein':''].filter(Boolean);
+ const paket=zu?'Erst klären, ob es den Betrieb noch gibt':web==='eigene'?(payout===3?'Neuauftritt (Business Plus 1\'390.–) oder Betreuung':payout===2?'Überarbeitung und Betreuung':'Betreuung ab 39.–/Mt.'):(payout===3?'Neue Website (Business 890.– oder Business Plus 1\'390.–), Google-Profil und Betreuung':'Neue Website (Start 490.– oder Business 890.–) und Betreuung');
+ return{stufe,payout,schwer,leicht,wp,paket}}
+function rateZeile(j,e){e=e||einsch(j);return `<div class="rate"><span class="stf ${SCHW[e.stufe][1]}">${SCHW[e.stufe][0]}</span><span class="pay p${e.payout}" role="img" aria-label="Payout ${PAY[e.payout]}"><i></i><i></i><i></i><b>Payout ${PAY[e.payout]}</b></span></div>`}
 /* ---------- Spickzettel: geprüfte Infos zum Betrieb, vom Admin eingetragen ---------- */
 const spUrl=u=>/^https?:\/\//.test(String(u||''))?String(u):'';
 function spickZeile(j){const s=j.spick||{};return `<button type="button" class="spk" data-act="spick" data-id="${esc(j.id)}">${ic('doc')}<span><b>Spickzettel${s.person?' · Frag nach '+esc(s.person):''}</b><small>${esc(s.kurz||'Infos zum Betrieb')}</small></span></button>`}
 function openSpick(j){const s=j.spick||{},mine=j.status==='angenommen'&&j.assignee===S.me;
  const row=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'',web=spUrl(s.webUrl);
+ const e=einsch(j);
  openSheet({title:'Spickzettel',body:`<p class="shsub">${esc(j.betrieb)}${j.ort?' · '+esc(j.ort):''}</p>
+ <div class="spk-rate">${rateZeile(j,e)}${e.schwer.length?`<p class="lbl">Macht es schwerer</p><ul class="spk-l">${e.schwer.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${e.leicht.length?`<p class="lbl">Macht es leichter</p><ul class="spk-l">${e.leicht.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="lbl">Warum Payout ${PAY[e.payout]}</p><ul class="spk-l">${e.wp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="meta">Was drin liegt: ${esc(e.paket)}</p></div>
  ${s.kurz?`<p class="spk-kurz">${esc(s.kurz)}</p>`:''}
  <div class="spk-ask"><span>Frag nach</span><b>${s.person?esc(s.person)+(s.rolle?` <i>${esc(s.rolle)}</i>`:''):'der Inhaberin oder dem Inhaber'}</b><small>${s.person&&s.personQ&&s.personQ.length?'Bestätigt durch '+esc(s.personQ.length>1?s.personQ.slice(0,-1).join(', ')+' und '+s.personQ[s.personQ.length-1]:s.personQ[0]):'Kein Name sicher bestätigt. Frag am Telefon nach dem Namen.'}</small></div>
  ${s.einstieg?`<div class="offer"><span>So kannst du einsteigen</span><p>${esc(s.einstieg)}</p></div>`:''}

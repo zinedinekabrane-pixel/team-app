@@ -1100,3 +1100,21 @@ h2{font-size:18px;line-height:1.25}
 .spk-l,.spk-q{margin:4px 0 12px;padding-left:20px}
 .spk-l li,.spk-q li{margin:5px 0;line-height:1.45}
 .spk-q a{color:var(--brand2)}
+
+/* Einschätzung: Schwierigkeit und Payout */
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 2px}
+.stf{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;line-height:1.3;padding:4px 10px;border-radius:99px}
+.stf.s0{background:#1f8a4c;color:#fff}
+.stf.s1{background:#f2b544;color:#2b1f00}
+.stf.s2{background:#d92d20;color:#fff}
+.stf.s3{background:#5c0a0a;color:#ffd7d2;box-shadow:inset 0 0 0 1px #a3201a}
+.pay{display:inline-flex;align-items:flex-end;gap:3px;font-size:12.5px}
+.pay i{display:block;width:6px;border-radius:2px;background:var(--line)}
+.pay i:nth-of-type(1){height:7px}.pay i:nth-of-type(2){height:11px}.pay i:nth-of-type(3){height:15px}
+.pay.p1 i:nth-of-type(1){background:var(--mute)}
+.pay.p2 i:nth-of-type(-n+2){background:#e0a11b}
+.pay.p3 i{background:#1f8a4c}
+.pay b{margin-left:6px;font-weight:650;color:var(--ink);line-height:1}
+.spk-rate{margin:0 0 14px;padding:10px 14px 4px;border:1px solid var(--line);border-radius:12px}
+.spk-rate .rate{margin-top:2px}
+.spk-rate .lbl{margin-top:12px}
