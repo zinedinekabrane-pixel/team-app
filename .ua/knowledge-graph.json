@@ -1,0 +1,1145 @@
+{
+ "version": 1,
+ "kind": "skeleton",
+ "project": {
+  "name": "team-app",
+  "root": "team-app",
+  "languages": {
+   "javascript": 9,
+   "json": 4,
+   "shell": 3,
+   "markdown": 2,
+   "css": 1,
+   "rules": 1,
+   "html": 1
+  },
+  "fileCount": 21,
+  "skippedFiles": 16,
+  "entryPoint": "index.html",
+  "generatedAt": "2026-12-07T23:07:21",
+  "description": "Team-App «Kabra Team»: Aufträge, Meldungen, Kalender, Chat und Provision für das Akquise-Team."
+ },
+ "nodes": [
+  {
+   "id": "document:EINRICHTUNG.md",
+   "type": "document",
+   "name": "EINRICHTUNG.md",
+   "filePath": "EINRICHTUNG.md",
+   "language": "markdown",
+   "lines": 50,
+   "size": 3481,
+   "summary": "Anleitung zum Einrichten von Firebase, Regeln, Functions und Push.",
+   "tags": [
+    "doku"
+   ]
+  },
+  {
+   "id": "document:README.md",
+   "type": "document",
+   "name": "README.md",
+   "filePath": "README.md",
+   "language": "markdown",
+   "lines": 9,
+   "size": 488,
+   "summary": "Kurzbeschreibung der Team-App und ihrer Bausteine.",
+   "tags": [
+    "doku"
+   ]
+  },
+  {
+   "id": "file:app.css",
+   "type": "file",
+   "name": "app.css",
+   "filePath": "app.css",
+   "language": "css",
+   "lines": 1073,
+   "size": 85951,
+   "summary": "Alle Stile der App inkl. der Looks «Volt» (schwarz-gelb, Blitze) und «Ruhig», Handy-Layout und reduzierte Bewegung.",
+   "tags": [
+    "design"
+   ]
+  },
+  {
+   "id": "file:app.js",
+   "type": "file",
+   "name": "app.js",
+   "filePath": "app.js",
+   "language": "javascript",
+   "lines": 1845,
+   "size": 311134,
+   "summary": "Die ganze Oberfläche der Team-App: Aufträge, Meldungen, Kalender, Chat, News, Umfragen, Provision mit Geld-Rechner und Monatsziel, Looks «Volt» und «Ruhig».",
+   "tags": [
+    "oberfläche",
+    "provision",
+    "volt"
+   ]
+  },
+  {
+   "id": "file:config.js",
+   "type": "file",
+   "name": "config.js",
+   "filePath": "config.js",
+   "language": "javascript",
+   "lines": 22,
+   "size": 849,
+   "summary": "Einstellungen: App-Name, Firma, Kontakt und die öffentlichen Firebase-Projektdaten.",
+   "tags": [
+    "einstellungen"
+   ]
+  },
+  {
+   "id": "file:deploy.sh",
+   "type": "file",
+   "name": "deploy.sh",
+   "filePath": "deploy.sh",
+   "language": "shell",
+   "lines": 25,
+   "size": 1026,
+   "summary": "Lädt Regeln und Cloud Functions in der Google Cloud Shell hoch, nachdem die Logik-Tests bestanden sind.",
+   "tags": [
+    "deploy"
+   ]
+  },
+  {
+   "id": "file:fb.js",
+   "type": "file",
+   "name": "fb.js",
+   "filePath": "fb.js",
+   "language": "javascript",
+   "lines": 338,
+   "size": 24919,
+   "summary": "Anmeldung und Konten mit Firebase (Login, Registrierung, E-Mail-Bestätigung, Freigabe durch den Chef) und Push-Mitteilungen; startet danach die App.",
+   "tags": [
+    "login",
+    "push"
+   ]
+  },
+  {
+   "id": "config:firebase.json",
+   "type": "config",
+   "name": "firebase.json",
+   "filePath": "firebase.json",
+   "language": "json",
+   "lines": 7,
+   "size": 197,
+   "summary": "Firebase-Projektkonfiguration für das Hochladen von Regeln und Functions.",
+   "tags": [
+    "deploy"
+   ]
+  },
+  {
+   "id": "config:firestore.rules",
+   "type": "config",
+   "name": "firestore.rules",
+   "filePath": "firestore.rules",
+   "language": "rules",
+   "lines": 308,
+   "size": 16088,
+   "summary": "Sicherheitsregeln der Datenbank: wer welche Sammlung lesen und schreiben darf (nur freigegebene Konten, Chef hat mehr Rechte).",
+   "tags": [
+    "sicherheit"
+   ]
+  },
+  {
+   "id": "file:index.html",
+   "type": "file",
+   "name": "index.html",
+   "filePath": "index.html",
+   "language": "html",
+   "lines": 40,
+   "size": 2560,
+   "summary": "Einstiegsseite der App: lädt Schrift, Stile, Konfiguration, Rechtstexte, Firebase-Anbindung und die App.",
+   "tags": [
+    "einstieg",
+    "pwa"
+   ]
+  },
+  {
+   "id": "config:manifest.webmanifest",
+   "type": "config",
+   "name": "manifest.webmanifest",
+   "filePath": "manifest.webmanifest",
+   "language": "json",
+   "lines": 17,
+   "size": 591,
+   "summary": "Angaben, damit sich die App auf iPhone und Android auf den Startbildschirm legen lässt.",
+   "tags": [
+    "pwa"
+   ]
+  },
+  {
+   "id": "file:recht.js",
+   "type": "file",
+   "name": "recht.js",
+   "filePath": "recht.js",
+   "language": "javascript",
+   "lines": 271,
+   "size": 25192,
+   "summary": "Verträge, Reglemente und AGB der App als Textvorlagen nach Schweizer Recht (zum Anzeigen und Drucken).",
+   "tags": [
+    "recht"
+   ]
+  },
+  {
+   "id": "file:regeltest.sh",
+   "type": "file",
+   "name": "regeltest.sh",
+   "filePath": "regeltest.sh",
+   "language": "shell",
+   "lines": 10,
+   "size": 686,
+   "summary": "Startet den Regeltest in der Cloud Shell.",
+   "tags": [
+    "test"
+   ]
+  },
+  {
+   "id": "file:sicherung.sh",
+   "type": "file",
+   "name": "sicherung.sh",
+   "filePath": "sicherung.sh",
+   "language": "shell",
+   "lines": 16,
+   "size": 966,
+   "summary": "Schaltet Löschschutz und tägliche Datenbank-Sicherung (7 Tage) ein.",
+   "tags": [
+    "sicherung"
+   ]
+  },
+  {
+   "id": "file:sw.js",
+   "type": "file",
+   "name": "sw.js",
+   "filePath": "sw.js",
+   "language": "javascript",
+   "lines": 33,
+   "size": 2542,
+   "summary": "Service Worker: speichert die App für den Offline-Start und räumt alte Versionen weg (aktuell team-v17).",
+   "tags": [
+    "offline"
+   ]
+  },
+  {
+   "id": "file:functions/index.js",
+   "type": "file",
+   "name": "index.js",
+   "filePath": "functions/index.js",
+   "language": "javascript",
+   "lines": 95,
+   "size": 6030,
+   "summary": "Cloud Functions in Zürich: schicken Push-Mitteilungen bei neuen Meldungen, Anmeldungen, News, Aufträgen, Umfragen, Hinweisen und Chat-Nachrichten, zählen Umfrage-Stimmen und erinnern alle 5 Minuten an Termine.",
+   "tags": [
+    "server",
+    "push"
+   ]
+  },
+  {
+   "id": "file:functions/logik.js",
+   "type": "file",
+   "name": "logik.js",
+   "filePath": "functions/logik.js",
+   "language": "javascript",
+   "lines": 51,
+   "size": 5543,
+   "summary": "Reine Rechenlogik der Mitteilungen ohne Firebase: Schweizer Ortszeit, wann eine Terminerinnerung fällig ist.",
+   "tags": [
+    "logik",
+    "testbar"
+   ]
+  },
+  {
+   "id": "file:functions/logik.test.js",
+   "type": "file",
+   "name": "logik.test.js",
+   "filePath": "functions/logik.test.js",
+   "language": "javascript",
+   "lines": 57,
+   "size": 5313,
+   "summary": "Tests für die Erinnerungslogik.",
+   "tags": [
+    "test"
+   ]
+  },
+  {
+   "id": "config:functions/package.json",
+   "type": "config",
+   "name": "package.json",
+   "filePath": "functions/package.json",
+   "language": "json",
+   "lines": 13,
+   "size": 327,
+   "summary": "Abhängigkeiten der Cloud Functions.",
+   "tags": [
+    "abhängigkeiten"
+   ]
+  },
+  {
+   "id": "config:regeltest/package.json",
+   "type": "config",
+   "name": "package.json",
+   "filePath": "regeltest/package.json",
+   "language": "json",
+   "lines": 8,
+   "size": 230,
+   "summary": "Abhängigkeiten für den Regeltest.",
+   "tags": [
+    "test"
+   ]
+  },
+  {
+   "id": "file:regeltest/regeln.test.mjs",
+   "type": "file",
+   "name": "regeln.test.mjs",
+   "filePath": "regeltest/regeln.test.mjs",
+   "language": "javascript",
+   "lines": 161,
+   "size": 16730,
+   "summary": "Prüft die Sicherheitsregeln mit dem Firestore-Emulator: erlaubte und verbotene Zugriffe.",
+   "tags": [
+    "test",
+    "sicherheit"
+   ]
+  },
+  {
+   "id": "function:app.js:render",
+   "type": "function",
+   "name": "render",
+   "filePath": "app.js",
+   "summary": "Baut die aktuelle Ansicht als HTML neu auf und ruft danach die Hooks (Chat, Fonds, Hero, Monatsziel).",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:start",
+   "type": "function",
+   "name": "start",
+   "filePath": "app.js",
+   "summary": "Startet die App nach dem Login: Abos auf die Datenbank, erste Ansicht.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:watchDoc",
+   "type": "function",
+   "name": "watchDoc",
+   "filePath": "app.js",
+   "summary": "Hört auf ein einzelnes Dokument (z. B. Ränge, Provision) mit Fehler-Rückfall.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:chatHook",
+   "type": "function",
+   "name": "chatHook",
+   "filePath": "app.js",
+   "summary": "Verbindet Team- und Direkt-Chat mit der Oberfläche.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:geldRechner",
+   "type": "function",
+   "name": "geldRechner",
+   "filePath": "app.js",
+   "summary": "Geld-Rechner unter «Provision»: Abschlüsse und Paket wählen, Verdienst und Rang ausrechnen, Monatsziel setzen.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:geldHero",
+   "type": "function",
+   "name": "geldHero",
+   "filePath": "app.js",
+   "summary": "Grosse Geld-Karte oben: was der nächste Abschluss bringt, mit Ladezustand.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:geldZielCheck",
+   "type": "function",
+   "name": "geldZielCheck",
+   "filePath": "app.js",
+   "summary": "Feiert einmal, wenn das Monatsziel erreicht ist.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:rechne",
+   "type": "function",
+   "name": "rechne",
+   "filePath": "app.js",
+   "summary": "Rechnet aus Preis, Kosten und Satz den Anteil für die Person.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:rangVon",
+   "type": "function",
+   "name": "rangVon",
+   "filePath": "app.js",
+   "summary": "Bestimmt den Rang aus den Punkten.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:calcAbr",
+   "type": "function",
+   "name": "calcAbr",
+   "filePath": "app.js",
+   "summary": "Erstellt die Abrechnung pro Person.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:fondsHook",
+   "type": "function",
+   "name": "fondsHook",
+   "filePath": "app.js",
+   "summary": "Firmen-Fonds: Anzeige und Abstimmung.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:einschlag",
+   "type": "function",
+   "name": "einschlag",
+   "filePath": "app.js",
+   "summary": "Blitz-Einschlag-Effekt im Look «Volt».",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:stromstoss",
+   "type": "function",
+   "name": "stromstoss",
+   "filePath": "app.js",
+   "summary": "Stromstoss-Effekt über einem Element, z. B. wenn der Betrag steigt.",
+   "tags": []
+  },
+  {
+   "id": "function:app.js:voltGruss",
+   "type": "function",
+   "name": "voltGruss",
+   "filePath": "app.js",
+   "summary": "Einmaliger Hinweis zum Look «Volt» und wo man umstellt.",
+   "tags": []
+  },
+  {
+   "id": "function:fb.js:proceed",
+   "type": "function",
+   "name": "proceed",
+   "filePath": "fb.js",
+   "summary": "Prüft nach dem Login Freigabe und Sperre und leitet weiter.",
+   "tags": []
+  },
+  {
+   "id": "function:fb.js:startApp",
+   "type": "function",
+   "name": "startApp",
+   "filePath": "fb.js",
+   "summary": "Lädt die App, sobald das Konto freigegeben ist.",
+   "tags": []
+  },
+  {
+   "id": "function:fb.js:saveToken",
+   "type": "function",
+   "name": "saveToken",
+   "filePath": "fb.js",
+   "summary": "Speichert das Push-Gerät des Kontos.",
+   "tags": []
+  },
+  {
+   "id": "function:functions/index.js:senden",
+   "type": "function",
+   "name": "senden",
+   "filePath": "functions/index.js",
+   "summary": "Schickt eine Push-Mitteilung an aktive Geräte.",
+   "tags": []
+  },
+  {
+   "id": "function:functions/index.js:erinnerungen",
+   "type": "function",
+   "name": "erinnerungen",
+   "filePath": "functions/index.js",
+   "summary": "Läuft alle 5 Minuten und erinnert an fällige Termine.",
+   "tags": []
+  },
+  {
+   "id": "function:functions/logik.js:faellig",
+   "type": "function",
+   "name": "faellig",
+   "filePath": "functions/logik.js",
+   "summary": "Entscheidet, ob eine Terminerinnerung jetzt fällig ist.",
+   "tags": []
+  },
+  {
+   "id": "table:firestore.rules:leads",
+   "type": "table",
+   "name": "leads",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «leads»: Meldungen: Interesse, Infos per Mail, Abschlüsse.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:jobs",
+   "type": "table",
+   "name": "jobs",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «jobs»: Aufträge zum Annehmen und Abgeben.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:events",
+   "type": "table",
+   "name": "events",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «events»: Kalender und Rückrufe.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:activity",
+   "type": "table",
+   "name": "activity",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «activity»: Was das Team getan hat.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:news",
+   "type": "table",
+   "name": "news",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «news»: News vom Chef.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:teamchat",
+   "type": "table",
+   "name": "teamchat",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «teamchat»: Team-Chat.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:direkt",
+   "type": "table",
+   "name": "direkt",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «direkt»: Direktnachrichten.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:umfragen",
+   "type": "table",
+   "name": "umfragen",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «umfragen»: Umfragen und Stimmen.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:members",
+   "type": "table",
+   "name": "members",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «members»: Konten und Freigaben.",
+   "tags": [
+    "daten"
+   ]
+  },
+  {
+   "id": "table:firestore.rules:hinweise",
+   "type": "table",
+   "name": "hinweise",
+   "filePath": "firestore.rules",
+   "summary": "Firestore-Sammlung «hinweise»: Hinweise an das Team.",
+   "tags": [
+    "daten"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:fb.js",
+   "target": "file:sw.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:functions/index.js",
+   "target": "file:functions/logik.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:functions/logik.test.js",
+   "target": "file:functions/logik.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:app.css",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:app.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:config.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:fb.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "config:manifest.webmanifest",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:recht.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:render",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:start",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:watchDoc",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:chatHook",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:geldRechner",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:geldHero",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:geldZielCheck",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:rechne",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:rangVon",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:calcAbr",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:fondsHook",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:einschlag",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:stromstoss",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:app.js",
+   "target": "function:app.js:voltGruss",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:fb.js",
+   "target": "function:fb.js:proceed",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:fb.js",
+   "target": "function:fb.js:startApp",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:fb.js",
+   "target": "function:fb.js:saveToken",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:functions/index.js",
+   "target": "function:functions/index.js:senden",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:functions/index.js",
+   "target": "function:functions/index.js:erinnerungen",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "file:functions/logik.js",
+   "target": "function:functions/logik.js:faellig",
+   "type": "contains",
+   "weight": 1.0
+  },
+  {
+   "source": "function:app.js:render",
+   "target": "function:app.js:chatHook",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:render",
+   "target": "function:app.js:fondsHook",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:render",
+   "target": "function:app.js:geldZielCheck",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:geldRechner",
+   "target": "function:app.js:rechne",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:geldRechner",
+   "target": "function:app.js:rangVon",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:geldRechner",
+   "target": "function:app.js:stromstoss",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:geldHero",
+   "target": "function:app.js:rechne",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:calcAbr",
+   "target": "function:app.js:rechne",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:start",
+   "target": "function:app.js:watchDoc",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:app.js:start",
+   "target": "function:app.js:render",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:fb.js:startApp",
+   "target": "function:app.js:start",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:fb.js:proceed",
+   "target": "function:fb.js:startApp",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:functions/index.js:erinnerungen",
+   "target": "function:functions/logik.js:faellig",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "function:functions/index.js:erinnerungen",
+   "target": "function:functions/index.js:senden",
+   "type": "calls",
+   "weight": 0.8
+  },
+  {
+   "source": "file:app.js",
+   "target": "file:fb.js",
+   "type": "depends_on",
+   "weight": 0.6
+  },
+  {
+   "source": "file:fb.js",
+   "target": "file:config.js",
+   "type": "depends_on",
+   "weight": 0.6
+  },
+  {
+   "source": "config:firestore.rules",
+   "target": "file:app.js",
+   "type": "configures",
+   "weight": 0.6
+  },
+  {
+   "source": "file:functions/logik.js",
+   "target": "file:functions/logik.test.js",
+   "type": "tested_by",
+   "weight": 0.5
+  },
+  {
+   "source": "config:firestore.rules",
+   "target": "file:regeltest/regeln.test.mjs",
+   "type": "tested_by",
+   "weight": 0.5
+  },
+  {
+   "source": "file:deploy.sh",
+   "target": "config:firestore.rules",
+   "type": "deploys",
+   "weight": 0.7
+  },
+  {
+   "source": "file:deploy.sh",
+   "target": "file:functions/index.js",
+   "type": "deploys",
+   "weight": 0.7
+  },
+  {
+   "source": "file:regeltest.sh",
+   "target": "file:regeltest/regeln.test.mjs",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "document:EINRICHTUNG.md",
+   "target": "file:deploy.sh",
+   "type": "documents",
+   "weight": 0.5
+  },
+  {
+   "source": "document:README.md",
+   "target": "file:index.html",
+   "type": "documents",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:leads",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:jobs",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:events",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:activity",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:news",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:teamchat",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:direkt",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:umfragen",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:members",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "file:app.js",
+   "target": "table:firestore.rules:hinweise",
+   "type": "writes_to",
+   "weight": 0.5
+  },
+  {
+   "source": "table:firestore.rules:leads",
+   "target": "file:functions/index.js",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "table:firestore.rules:members",
+   "target": "file:functions/index.js",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "table:firestore.rules:news",
+   "target": "file:functions/index.js",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "table:firestore.rules:activity",
+   "target": "file:functions/index.js",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "table:firestore.rules:umfragen",
+   "target": "file:functions/index.js",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "table:firestore.rules:hinweise",
+   "target": "file:functions/index.js",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "table:firestore.rules:teamchat",
+   "target": "file:functions/index.js",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "table:firestore.rules:direkt",
+   "target": "file:functions/index.js",
+   "type": "triggers",
+   "weight": 0.6
+  },
+  {
+   "source": "table:firestore.rules:events",
+   "target": "function:functions/index.js:erinnerungen",
+   "type": "triggers",
+   "weight": 0.6
+  }
+ ],
+ "layers": [
+  {
+   "id": "layer:oberflaeche",
+   "name": "Oberfläche",
+   "description": "Was das Team im Browser und auf dem Handy sieht",
+   "nodeIds": [
+    "file:index.html",
+    "file:app.js",
+    "file:app.css",
+    "file:recht.js",
+    "config:manifest.webmanifest",
+    "file:sw.js"
+   ]
+  },
+  {
+   "id": "layer:konto",
+   "name": "Login & Push",
+   "description": "Anmeldung, Freigabe, Mitteilungen",
+   "nodeIds": [
+    "file:fb.js",
+    "file:config.js"
+   ]
+  },
+  {
+   "id": "layer:daten",
+   "name": "Daten",
+   "description": "Firestore-Sammlungen und Regeln",
+   "nodeIds": [
+    "config:firestore.rules",
+    "table:firestore.rules:leads",
+    "table:firestore.rules:jobs",
+    "table:firestore.rules:events",
+    "table:firestore.rules:activity",
+    "table:firestore.rules:news",
+    "table:firestore.rules:teamchat",
+    "table:firestore.rules:direkt",
+    "table:firestore.rules:umfragen",
+    "table:firestore.rules:members",
+    "table:firestore.rules:hinweise"
+   ]
+  },
+  {
+   "id": "layer:server",
+   "name": "Server",
+   "description": "Cloud Functions in Zürich",
+   "nodeIds": [
+    "file:functions/index.js",
+    "file:functions/logik.js",
+    "config:functions/package.json"
+   ]
+  },
+  {
+   "id": "layer:betrieb",
+   "name": "Tests & Betrieb",
+   "description": "Tests, Hochladen, Sicherung, Anleitungen",
+   "nodeIds": [
+    "file:functions/logik.test.js",
+    "file:regeltest/regeln.test.mjs",
+    "config:regeltest/package.json",
+    "file:deploy.sh",
+    "file:sicherung.sh",
+    "file:regeltest.sh",
+    "config:firebase.json",
+    "document:README.md",
+    "document:EINRICHTUNG.md"
+   ]
+  }
+ ],
+ "tour": [
+  {
+   "title": "Einstieg",
+   "description": "index.html lädt Konfiguration, Firebase-Anbindung und die App. Der Service Worker macht sie offline startbar.",
+   "nodeIds": [
+    "file:index.html",
+    "file:sw.js",
+    "file:config.js"
+   ]
+  },
+  {
+   "title": "Anmelden",
+   "description": "fb.js kümmert sich um Login, Registrierung und Freigabe durch den Chef. Erst danach startet die App.",
+   "nodeIds": [
+    "file:fb.js",
+    "function:fb.js:proceed",
+    "function:fb.js:startApp"
+   ]
+  },
+  {
+   "title": "Die App startet",
+   "description": "start() abonniert die Daten, render() baut die Ansicht und hängt Chat, Fonds und Monatsziel an.",
+   "nodeIds": [
+    "file:app.js",
+    "function:app.js:start",
+    "function:app.js:render"
+   ]
+  },
+  {
+   "title": "Geld & Provision",
+   "description": "Der Geld-Rechner zeigt, was Abschlüsse bringen; rechne() und rangVon() liefern Betrag und Rang.",
+   "nodeIds": [
+    "function:app.js:geldRechner",
+    "function:app.js:geldHero",
+    "function:app.js:rechne",
+    "function:app.js:rangVon"
+   ]
+  },
+  {
+   "title": "Die Daten",
+   "description": "Alles liegt in Firestore-Sammlungen. Die Regeln bestimmen, wer was darf.",
+   "nodeIds": [
+    "config:firestore.rules",
+    "table:firestore.rules:leads",
+    "table:firestore.rules:jobs",
+    "table:firestore.rules:events"
+   ]
+  },
+  {
+   "title": "Mitteilungen",
+   "description": "Neue Einträge lösen Cloud Functions aus, die Push-Mitteilungen schicken; alle 5 Minuten kommen Terminerinnerungen.",
+   "nodeIds": [
+    "file:functions/index.js",
+    "function:functions/index.js:senden",
+    "function:functions/index.js:erinnerungen",
+    "function:functions/logik.js:faellig"
+   ]
+  },
+  {
+   "title": "Look & Effekte",
+   "description": "app.css und die Volt-Effekte (Blitz, Stromstoss) geben der App ihren Charakter.",
+   "nodeIds": [
+    "file:app.css",
+    "function:app.js:einschlag",
+    "function:app.js:stromstoss",
+    "function:app.js:voltGruss"
+   ]
+  },
+  {
+   "title": "Sicher hochladen",
+   "description": "Vor dem Hochladen laufen die Tests; Sicherung und Löschschutz schützen die Daten.",
+   "nodeIds": [
+    "file:deploy.sh",
+    "file:functions/logik.test.js",
+    "file:regeltest/regeln.test.mjs",
+    "file:sicherung.sh"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,356 @@
+{
+ "version": 1,
+ "kind": "skeleton",
+ "project": {
+  "name": "team-app",
+  "root": "/home/claude/team-app",
+  "languages": {
+   "javascript": 9,
+   "json": 4,
+   "shell": 3,
+   "markdown": 2,
+   "css": 1,
+   "rules": 1,
+   "html": 1
+  },
+  "fileCount": 21,
+  "skippedFiles": 16,
+  "entryPoint": "index.html",
+  "generatedAt": "2026-12-07T23:07:21",
+  "description": ""
+ },
+ "nodes": [
+  {
+   "id": "document:EINRICHTUNG.md",
+   "type": "document",
+   "name": "EINRICHTUNG.md",
+   "filePath": "EINRICHTUNG.md",
+   "language": "markdown",
+   "lines": 50,
+   "size": 3481,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "document:README.md",
+   "type": "document",
+   "name": "README.md",
+   "filePath": "README.md",
+   "language": "markdown",
+   "lines": 9,
+   "size": 488,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:app.css",
+   "type": "file",
+   "name": "app.css",
+   "filePath": "app.css",
+   "language": "css",
+   "lines": 1073,
+   "size": 85951,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:app.js",
+   "type": "file",
+   "name": "app.js",
+   "filePath": "app.js",
+   "language": "javascript",
+   "lines": 1845,
+   "size": 311134,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:config.js",
+   "type": "file",
+   "name": "config.js",
+   "filePath": "config.js",
+   "language": "javascript",
+   "lines": 22,
+   "size": 849,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:deploy.sh",
+   "type": "file",
+   "name": "deploy.sh",
+   "filePath": "deploy.sh",
+   "language": "shell",
+   "lines": 25,
+   "size": 1026,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:fb.js",
+   "type": "file",
+   "name": "fb.js",
+   "filePath": "fb.js",
+   "language": "javascript",
+   "lines": 338,
+   "size": 24919,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "config:firebase.json",
+   "type": "config",
+   "name": "firebase.json",
+   "filePath": "firebase.json",
+   "language": "json",
+   "lines": 7,
+   "size": 197,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "config:firestore.rules",
+   "type": "config",
+   "name": "firestore.rules",
+   "filePath": "firestore.rules",
+   "language": "rules",
+   "lines": 308,
+   "size": 16088,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:index.html",
+   "type": "file",
+   "name": "index.html",
+   "filePath": "index.html",
+   "language": "html",
+   "lines": 40,
+   "size": 2560,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "config:manifest.webmanifest",
+   "type": "config",
+   "name": "manifest.webmanifest",
+   "filePath": "manifest.webmanifest",
+   "language": "json",
+   "lines": 17,
+   "size": 591,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:recht.js",
+   "type": "file",
+   "name": "recht.js",
+   "filePath": "recht.js",
+   "language": "javascript",
+   "lines": 271,
+   "size": 25192,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:regeltest.sh",
+   "type": "file",
+   "name": "regeltest.sh",
+   "filePath": "regeltest.sh",
+   "language": "shell",
+   "lines": 10,
+   "size": 686,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:sicherung.sh",
+   "type": "file",
+   "name": "sicherung.sh",
+   "filePath": "sicherung.sh",
+   "language": "shell",
+   "lines": 16,
+   "size": 966,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:sw.js",
+   "type": "file",
+   "name": "sw.js",
+   "filePath": "sw.js",
+   "language": "javascript",
+   "lines": 33,
+   "size": 2542,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:functions/index.js",
+   "type": "file",
+   "name": "index.js",
+   "filePath": "functions/index.js",
+   "language": "javascript",
+   "lines": 95,
+   "size": 6030,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:functions/logik.js",
+   "type": "file",
+   "name": "logik.js",
+   "filePath": "functions/logik.js",
+   "language": "javascript",
+   "lines": 51,
+   "size": 5543,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:functions/logik.test.js",
+   "type": "file",
+   "name": "logik.test.js",
+   "filePath": "functions/logik.test.js",
+   "language": "javascript",
+   "lines": 57,
+   "size": 5313,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "config:functions/package.json",
+   "type": "config",
+   "name": "package.json",
+   "filePath": "functions/package.json",
+   "language": "json",
+   "lines": 13,
+   "size": 327,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "config:regeltest/package.json",
+   "type": "config",
+   "name": "package.json",
+   "filePath": "regeltest/package.json",
+   "language": "json",
+   "lines": 8,
+   "size": 230,
+   "summary": "",
+   "tags": []
+  },
+  {
+   "id": "file:regeltest/regeln.test.mjs",
+   "type": "file",
+   "name": "regeln.test.mjs",
+   "filePath": "regeltest/regeln.test.mjs",
+   "language": "javascript",
+   "lines": 161,
+   "size": 16730,
+   "summary": "",
+   "tags": []
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:fb.js",
+   "target": "file:sw.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:functions/index.js",
+   "target": "file:functions/logik.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:functions/logik.test.js",
+   "target": "file:functions/logik.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:app.css",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:app.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:config.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:fb.js",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "config:manifest.webmanifest",
+   "type": "imports",
+   "weight": 0.7
+  },
+  {
+   "source": "file:index.html",
+   "target": "file:recht.js",
+   "type": "imports",
+   "weight": 0.7
+  }
+ ],
+ "layers": [
+  {
+   "id": "layer:wurzel",
+   "name": "(Wurzel)",
+   "description": "",
+   "nodeIds": [
+    "document:EINRICHTUNG.md",
+    "document:README.md",
+    "file:app.css",
+    "file:app.js",
+    "file:config.js",
+    "file:deploy.sh",
+    "file:fb.js",
+    "config:firebase.json",
+    "config:firestore.rules",
+    "file:index.html",
+    "config:manifest.webmanifest",
+    "file:recht.js",
+    "file:regeltest.sh",
+    "file:sicherung.sh",
+    "file:sw.js"
+   ]
+  },
+  {
+   "id": "layer:functions",
+   "name": "functions",
+   "description": "",
+   "nodeIds": [
+    "file:functions/index.js",
+    "file:functions/logik.js",
+    "file:functions/logik.test.js",
+    "config:functions/package.json"
+   ]
+  },
+  {
+   "id": "layer:regeltest",
+   "name": "regeltest",
+   "description": "",
+   "nodeIds": [
+    "config:regeltest/package.json",
+    "file:regeltest/regeln.test.mjs"
+   ]
+  }
+ ],
+ "tour": []
+}
