@@ -689,7 +689,7 @@ function openSpick(j){const s=j.spick||{},mine=j.status==='angenommen'&&j.assign
  const row=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'',web=spUrl(s.webUrl);
  openSheet({title:'Spickzettel',body:`<p class="shsub">${esc(j.betrieb)}${j.ort?' · '+esc(j.ort):''}</p>
  ${s.kurz?`<p class="spk-kurz">${esc(s.kurz)}</p>`:''}
- <div class="spk-ask"><span>Frag nach</span><b>${s.person?esc(s.person)+(s.rolle?` <i>${esc(s.rolle)}</i>`:''):'der Inhaberin oder dem Inhaber'}</b><small>${s.person&&s.personQ&&s.personQ.length?'Bestätigt durch '+esc(s.personQ.join(' und ')):'Kein Name sicher bestätigt. Frag am Telefon nach dem Namen.'}</small></div>
+ <div class="spk-ask"><span>Frag nach</span><b>${s.person?esc(s.person)+(s.rolle?` <i>${esc(s.rolle)}</i>`:''):'der Inhaberin oder dem Inhaber'}</b><small>${s.person&&s.personQ&&s.personQ.length?'Bestätigt durch '+esc(s.personQ.length>1?s.personQ.slice(0,-1).join(', ')+' und '+s.personQ[s.personQ.length-1]:s.personQ[0]):'Kein Name sicher bestätigt. Frag am Telefon nach dem Namen.'}</small></div>
  ${s.einstieg?`<div class="offer"><span>So kannst du einsteigen</span><p>${esc(s.einstieg)}</p></div>`:''}
  ${(s.punkte||[]).length?`<p class="lbl">Gut zu wissen</p><ul class="spk-l">${s.punkte.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  ${(s.hinweise||[]).length?`<div class="banner warn"><p>${s.hinweise.map(esc).join('<br>')}</p></div>`:''}
