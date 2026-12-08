@@ -1,5 +1,5 @@
 /* Team-App – Offline-Grundlage. Online wird immer die neueste Version geladen. */
-const V = 'team-v27';
+const V = 'team-v28';
 const SHELL = ['./', './index.html', './app.css', './app.js', './recht.js', './fb.js', './config.js', './manifest.webmanifest', './icons/icon-192.png', './fonts/BarlowCondensed-ExtraBoldItalic.woff2'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).catch(() => { })) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())) });
