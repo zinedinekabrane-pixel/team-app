@@ -1071,3 +1071,15 @@ h2{font-size:18px;line-height:1.25}
 :root[data-look=game] .ntop.neu .ntx{display:none}
 :root[data-look=game] .gzh{min-height:32px}
 .ktrfl{margin:6px 0 0;padding-left:18px;color:var(--red);font-size:13px;line-height:1.45}
+
+/* Ergebnis nach dem Anruf: grosse Tipp-Flächen */
+.qin{margin-top:4px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.qb{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-height:58px;padding:10px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;line-height:1.25;text-align:left;cursor:pointer;touch-action:manipulation}
+.qb small{font-weight:400;font-size:12.5px;color:var(--mute)}
+.qb:active{background:var(--soft)}
+.qb:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+.qb.good{color:var(--ok)}
+.qb.bad{color:var(--red)}
+.qb.sure{background:var(--red);border-color:var(--red);color:var(--surface)}
+.qb:disabled{opacity:.55}

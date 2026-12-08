@@ -85,6 +85,11 @@ function openSheet({title,body,submit,onSubmit,onOpen}){closeSheet();const ov=do
  const f=ov.querySelector('#shf');
  f.addEventListener('submit',async e=>{e.preventDefault();if(!onSubmit)return;const b=f.querySelector('[type=submit]');if(b)b.disabled=true;let ok=true;try{ok=await onSubmit(f)}catch(err){console.error(err);toast(errMsg(err));ok=false}finally{if(b)b.disabled=false}if(ok!==false&&sheet&&sheet.ov===ov)closeSheet()});
  sheet={ov};if(onOpen)onOpen(f)}
+/* Nach dem Anruf: Zurück in der App öffnet sich «Ergebnis eintragen» von selbst */
+let anruf=null;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-call]');if(a)anruf={id:a.dataset.call,t:Date.now(),weg:false}},true);
+document.addEventListener('visibilitychange',()=>{if(!anruf)return;if(document.hidden){if(Date.now()-anruf.t<6e4)anruf.weg=true;else anruf=null;return}
+ const x=anruf;if(!x.weg)return;anruf=null;if(Date.now()-x.t>3*36e5)return;const j=S.jobs.find(y=>y.id===x.id);if(j&&j.status==='angenommen'&&j.assignee===S.me)setTimeout(()=>openResult(j),250)});
 function closeSheet(){if(sheet){sheet.ov.remove();sheet=null;document.body.classList.remove('lock')}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 async function log(typ,text){try{await db.collection('activity').add({typ,text,by:S.me,createdAt:now()})}catch(e){}}
@@ -101,14 +106,14 @@ const erinnernText=e=>{const m=erMin(e);if(m<0)return'Keine';if(!e.time)return'A
 /* ---------- Bausteine ---------- */
 function evRow(e){const tag=e.privat?'p':e.fuer==='admin'?'a':'';const sub=e.privat?'Nur für dich':e.fuer==='admin'?'Rückruf durch '+firm().chef:'Team'+(e.by?' · '+who(e.by):'');
  return `<button type="button" class="ev" data-act="ev" data-id="${esc(e.id)}" data-p="${e.privat?1:0}"><span class="evt">${e.time?esc(e.time):'Ganzer'}${e.time?'':'<small>Tag</small>'}</span><span class="evb"><b><i class="tagp ${tag}"></i>${esc(e.title)}</b><small>${esc(sub)}</small></span></button>`}
-function phoneRow(t){return `<div class="phone"><a class="num" href="tel:${esc(telHref(t))}">${esc(t)}</a><button type="button" class="btn sec sm" data-act="copy" data-v="${esc(t)}">${ic('copy')}Kopieren</button></div>`}
+function phoneRow(t,jid){return `<div class="phone"><a class="num" href="tel:${esc(telHref(t))}"${jid?` data-call="${esc(jid)}"`:''}>${esc(t)}</a><button type="button" class="btn sec sm" data-act="copy" data-v="${esc(t)}">${ic('copy')}Kopieren</button></div>`}
 function newsItem(n,showNew){const isNew=showNew&&String(n.createdAt||'')>showNew;return `<article class="newsc"><h3>${esc(n.title)}${n.wichtig?pill('Wichtig','imp'):''}${isNew?pill('Neu','new'):''}</h3><div class="when">${esc(who(n.by))} · ${esc(ago(n.createdAt))}</div><p>${esc(n.text)}</p>${S.admin?`<div class="row-btns"><a class="btn sec sm" href="https://wa.me/?text=${esc(encodeURIComponent('*'+(n.title||'')+'*\n\n'+(n.text||'')+'\n\n– '+firm().name))}" target="_blank" rel="noopener noreferrer">${ic('send')}In WhatsApp teilen</a><button type="button" class="btn ghost sm danger" data-act="newsdel" data-id="${esc(n.id)}">Löschen</button></div>`:''}</article>`}
 function jobCard(j){
  const mine=j.status==='angenommen'&&S.me&&j.assignee===S.me,st=j.status,closed=st==='erledigt'||st==='gesperrt';
  const days=j.claimedAt?Math.floor((Date.now()-new Date(j.claimedAt).getTime())/864e5):0;
  const p=st==='offen'?pill('Offen','open'):st==='angenommen'?(mine?pill('Bei dir','mine'):pill('Bei '+who(j.assignee))):st==='gesperrt'?pill('Gesperrt','lost'):pill('Erledigt');
  let h=`<article class="card job${mine?' is-mine':''}"><div class="jh"><div><h3>${esc(j.betrieb)}</h3><p class="sub">${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</p></div>${p}</div>`;
- if(!closed&&j.telefon&&(st==='offen'||mine||S.admin))h+=phoneRow(j.telefon);
+ if(!closed&&j.telefon&&(st==='offen'||mine||S.admin))h+=phoneRow(j.telefon,mine?j.id:'');
  if(S.admin&&!closed&&S.sperre[telNorm(j.telefon)])h+=`<p class="meta warn">Nummer steht auf der Sperrliste – nicht anrufen.</p>`;
  if(mine&&j.wiedervorlage&&j.wiedervorlage.date){const late=j.wiedervorlage.date<=today();h+=`<p class="due${late?' now':''}">${ic('bell')}Nächster Anruf: ${esc(relDay(j.wiedervorlage.date))}${j.wiedervorlage.time?' · '+esc(j.wiedervorlage.time):''}</p>`}
  if(st==='offen'||mine){if(j.angebot)h+=`<div class="offer"><span>Anbieten</span><p>${esc(j.angebot)}</p></div>`;if(j.argument)h+=`<p class="meta">Argument: ${esc(j.argument)}</p>`;h+=`<p class="meta">${esc([j.adresse,j.wann?'Beste Zeit: '+j.wann:''].filter(Boolean).join(' · '))}</p>`}
@@ -403,28 +408,52 @@ const VIEWS={topf:vTopf,recht:vRecht,heute:vHeute,auftraege:vJobs,kalender:vKal,
 const TAB_OF={chatraum:'chat',topf:'mehr',recht:'mehr',news:'mehr',aktivitaet:'mehr',provision:'mehr',regeln:'mehr',handy:'mehr',team:'mehr',rang:'mehr',kontrolle:'mehr',abrechnung:'mehr',sperre:'mehr',push:'mehr',umfragen:'mehr',rollen:'mehr',start:'heute',uebung:'heute',projekt:'melden'};
 
 /* ---------- Formulare ---------- */
-function openResult(j){
- const opts=RES.map(([k,t,s],i)=>`<label class="opt"><input type="radio" name="r" value="${k}"${i===0?' required':''}><span><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</span></label>`).join('');
- openSheet({title:'Ergebnis eintragen',submit:'Speichern',body:`<p class="shsub">${esc(j.betrieb)} · ${esc(j.telefon||'')}</p><div class="opts" role="radiogroup" aria-label="Ergebnis">${opts}</div>
- <div id="r_dt" hidden><div class="f2"><label class="f"><span>Datum</span><input type="date" name="d" id="r_d" min="${today()}"></label><label class="f"><span>Uhrzeit</span><input type="time" name="t" id="r_t"></label></div>${erinnernSel('r_er')}</div>
- <label class="f"><span>Ansprechperson (falls bekannt)</span><input name="kontakt" id="r_k" autocomplete="off" value="${esc(j.kontakt||'')}"></label>
- <label class="f"><span>Notiz</span><textarea name="notiz" id="r_n" placeholder="z. B. Chefin ist ab 14 Uhr da">${esc(j.notiz||'')}</textarea></label>`,
- onOpen:f=>f.addEventListener('change',()=>{const v=f.elements.r.value,show=v==='rueckruf'||v==='spaeter';f.querySelector('#r_dt').hidden=!show;f.elements.d.required=show}),
- onSubmit:async f=>{
-  const E=f.elements,r=E.r.value;if(!r){toast('Bitte ein Ergebnis wählen.');return false}bumpStat('anrufe');
-  const label=(RES.find(x=>x[0]===r)||[])[1]||r,kontakt=E.kontakt.value.trim(),notiz=E.notiz.value.trim(),ref=db.doc('jobs/'+j.id),base={ergebnis:label,notiz,kontakt,updatedAt:now()};
-  if(r==='rueckruf'||r==='spaeter'){const d=E.d.value,t=E.t.value;if(!d){toast('Bitte ein Datum wählen.');return false}
-   await ref.update({...base,wiedervorlage:{date:d,time:t}});
-   const ev={title:(r==='rueckruf'?'Rückruf: ':'Nochmals anrufen: ')+j.betrieb,date:d,time:t,dauer:15,erinnern:+E.er.value,ort:'',notiz:[j.telefon,kontakt&&'Ansprechperson: '+kontakt,notiz].filter(Boolean).join(' · '),jobId:j.id,by:S.me,createdAt:now()};
-   const er=await db.collection(privPath()).add(ev);
-   await log('wv',`«${j.betrieb}»: ${label} – ${fdate(d)}${t?' '+t:''}`);
-   closeSheet();openEvent({...ev,id:er.id,privat:true},true);return false}
-  if(r==='nicht'){const v=(+j.versuche||0)+1;if(v>=3){await ref.update({...base,ergebnis:'Nicht erreicht (3 Versuche)',versuche:v,status:'erledigt',doneBy:S.me,doneAt:now(),wiedervorlage:null});await log('done',`«${j.betrieb}»: 3× nicht erreicht, abgeschlossen`);toast('3 Versuche – der Auftrag ist abgeschlossen.')}else{await ref.update({...base,versuche:v});await log('try',`«${j.betrieb}»: nicht erreicht (${v}. Versuch)`);toast(`Notiert: ${v}. Versuch. Probier es später nochmals.`)}return}
-  const status=(r==='kein'||r==='werbung')?'gesperrt':'erledigt';if(status==='gesperrt')addSperre(j,label);
-  await ref.update({...base,status,doneBy:S.me,doneAt:now(),wiedervorlage:null});
-  await log('done',`«${j.betrieb}»: ${label}`);
-  if(r==='interesse'||r==='infos'){closeSheet();openLead({betrieb:j.betrieb,kontakt,telefon:j.telefon,jobId:j.id,art:r==='infos'?'Infos per Mail':'Interesse',notiz});toast('Super! Jetzt noch kurz den Kunden melden.');return false}
-  toast(status==='gesperrt'?'Abgeschlossen. Der Betrieb wird nicht mehr angerufen.':'Abgeschlossen.')}})}
+/* Ergebnis nach dem Anruf: ein Tipp speichert. Ansprechperson und Notiz sind freiwillig und werden mitgespeichert. */
+const RQ=[['nicht','Nicht erreicht'],['spaeter','Später nochmals'],['interesse','Interesse','g'],['infos','Infos per Mail','g'],['rueckruf','Rückruf vereinbart','g'],['falsch','Nummer falsch'],['kein','Kein Interesse','x'],['werbung','Keine Werbung','x']];
+function wvZeiten(){const d=new Date(),t=today(),h=d.getHours()+d.getMinutes()/60,L=[];
+ if(h<19){const x=new Date(d.getTime()+36e5);let m=Math.ceil(x.getMinutes()/15)*15;if(m===60){x.setHours(x.getHours()+1);m=0}if(dstr(x)===t)L.push(['In 1 Std.',t,pad(x.getHours())+':'+pad(m)])}
+ if(h<13.5)L.push(['Heute 14 Uhr',t,'14:00']);if(h<16.5)L.push(['Heute 17 Uhr',t,'17:00']);
+ const wd=naechsteWerktage(2),lb=s=>s===addDays(t,1)?'Morgen':WD[pday(s).getDay()];
+ L.push([lb(wd[0])+' 9 Uhr',wd[0],'09:00'],[lb(wd[0])+' 14 Uhr',wd[0],'14:00'],[lb(wd[1])+' 9 Uhr',wd[1],'09:00']);return L}
+function naechsteWerktage(n){const L=[];let s=today();while(L.length<n){s=addDays(s,1);const g=pday(s).getDay();if(g>0&&g<6)L.push(s)}return L}
+function openResult(j){const v=(+j.versuche||0)+1;
+ openSheet({title:'Ergebnis eintragen',body:`<p class="shsub">${esc(j.betrieb)} · ${esc(j.telefon||'')}</p>
+ <div class="f2 qin"><label class="f"><span>Ansprechperson</span><input name="kontakt" id="r_k" autocomplete="off" placeholder="freiwillig" value="${esc(j.kontakt||'')}"></label><label class="f"><span>Notiz</span><input name="notiz" id="r_n" autocomplete="off" placeholder="freiwillig" value="${esc(j.notiz||'')}"></label></div>
+ <div id="r_step"><div class="qgrid">${RQ.map(([k,t,c])=>`<button type="button" class="qb${c==='x'?' bad':c==='g'?' good':''}" data-q="${k}">${esc(t)}${k==='nicht'?`<small>${v}. Versuch${v>=3?' · schliesst ab':''}</small>`:''}</button>`).join('')}</div></div>`,
+ onOpen:f=>{const st=f.querySelector('#r_step');let sure=null;
+  const run=async fn=>{f.querySelectorAll('.qb,.btn').forEach(x=>x.disabled=true);try{await fn()}catch(err){console.error(err);toast(errMsg(err));f.querySelectorAll('.qb,.btn').forEach(x=>x.disabled=false)}};
+  f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!st.contains(b))return;const D=b.dataset,q=D.q;
+   if(q==='kein'||q==='werbung'){if(sure!==b){if(sure){sure.classList.remove('sure');sure.textContent=sure.dataset.lbl}sure=b;D.lbl=b.textContent;b.classList.add('sure');b.textContent='Sicher? Nochmals tippen';return}}
+   if(q==='nicht'||q==='falsch'||q==='kein'||q==='werbung')return run(()=>resFertig(j,q,f));
+   if(q==='spaeter'||q==='rueckruf'){st.innerHTML=`<p class="lbl">${q==='rueckruf'?'Rückruf vereinbart – wann?':'Wann nochmals anrufen?'}</p><div class="qgrid">${wvZeiten().map(([t,d,h])=>`<button type="button" class="qb" data-wv="${q}" data-d="${d}" data-t="${h}">${esc(t)}<small>${esc(fdate(d))} · ${esc(h)}</small></button>`).join('')}<button type="button" class="qb" data-wvx="${q}">Andere Zeit</button></div>`;return}
+   if(D.wv)return run(()=>resWv(j,D.wv,D.d,D.t,f));
+   if(D.wvx){st.innerHTML=`<div class="f2"><label class="f"><span>Datum</span><input type="date" id="r_d" min="${today()}" value="${naechsteWerktage(1)[0]}"></label><label class="f"><span>Uhrzeit</span><input type="time" id="r_t" value="09:00"></label></div><button type="button" class="btn block" data-wvs="${D.wvx}" style="margin-top:12px">Speichern</button>`;return}
+   if(D.wvs){const d=f.querySelector('#r_d').value,t=f.querySelector('#r_t').value;if(!d){toast('Bitte ein Datum wählen.');return}return run(()=>resWv(j,D.wvs,d,t,f))}
+   if(q==='interesse'){const h=new Date().getHours(),w=naechsteWerktage(1)[0],o=[];if(h<17)o.push(['Heute',today()]);o.push([w===addDays(today(),1)?'Morgen':WDL[pday(w).getDay()],w],['Ohne Termin','']);
+    st.innerHTML=`<p class="lbl">Wann soll ${esc(firm().chef)} zurückrufen?</p><div class="qgrid">${o.map(([t,d])=>`<button type="button" class="qb good" data-lead="interesse" data-d="${d}">${esc(t)}</button>`).join('')}</div><button type="button" class="lnk" data-mehr="interesse" style="margin-top:12px">Mehr Angaben (Paket, Abo, Wunschzeit)</button>`;return}
+   if(q==='infos'){st.innerHTML=`<label class="f"><span>E-Mail-Adresse für die Infos</span><input type="email" id="r_m" autocomplete="off" inputmode="email" placeholder="z. B. info@betrieb.ch"></label><button type="button" class="btn block" data-lead="infos" style="margin-top:12px">Melden</button><button type="button" class="lnk" data-mehr="infos" style="margin-top:12px">Mehr Angaben (Paket, Abo, Wunschzeit)</button>`;f.querySelector('#r_m').focus();return}
+   if(D.lead){let mail='';if(D.lead==='infos'){mail=f.querySelector('#r_m').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){toast('Bitte die E-Mail-Adresse eintragen.');return}}return run(()=>resLead(j,D.lead,f,{date:D.d||'',mail}))}
+   if(D.mehr){const m=f.querySelector('#r_m');return run(()=>resLead(j,D.mehr,f,{mail:m?m.value.trim():'',mehr:true}))}})}})}
+function resStart(j,r,f){const E=f.elements,kontakt=E.kontakt.value.trim(),notiz=E.notiz.value.trim(),label=(RES.find(x=>x[0]===r)||[])[1]||r;bumpStat('anrufe');
+ return {ref:db.doc('jobs/'+j.id),base:{ergebnis:label,notiz,kontakt,updatedAt:now()},label,kontakt,notiz}}
+async function resFertig(j,r,f){const {ref,base,label}=resStart(j,r,f);
+ if(r==='nicht'){const v=(+j.versuche||0)+1;if(v>=3){await ref.update({...base,ergebnis:'Nicht erreicht (3 Versuche)',versuche:v,status:'erledigt',doneBy:S.me,doneAt:now(),wiedervorlage:null});await log('done',`«${j.betrieb}»: 3× nicht erreicht, abgeschlossen`);closeSheet();toast('3 Versuche – der Auftrag ist abgeschlossen.')}else{await ref.update({...base,versuche:v});await log('try',`«${j.betrieb}»: nicht erreicht (${v}. Versuch)`);closeSheet();toast(`Notiert: ${v}. Versuch. Probier es später nochmals.`)}return}
+ const status=(r==='kein'||r==='werbung')?'gesperrt':'erledigt';if(status==='gesperrt')await addSperre(j,label);
+ await ref.update({...base,status,doneBy:S.me,doneAt:now(),wiedervorlage:null});await log('done',`«${j.betrieb}»: ${label}`);
+ closeSheet();toast(status==='gesperrt'?'Abgeschlossen. Der Betrieb wird nicht mehr angerufen.':'Abgeschlossen.')}
+async function resWv(j,r,d,t,f){const {ref,base,label,kontakt,notiz}=resStart(j,r,f);
+ await ref.update({...base,wiedervorlage:{date:d,time:t}});
+ await db.collection(privPath()).add({title:(r==='rueckruf'?'Rückruf: ':'Nochmals anrufen: ')+j.betrieb,date:d,time:t,dauer:15,erinnern:15,ort:'',notiz:[j.telefon,kontakt&&'Ansprechperson: '+kontakt,notiz].filter(Boolean).join(' · '),jobId:j.id,by:S.me,createdAt:now()});
+ await log('wv',`«${j.betrieb}»: ${label} – ${fdate(d)}${t?' '+t:''}`);
+ closeSheet();toast(`Gespeichert: ${relDay(d)}${t?' um '+t:''}. `+(S.pushState==='on'?'Die App erinnert dich 15 Minuten vorher.':'Schalte die Mitteilungen ein, damit die Erinnerung kommt.'))}
+async function resLead(j,r,f,{date='',mail='',mehr=false}={}){const {ref,base,label,kontakt,notiz}=resStart(j,r,f),art=r==='infos'?'Infos per Mail':'Interesse';
+ await ref.update({...base,status:'erledigt',doneBy:S.me,doneAt:now(),wiedervorlage:null});await log('done',`«${j.betrieb}»: ${label}`);
+ if(mehr){closeSheet();openLead({betrieb:j.betrieb,kontakt,telefon:mail||j.telefon,jobId:j.id,art,notiz});toast('Ergänze die Angaben und tippe auf «Meldung abgeben».');return}
+ const lead={betrieb:j.betrieb,kontakt,kontaktinfo:[mail,j.telefon].filter(Boolean).join(' · '),art,paket:'',abo:'',rueckruf:date?{date,time:''}:null,notiz,jobId:j.id,by:S.me,createdAt:now()};
+ const lr=await db.collection('leads').add(lead);bumpStat('meldungen');
+ if(date)await db.collection('events').add({title:'Rückruf: '+lead.betrieb,date,time:'',dauer:15,fuer:'admin',ort:'',notiz:[kontakt,lead.kontaktinfo,notiz].filter(Boolean).join(' · '),leadId:lr.id,by:S.me,createdAt:now()});
+ await log('lead',`${r==='infos'?'Infos-Wunsch':'Interesse'} gemeldet: «${lead.betrieb}»`);
+ closeSheet();toast('Gemeldet. '+firm().chef+' übernimmt ab hier.')}
 
 function openLead(p={}){
  const names=[...new Set([...myJobs(),...S.jobs.filter(j=>S.me&&j.doneBy===S.me)].map(j=>j.betrieb).filter(Boolean))];
@@ -653,7 +682,7 @@ function talkHTML(j){
   if(ul){h+='</ul>';ul=false}const v=fill(l);if(v.trim())h+=`<p class="tp">${v}</p>`});
  close();return h}
 function openTalk(j){const mine=j.status==='angenommen'&&j.assignee===S.me;
- openSheet({title:'Gesprächshilfe',body:`<p class="shsub">${esc(j.betrieb)}${j.ort?' · '+esc(j.ort):''}</p>${j.telefon?phoneRow(j.telefon):''}<div class="talk">${talkHTML(j)}</div><div class="btnstack">${j.status==='offen'?`<button type="button" class="btn amber block" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button>`:mine?`<button type="button" class="btn block" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button>`:''}</div>`})}
+ openSheet({title:'Gesprächshilfe',body:`<p class="shsub">${esc(j.betrieb)}${j.ort?' · '+esc(j.ort):''}</p>${j.telefon?phoneRow(j.telefon,mine?j.id:''):''}<div class="talk">${talkHTML(j)}</div><div class="btnstack">${j.status==='offen'?`<button type="button" class="btn amber block" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button>`:mine?`<button type="button" class="btn block" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button>`:''}</div>`})}
 function openLeitfadenEdit(){openSheet({title:'Gesprächshilfe bearbeiten',submit:'Speichern',body:`<p class="hint" style="margin-top:0">Format: <b># Überschrift</b> · <b>- Punkt</b> · <b>? Einwand</b> mit der Antwort auf den Zeilen darunter. Platzhalter: {name} (wer anruft), {betrieb}, {angebot}, {argument}, {chef}, {firma}, {tel}.</p><label class="f"><span>Text</span><textarea name="t" id="lf_t" style="min-height:52vh;font-size:15px">${esc((S.leitfaden&&S.leitfaden.text)||DEFAULT_LEITFADEN)}</textarea></label><div class="btnstack"><button type="button" class="btn ghost block" id="lf_def">Standardtext wiederherstellen</button></div>`,
  onOpen:f=>{f.querySelector('#lf_def').addEventListener('click',()=>{f.elements.t.value=DEFAULT_LEITFADEN})},
  onSubmit:async f=>{await db.doc('config/leitfaden').set({text:f.elements.t.value,updatedAt:now()});toast('Gesprächshilfe gespeichert.')}})}
