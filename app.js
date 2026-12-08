@@ -42,7 +42,7 @@ const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke=
 const LS={get(k,d){try{const v=localStorage.getItem('kteam.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kteam.'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- Zustand ---------- */
-const S={jfTouched:false,ready:false,err:'',me:null,admin:false,myName:'',names:{},members:[],email:'',jobs:[],leads:[],bew:{},news:[],events:[],priv:[],act:[],rules:null,firma:{},consent:{},view:'heute',jf:'mine',q:'',more:30,calY:0,calM:0,calSel:today(),lf:'aktiv',sperre:{},intern:{},pay:{},ziele:{},zieleAll:{},meinZiel:null,stats:[],leitfaden:null,abrM:'',pushState:'',pushPrefs:{},sq:'',seenBefore:''};
+const S={jopen:new Set(),js:LS.get('jsort','nr'),jfTouched:false,ready:false,err:'',me:null,admin:false,myName:'',names:{},members:[],email:'',jobs:[],leads:[],bew:{},news:[],events:[],priv:[],act:[],rules:null,firma:{},consent:{},view:'heute',jf:'mine',q:'',more:30,calY:0,calM:0,calSel:today(),lf:'aktiv',sperre:{},intern:{},pay:{},ziele:{},zieleAll:{},meinZiel:null,stats:[],leitfaden:null,abrM:'',pushState:'',pushPrefs:{},sq:'',seenBefore:''};
 {const d=new Date();S.calY=d.getFullYear();S.calM=d.getMonth()}
 let db=null,user=null,B=null;
 const LIMIT=10;
@@ -109,27 +109,32 @@ function evRow(e){const tag=e.privat?'p':e.fuer==='admin'?'a':'';const sub=e.pri
 function phoneRow(t,jid){return `<div class="phone"><a class="num" href="tel:${esc(telHref(t))}"${jid?` data-call="${esc(jid)}"`:''}>${esc(t)}</a><button type="button" class="btn sec sm" data-act="copy" data-v="${esc(t)}">${ic('copy')}Kopieren</button></div>`}
 function newsItem(n,showNew){const isNew=showNew&&String(n.createdAt||'')>showNew;return `<article class="newsc"><h3>${esc(n.title)}${n.wichtig?pill('Wichtig','imp'):''}${isNew?pill('Neu','new'):''}</h3><div class="when">${esc(who(n.by))} · ${esc(ago(n.createdAt))}</div><p>${esc(n.text)}</p>${S.admin?`<div class="row-btns"><a class="btn sec sm" href="https://wa.me/?text=${esc(encodeURIComponent('*'+(n.title||'')+'*\n\n'+(n.text||'')+'\n\n– '+firm().name))}" target="_blank" rel="noopener noreferrer">${ic('send')}In WhatsApp teilen</a><button type="button" class="btn ghost sm danger" data-act="newsdel" data-id="${esc(n.id)}">Löschen</button></div>`:''}</article>`}
 function jobCard(j){
- const mine=j.status==='angenommen'&&S.me&&j.assignee===S.me,st=j.status,closed=st==='erledigt'||st==='gesperrt';
+ const mine=j.status==='angenommen'&&S.me&&j.assignee===S.me,st=j.status,closed=st==='erledigt'||st==='gesperrt',auf=S.jopen.has(j.id);
  const days=j.claimedAt?Math.floor((Date.now()-new Date(j.claimedAt).getTime())/864e5):0;
  const p=st==='offen'?pill('Offen','open'):st==='angenommen'?(mine?pill('Bei dir','mine'):pill('Bei '+who(j.assignee))):st==='gesperrt'?pill('Gesperrt','lost'):pill('Erledigt');
- let h=`<article class="card job${mine?' is-mine':''}"><div class="jh"><div><h3>${esc(j.betrieb)}</h3><p class="sub">${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</p></div>${p}</div>`;
+ /* Vorne nur Nr., Name, Schwierigkeit und Payout. Alles andere unter «Info». */
+ let h=`<article class="card job${mine?' is-mine':''}"><div class="jh"><h3>${j.nr?`<span class="jnr">Nr. ${esc(j.nr)}</span>`:''}${esc(j.betrieb)}</h3>${p}</div>`;
  if(!closed&&(st==='offen'||mine||S.admin))h+=rateZeile(j);
- if(!closed&&j.telefon&&(st==='offen'||mine||S.admin))h+=phoneRow(j.telefon,mine?j.id:'');
- if(!closed&&j.spick&&(st==='offen'||mine||S.admin))h+=spickZeile(j);
- if(S.admin&&!closed&&S.sperre[telNorm(j.telefon)])h+=`<p class="meta warn">Nummer steht auf der Sperrliste – nicht anrufen.</p>`;
  if(mine&&j.wiedervorlage&&j.wiedervorlage.date){const late=j.wiedervorlage.date<=today();h+=`<p class="due${late?' now':''}">${ic('bell')}Nächster Anruf: ${esc(relDay(j.wiedervorlage.date))}${j.wiedervorlage.time?' · '+esc(j.wiedervorlage.time):''}</p>`}
- if(st==='offen'||mine){if(j.angebot)h+=`<div class="offer"><span>Anbieten</span><p>${esc(j.angebot)}</p></div>`;if(j.argument)h+=`<p class="meta">Argument: ${esc(j.argument)}</p>`;h+=`<p class="meta">${esc([j.adresse,j.wann?'Beste Zeit: '+j.wann:''].filter(Boolean).join(' · '))}</p>`}
- if(mine&&j.kontakt)h+=`<p class="meta">Ansprechperson: <b>${esc(j.kontakt)}</b></p>`;
- if(!closed&&j.versuche)h+=`<p class="meta">${esc(j.versuche)}× nicht erreicht</p>`;
- if(mine&&j.notiz)h+=`<p class="meta">Notiz: ${esc(j.notiz)}</p>`;
- if(closed&&j.ergebnis)h+=`<p class="meta">Ergebnis: <b>${esc(j.ergebnis)}</b>${j.doneBy?' · '+esc(who(j.doneBy)):''}${j.doneAt?' · '+esc(ago(j.doneAt)):''}${j.notiz?'<br>'+esc(j.notiz):''}</p>`;
- if(st==='angenommen'&&!mine&&days>=3)h+=`<p class="meta warn">Seit ${days} Tagen in Arbeit</p>`;
- let b='';
- if(st==='offen')b=`${!S.admin&&!teamOffen()?`<button type="button" class="btn amber" disabled title="Noch nicht freigeschaltet">Noch nicht freigeschaltet</button>`:`<button type="button" class="btn amber" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button>`}<button type="button" class="btn sec" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button>`;
- else if(mine)b=`<button type="button" class="btn" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button><button type="button" class="btn sec" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button><button type="button" class="btn sec" data-act="release" data-id="${esc(j.id)}">Zurückgeben</button>`;
- else if(S.admin&&st==='angenommen')b=`<button type="button" class="btn sec" data-act="release" data-id="${esc(j.id)}">Freigeben</button>`;
- else if(S.admin&&closed)b=`<button type="button" class="btn ghost sm" data-act="reopen" data-id="${esc(j.id)}">Wieder öffnen</button>`;
- return h+(b?`<div class="row-btns">${b}</div>`:'')+'</article>'}
+ let x='';const ob=[j.branche,j.ort].filter(Boolean).join(' · ');if(ob)x+=`<p class="sub">${esc(ob)}</p>`;
+ if(!closed&&j.telefon&&(st==='offen'||mine||S.admin))x+=phoneRow(j.telefon,mine?j.id:'');
+ if(!closed&&j.spick&&(st==='offen'||mine||S.admin))x+=spickZeile(j);
+ if(S.admin&&!closed&&S.sperre[telNorm(j.telefon)])x+=`<p class="meta warn">Nummer steht auf der Sperrliste – nicht anrufen.</p>`;
+ if(st==='offen'||mine){if(j.angebot)x+=`<div class="offer"><span>Anbieten</span><p>${esc(j.angebot)}</p></div>`;if(j.argument)x+=`<p class="meta">Argument: ${esc(j.argument)}</p>`;const ad=[j.adresse,j.wann?'Beste Zeit: '+j.wann:''].filter(Boolean).join(' · ');if(ad)x+=`<p class="meta">${esc(ad)}</p>`}
+ if(mine&&j.kontakt)x+=`<p class="meta">Ansprechperson: <b>${esc(j.kontakt)}</b></p>`;
+ if(!closed&&j.versuche)x+=`<p class="meta">${esc(j.versuche)}× nicht erreicht</p>`;
+ if(mine&&j.notiz)x+=`<p class="meta">Notiz: ${esc(j.notiz)}</p>`;
+ if(closed&&j.ergebnis)x+=`<p class="meta">Ergebnis: <b>${esc(j.ergebnis)}</b>${j.doneBy?' · '+esc(who(j.doneBy)):''}${j.doneAt?' · '+esc(ago(j.doneAt)):''}${j.notiz?'<br>'+esc(j.notiz):''}</p>`;
+ if(st==='angenommen'&&!mine&&days>=3)x+=`<p class="meta warn">Seit ${days} Tagen in Arbeit</p>`;
+ let xb='',b='';const tk=`<button type="button" class="btn sec" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button>`;
+ if(st==='offen'){xb=tk;b=!S.admin&&!teamOffen()?`<button type="button" class="btn amber" disabled title="Noch nicht freigeschaltet">Noch nicht frei</button>`:`<button type="button" class="btn amber" data-act="claim" data-id="${esc(j.id)}">Annehmen</button>`}
+ else if(mine){xb=tk+`<button type="button" class="btn sec" data-act="release" data-id="${esc(j.id)}">Zurückgeben</button>`;b=(j.telefon?`<a class="iconbtn call" href="tel:${esc(telHref(j.telefon))}" data-call="${esc(j.id)}" aria-label="${esc(j.betrieb)} anrufen: ${esc(j.telefon)}">${ic('phone')}</a>`:'')+`<button type="button" class="btn" data-act="result" data-id="${esc(j.id)}">Ergebnis</button>`}
+ else if(S.admin&&st==='angenommen')xb=`<button type="button" class="btn sec" data-act="release" data-id="${esc(j.id)}">Freigeben</button>`;
+ else if(S.admin&&closed)xb=`<button type="button" class="btn ghost sm" data-act="reopen" data-id="${esc(j.id)}">Wieder öffnen</button>`;
+ if(xb)x+=`<div class="row-btns">${xb}</div>`;
+ const xid='jx_'+j.id;
+ h+=`<div class="jbtns"><button type="button" class="btn sec jinfo" data-act="jinfo" data-id="${esc(j.id)}" aria-expanded="${auf}" aria-controls="${esc(xid)}">Info${ic('chev')}</button>${b}</div>`;
+ return h+`<div class="jx" id="${esc(xid)}"${auf?'':' hidden'}>${x}</div></article>`}
 function leadCard(l,admin){const b=bewOf(l),st=stOf(l),p=prov(l),it=admin?(S.intern[l.id]||{}):{};const pc=st==='gewonnen'?'won':st==='verloren'?'lost':st==='neu'?'open':'mine';
  const nx=it.naechster&&it.naechster.text?it.naechster:null,late=nx&&nx.date&&nx.date<=today(),i=STUFEN.indexOf(st),next=i>=0&&i<3?STUFEN[i+1]:null,of=(it.offerten||[]).slice(-1)[0];
  return `<article class="card job"><div class="jh"><div><h3>${esc(l.betrieb)}</h3><p class="sub">${esc([l.art,l.paket&&('Paket '+l.paket),l.abo&&('Abo '+l.abo)].filter(Boolean).join(' · '))}</p></div>${pill(STL[st]||'Neu',pc)}</div>${stepper(st)}
@@ -162,10 +167,10 @@ function todoBlock(){const L=heuteTodos();if(!L.length)return `<p class="okline 
  const top=L.slice(0,3),rest=L.slice(3);
  return `<section class="todo" aria-label="Das musst du jetzt tun"><h2>Das musst du jetzt tun</h2>${top.map(x=>x.html).join('')}${rest.length?`<details class="todomore"><summary>${rest.length} weitere${rest.length>1?'':'r'} Punkt${rest.length>1?'e':''}</summary><div class="todorest">${rest.map(x=>x.html).join('')}</div></details>`:''}</section>`}
 function cockpitJob(j){const t=today(),wv=j.wiedervorlage&&j.wiedervorlage.date?j.wiedervorlage:null,late=wv&&wv.date<=t;
- return `<div class="cj"><div class="cjt"><b>${esc(j.betrieb)}</b><small>${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</small>${wv?`<span class="due${late?' now':''}">${ic('bell')}${esc(relDay(wv.date))}${wv.time?' · '+esc(wv.time):''}</span>`:''}</div>${j.telefon?`<a class="iconbtn call" href="tel:${esc(telHref(j.telefon))}" aria-label="${esc(j.betrieb)} anrufen: ${esc(j.telefon)}">${ic('phone')}</a>`:''}<button type="button" class="btn sm" data-act="result" data-id="${esc(j.id)}">Ergebnis</button></div>`}
+ return `<div class="cj"><div class="cjt"><b>${j.nr?`<span class="jnr">Nr. ${esc(j.nr)}</span>`:''}${esc(j.betrieb)}</b>${rateZeile(j)}${wv?`<span class="due${late?' now':''}">${ic('bell')}${esc(relDay(wv.date))}${wv.time?' · '+esc(wv.time):''}</span>`:''}</div>${j.telefon?`<a class="iconbtn call" href="tel:${esc(telHref(j.telefon))}" aria-label="${esc(j.betrieb)} anrufen: ${esc(j.telefon)}">${ic('phone')}</a>`:''}<button type="button" class="btn sm" data-act="result" data-id="${esc(j.id)}">Ergebnis</button></div>`}
 function cockpitOffen(){const off=openJobs(),zu=!S.admin&&!teamOffen();if(!off.length&&!zu)return `<section class="card"><div class="ch"><h2>Neue Aufträge annehmen</h2></div>${empty('Gerade sind keine Aufträge offen.')}</section>`;
  const grund=zu?firm().chef+' schaltet die Aufträge frei, sobald alles bereit ist.':startNoetig()?'Zuerst das Start-Training, dann kannst du annehmen.':S.rules&&!consented()?'Zuerst die Regeln bestätigen, dann kannst du annehmen.':myJobs().length>=LIMIT?'Du hast schon '+LIMIT+' Aufträge. Trag zuerst ein Ergebnis ein.':'';
- return `<section class="card"><div class="ch"><h2>Neue Aufträge annehmen</h2><button type="button" class="lnk" data-go="auftraege" data-jf="offen">Alle ${off.length}</button></div>${grund?`<p class="meta warn" style="margin:0 0 6px">${esc(grund)}</p>`:''}${off.slice(0,3).map(j=>`<div class="cj"><div class="cjt"><b>${esc(j.betrieb)}</b><small>${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</small></div><button type="button" class="btn sec sm" data-act="talk" data-id="${esc(j.id)}" aria-label="Gesprächshilfe für ${esc(j.betrieb)}">Infos</button>${zu?'':`<button type="button" class="btn amber sm" data-act="claim" data-id="${esc(j.id)}">Annehmen</button>`}</div>`).join('')}</section>`}
+ return `<section class="card"><div class="ch"><h2>Neue Aufträge annehmen</h2><button type="button" class="lnk" data-go="auftraege" data-jf="offen">Alle ${off.length}</button></div>${grund?`<p class="meta warn" style="margin:0 0 6px">${esc(grund)}</p>`:''}${off.slice(0,3).map(j=>`<div class="cj"><div class="cjt"><b>${j.nr?`<span class="jnr">Nr. ${esc(j.nr)}</span>`:''}${esc(j.betrieb)}</b>${rateZeile(j)}</div><button type="button" class="btn sec sm" data-act="talk" data-id="${esc(j.id)}" aria-label="Gesprächshilfe für ${esc(j.betrieb)}">Infos</button>${zu?'':`<button type="button" class="btn amber sm" data-act="claim" data-id="${esc(j.id)}">Annehmen</button>`}</div>`).join('')}</section>`}
 function fondsMini(){if(!S.topfLoaded&&!S.topf)return '';const d=topfDaten();return `<button type="button" class="fmini fwrap" data-go="topf">${fondsJar(d.stand,'small')}<span class="fmt"><small>Firmen-Fonds</small><b class="fnum">${chf(d.stand)}</b></span><span class="fml">Ansehen${ic('chev')}</span></button>`}
 /* ---------- Geld-Zentrale (erste Seite): echtes Geld, nächster Schritt, Rang-Ladung ---------- */
 /* Was ein Abschluss bringt: Beispiel mit dem Paket «Business», gerechnet mit dem Satz, der für die Person jetzt gilt (gleiche Rechnung wie in der Abrechnung) */
@@ -289,6 +294,7 @@ function vJobs(){
  const cnt={mine:myJobs().length,offen:openJobs().length,erledigt:doneJobs().length,alle:S.jobs.length};
  let L=S.jf==='mine'?myJobs():S.jf==='offen'?openJobs():S.jf==='erledigt'?doneJobs():S.jobs.slice().sort((a,b)=>(a.nr||0)-(b.nr||0));
  if(q)L=L.filter(j=>[j.betrieb,j.ort,j.branche,j.adresse,j.telefon].join(' ').toLowerCase().includes(q));
+ const srt=S.jf!=='erledigt'&&L.length>1;if(srt&&S.js&&S.js!=='nr'){const E=new Map(L.map(j=>[j.id,einsch(j)])),g=j=>E.get(j.id);L=L.slice().sort(S.js==='leicht'?(a,b)=>g(a).stufe-g(b).stufe||g(b).payout-g(a).payout||(a.nr||0)-(b.nr||0):(a,b)=>g(b).payout-g(a).payout||g(b).stufe-g(a).stufe||(a.nr||0)-(b.nr||0))}
  let h=`<div class="ph"><div><h1>Aufträge</h1><p>Annehmen, anrufen, Ergebnis eintragen. Höchstens ${LIMIT} gleichzeitig.</p></div>${S.admin?`<button type="button" class="btn sec" data-act="newjob">${ic('plus')}Auftrag erfassen</button>`:''}</div>`;
  h+=geldStreifen();
  if(startNoetig())h+=startKarte(true);
@@ -296,6 +302,7 @@ function vJobs(){
  if(!S.admin&&(startNoetig()||!teamOffen()))h+=`<div class="row-btns" style="margin-bottom:12px"><button type="button" class="btn sec" data-go="uebung">${ic('list')}Übungsrunde starten</button></div>`;
  h+=`<div class="search">${ic('search')}<input type="search" id="jq" value="${esc(S.q)}" placeholder="Betrieb, Ort oder Branche suchen" autocomplete="off" enterkeyhint="search" aria-label="Aufträge durchsuchen"></div>`;
  h+=`<div class="chips" role="tablist">${[['mine','Bei mir'],['offen','Offen'],['erledigt','Erledigt'],['alle','Alle']].map(([k,t])=>`<button type="button" class="chip" data-jf="${k}" aria-pressed="${S.jf===k}">${t}<i>${cnt[k]}</i></button>`).join('')}</div>`;
+ if(srt)h+=`<div class="srt" role="group" aria-label="Sortieren"><span>Sortieren</span>${[['nr','Reihenfolge'],['payout','Höchster Payout'],['leicht','Leichteste zuerst']].map(([k,t])=>`<button type="button" data-js="${k}" aria-pressed="${(S.js||'nr')===k}">${t}</button>`).join('')}</div>`;
  if(S.admin&&!S.jobs.length)h+=`<div class="banner warn"><p>Noch keine Aufträge drin. Importiere die Anrufliste mit der Importdatei.</p><button type="button" class="btn sm" data-act="import">Importieren</button></div>`;
  if(S.jf==='offen'&&S.rules&&!consented())h+=banner('Bevor du Aufträge annimmst: bitte die Regeln bestätigen.','Regeln lesen','go:regeln','warn');
  if(!L.length)h+=empty(q?'Nichts gefunden.':S.jf==='mine'?'Du hast gerade keinen Auftrag. Unter «Offen» findest du neue.':S.jf==='offen'?'Gerade sind keine Aufträge offen.':'Hier ist noch nichts.',S.jf==='mine'&&!q?`<button type="button" class="btn amber sm" data-jf="offen">Offene Aufträge ansehen</button>`:'');
@@ -451,7 +458,7 @@ async function resWv(j,r,d,t,f){const {ref,base,label,kontakt,notiz}=resStart(j,
 async function resLead(j,r,f,{date='',mail='',mehr=false}={}){const {ref,base,label,kontakt,notiz}=resStart(j,r,f),art=r==='infos'?'Infos per Mail':'Interesse';
  await ref.update({...base,status:'erledigt',doneBy:S.me,doneAt:now(),wiedervorlage:null});await log('done',`«${j.betrieb}»: ${label}`);
  if(mehr){closeSheet();openLead({betrieb:j.betrieb,kontakt,telefon:mail||j.telefon,jobId:j.id,art,notiz});toast('Ergänze die Angaben und tippe auf «Meldung abgeben».');return}
- const lead={betrieb:j.betrieb,kontakt,kontaktinfo:[mail,j.telefon].filter(Boolean).join(' · '),art,paket:'',abo:'',rueckruf:date?{date,time:''}:null,notiz,jobId:j.id,by:S.me,createdAt:now()};
+ const lead={betrieb:j.betrieb,kontakt,kontaktinfo:[mail,j.telefon].filter(Boolean).join(' · '),art,paket:'',abo:'',rueckruf:date?{date,time:''}:null,notiz,jobId:j.id,stufe:einsch(j).stufe,by:S.me,createdAt:now()};
  const lr=await db.collection('leads').add(lead);bumpStat('meldungen');
  if(date)await db.collection('events').add({title:'Rückruf: '+lead.betrieb,date,time:'',dauer:15,fuer:'admin',ort:'',notiz:[kontakt,lead.kontaktinfo,notiz].filter(Boolean).join(' · '),leadId:lr.id,by:S.me,createdAt:now()});
  await log('lead',`${r==='infos'?'Infos-Wunsch':'Interesse'} gemeldet: «${lead.betrieb}»`);
@@ -467,7 +474,7 @@ function openLead(p={}){
  <p class="lbl">Wunschtermin für den Rückruf (optional)</p><div class="f2"><label class="f" style="margin-top:0"><span>Datum</span><input type="date" name="d" id="l_d" min="${today()}"></label><label class="f" style="margin-top:0"><span>Uhrzeit</span><input type="time" name="t" id="l_t"></label></div>
  <label class="f"><span>Notiz</span><textarea name="notiz" id="l_n" placeholder="Was wünscht der Kunde? Wann ist er erreichbar?">${esc(p.notiz||'')}</textarea></label><input type="hidden" name="jobId" value="${esc(p.jobId||'')}">`,
  onSubmit:async f=>{const E=f.elements,d=E.d.value,t=E.t.value;
-  const lead={betrieb:E.betrieb.value.trim(),kontakt:E.kontakt.value.trim(),kontaktinfo:E.info.value.trim(),art:E.art.value,paket:E.paket.value,abo:E.abo.value,rueckruf:d?{date:d,time:t}:null,notiz:E.notiz.value.trim(),jobId:E.jobId.value||null,by:S.me,createdAt:now()};
+  const lead={betrieb:E.betrieb.value.trim(),kontakt:E.kontakt.value.trim(),kontaktinfo:E.info.value.trim(),art:E.art.value,paket:E.paket.value,abo:E.abo.value,rueckruf:d?{date:d,time:t}:null,notiz:E.notiz.value.trim(),jobId:E.jobId.value||null,by:S.me,createdAt:now()};{const jj=lead.jobId&&S.jobs.find(x=>x.id===lead.jobId);if(jj)lead.stufe=einsch(jj).stufe}
   if(!lead.betrieb){toast('Bitte den Betrieb angeben.');return false}
   const ref=await db.collection('leads').add(lead);bumpStat('meldungen');
   if(d)await db.collection('events').add({title:'Rückruf: '+lead.betrieb,date:d,time:t,dauer:15,fuer:'admin',ort:'',notiz:[lead.kontakt,lead.kontaktinfo,lead.notiz].filter(Boolean).join(' · '),leadId:ref.id,by:S.me,createdAt:now()});
@@ -698,7 +705,8 @@ function einsch(j){const s=j.spick||{},hw=(s.hinweise||[]).join(' '),txt=[j.betr
  const wp=[web==='keine'?'Keine eigene Website: ganzes Paket möglich':web==='plattform'?'Nur eine Plattform- oder Baukastenseite: eigene Website fehlt':(gross?'Hat schon eine Website: Neuauftritt oder Betreuung':'Hat schon eine Website: eher Überarbeitung oder Betreuung'),gross?'Grösserer Betrieb'+(n?' ('+n+' Google-Bewertungen)':'')+', mehr Budget wahrscheinlich':mittel?'Mittelgrosser Betrieb':'Kleiner Betrieb, eher kleines Budget',zu?'Könnte geschlossen sein':''].filter(Boolean);
  const paket=zu?'Erst klären, ob es den Betrieb noch gibt':web==='eigene'?(payout===3?'Neuauftritt (Business Plus 1\'390.–) oder Betreuung':payout===2?'Überarbeitung und Betreuung':'Betreuung ab 39.–/Mt.'):(payout===3?'Neue Website (Business 890.– oder Business Plus 1\'390.–), Google-Profil und Betreuung':'Neue Website (Start 490.– oder Business 890.–) und Betreuung');
  return{stufe,payout,schwer,leicht,wp,paket}}
-function rateZeile(j,e){e=e||einsch(j);return `<div class="rate"><span class="stf ${SCHW[e.stufe][1]}">${SCHW[e.stufe][0]}</span><span class="pay p${e.payout}" role="img" aria-label="Payout ${PAY[e.payout]}"><i></i><i></i><i></i><b>Payout ${PAY[e.payout]}</b></span></div>`}
+const stufenBonus=st=>{const c=pv();return st===3?c.bonusJB:st===2?c.bonusSchwer:0};
+function rateZeile(j,e){e=e||einsch(j);const bz=stufenBonus(e.stufe);return `<div class="rate"><span class="stf ${SCHW[e.stufe][1]}">${SCHW[e.stufe][0]}</span><span class="pay p${e.payout}" role="img" aria-label="Payout ${PAY[e.payout]}"><i></i><i></i><i></i><b>Payout ${PAY[e.payout]}</b></span>${bz?`<span class="bon">+${bz} % Provision</span>`:''}</div>`}
 /* ---------- Spickzettel: geprüfte Infos zum Betrieb, vom Admin eingetragen ---------- */
 const spUrl=u=>/^https?:\/\//.test(String(u||''))?String(u):'';
 function spickZeile(j){const s=j.spick||{};return `<button type="button" class="spk" data-act="spick" data-id="${esc(j.id)}">${ic('doc')}<span><b>Spickzettel${s.person?' · Frag nach '+esc(s.person):''}</b><small>${esc(s.kurz||'Infos zum Betrieb')}</small></span></button>`}
@@ -890,6 +898,7 @@ async function act(a){
  const k=a.dataset.act,id=a.dataset.id;
  if(k==='copy')return copy(a.dataset.v||'');
  if(k==='more'){S.more+=30;return render()}
+ if(k==='jinfo'){const x=document.getElementById('jx_'+id);if(!x)return;const o=x.hidden;x.hidden=!o;a.setAttribute('aria-expanded',String(o));if(o)S.jopen.add(id);else S.jopen.delete(id);return}
  if(k==='ev'){const e=(a.dataset.p==='1'?S.priv:S.events).find(x=>x.id===id);if(e)openEvent({...e,privat:a.dataset.p==='1'});return}
  if(k==='logout'){a.disabled=true;if(B&&B.signOut)B.signOut();return}
  if(!db||!S.me){toast('Bitte zuerst anmelden.');return}
@@ -922,6 +931,7 @@ async function act(a){
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g.dataset.jf){S.jf=g.dataset.jf;S.jfTouched=true;S.more=30}if(g.dataset.go==='recht')S.rechtSel=null;closeSheet();go(g.dataset.go);return}
  const x=e.target.closest('[data-x]');if(x){const p=x.dataset.x.split(':');if(p[0]==='go')go(p[1]);return}
+ const so=e.target.closest('[data-js]');if(so){S.js=so.dataset.js;LS.set('jsort',S.js);S.more=30;render();return}
  const c=e.target.closest('[data-jf]');if(c){S.jf=c.dataset.jf;S.jfTouched=true;S.more=30;render();return}
  const lf=e.target.closest('[data-lf]');if(lf){S.lf=lf.dataset.lf;render();return}
  const dy=e.target.closest('[data-day]');if(dy){S.calSel=dy.dataset.day;const d=pday(S.calSel);if(d.getMonth()!==S.calM){S.calY=d.getFullYear();S.calM=d.getMonth()}render();return}
@@ -1036,6 +1046,7 @@ function satzInfo(l,hyp){const c=pv(),b=hyp?{...bewOf(l),...hyp}:bewOf(l);if(b.s
  const d=dealDatum(b),list=wonList(l.by,hyp?{l,d}:null),idx=list.findIndex(x=>x.l.id===l.id),rg=rangVon(punkteBis(l.by,d)),r=rg.r;let satz=r.satz,grund='Rang '+r.name;
  if(idx===0&&c.erster>satz){satz=c.erster;grund='erster Abschluss'}
  if(r.bonus>satz){const f=list.find(x=>rangVon(punkteBis(l.by,x.d)).i===rg.i);if(f&&f.l.id===l.id){satz=r.bonus;grund='Bonus: erster Abschluss als '+r.name}}
+ const bz=stufenBonus(l.jobId?l.stufe:null);if(bz){satz=Math.min(100,satz+bz);grund+=' + '+bz+' % Bonus '+SCHW[l.stufe][0]}
  return{satz,grund,rang:r.name}}
 const gesamtPunkte=uid=>(S.statsAll||[]).filter(s=>s.uid===uid).reduce((n,s)=>n+punkte(s),0);
 function rangVon(p){const r=raenge();let k=0;r.forEach((x,i)=>{if(p>=x.ab)k=i});return{r:r[k],nx:r[k+1]||null,i:k}}
@@ -1137,8 +1148,8 @@ function vKontrolle(){if(!S.admin)return backTo()+empty('Nur für Admins.');ktrL
  return h}
 
 /* ---------- Provision, Lohn und Firmen-Fonds ---------- */
-const PROVDEF={mwst:0,topf:10,erster:50,aboAnteil:25,aboMonate:24,umsetz:40,ahv:5.3,alv:1.1,nbu:0,ferien:8.33,ferien5:10.64};
-function pv(){const c=S.provCfg||{},o={...PROVDEF};Object.keys(PROVDEF).forEach(k=>{const v=c[k];if(v!=null&&v!==''&&Number.isFinite(+v))o[k]=+v});o.topf=Math.min(50,Math.max(0,o.topf));o.erster=Math.min(100,Math.max(0,o.erster));o.aboAnteil=Math.min(100,Math.max(0,o.aboAnteil));o.umsetz=Math.min(100,Math.max(0,o.umsetz));o.aboMonate=Math.max(0,Math.round(o.aboMonate));return o}
+const PROVDEF={mwst:0,topf:10,erster:50,aboAnteil:25,aboMonate:24,umsetz:40,bonusSchwer:1,bonusJB:2,ahv:5.3,alv:1.1,nbu:0,ferien:8.33,ferien5:10.64};
+function pv(){const c=S.provCfg||{},o={...PROVDEF};Object.keys(PROVDEF).forEach(k=>{const v=c[k];if(v!=null&&v!==''&&Number.isFinite(+v))o[k]=+v});o.topf=Math.min(50,Math.max(0,o.topf));o.erster=Math.min(100,Math.max(0,o.erster));o.aboAnteil=Math.min(100,Math.max(0,o.aboAnteil));o.umsetz=Math.min(100,Math.max(0,o.umsetz));o.aboMonate=Math.max(0,Math.round(o.aboMonate));o.bonusSchwer=Math.min(20,Math.max(0,o.bonusSchwer));o.bonusJB=Math.min(20,Math.max(0,o.bonusJB));return o}
 const rd=n=>{const v=+n||0;return Math.sign(v)*Math.round(Math.abs(v)*100+1e-7)/100};
 function rechne(preis,kosten,satz){const c=pv(),p=Math.max(0,+preis||0),netto=c.mwst>0?p/(1+c.mwst/100):p,k=Math.max(0,+kosten||0),nettoerl=Math.max(0,rd(netto-k)),topf=rd(nettoerl*c.topf/100),basis=rd(nettoerl-topf),du=rd(basis*satz/100);return{preis:p,mwst:rd(p-netto),kosten:k,nettoerl,topf,basis,satz,du,firma:rd(basis-du)}}
 const aboStartOf=b=>{const gm=String(b.gewonnenAm||b.updatedAt||'').slice(0,7);return b.aboStart||(gm?addM(gm,1):'')};
@@ -1244,7 +1255,7 @@ function provRechnung(){const c=pv(),rr=raenge(),pk=Object.entries(PAKET),sel=pk
  return `<section class="card prech" style="margin-top:14px"><div class="ch"><h2>Beispielrechnung</h2><div class="seg2" role="group" aria-label="Paket">${pk.map(([k,p])=>`<button type="button" class="${p===preis?'on':''}" data-act="pbsp" data-id="${p}">${chf(p)}</button>`).join('')}</div></div>
  <p class="meta">Website ${esc(pn)} für ${chf(preis)}: So wird der Betrag aufgeteilt.</p>
  <table class="ptab"><tbody>${r('Kunde zahlt',chf(preis))}${mwst?r('− MWST',chf(mwst)):''}${r(`− Firmen-Fonds ${c.topf} %`,chf(topf),'','für Werbung und neue Projekte')}${r('= Basis',`<b>${chf(basis)}</b>`,'sum')}</tbody></table>
- <h3>Akquise-Anruf – wer den Kunden holt</h3><table class="ptab"><tbody>${r(`<b>Allererster Abschluss ${c.erster} %</b>`,`<b>${chf(akq(c.erster))}</b>`,'hi')}${rr.map(q=>r(`${esc(q.name)} ${q.satz} %`,chf(akq(q.satz)),'',`ab ${q.ab.toLocaleString('de-CH')} Punkten`)).join('')}${bo.map(q=>r(`Bonus ${esc(q.name)} ${q.bonus} %`,chf(akq(q.bonus)),'','erster Abschluss in diesem Rang')).join('')}</tbody></table>
+ <h3>Akquise-Anruf – wer den Kunden holt</h3><table class="ptab"><tbody>${r(`<b>Allererster Abschluss ${c.erster} %</b>`,`<b>${chf(akq(c.erster))}</b>`,'hi')}${rr.map(q=>r(`${esc(q.name)} ${q.satz} %`,chf(akq(q.satz)),'',`ab ${q.ab.toLocaleString('de-CH')} Punkten`)).join('')}${bo.map(q=>r(`Bonus ${esc(q.name)} ${q.bonus} %`,chf(akq(q.bonus)),'','erster Abschluss in diesem Rang')).join('')}</tbody></table>${c.bonusSchwer||c.bonusJB?`<p class="meta">Dazu bei schweren Aufträgen: «Schwer» +${c.bonusSchwer} %, «Jordan Belfort» +${c.bonusJB} % auf den Satz.</p>`:''}
  <h3>Webdesign – wer die Website baut</h3><table class="ptab"><tbody>${r(`${c.umsetz} % der Basis`,chf(rd(basis*c.umsetz/100)),'','nie weniger als die Akquise-Provision desselben Auftrags')}${r('Beim allerersten Abschluss',chf(web(c.erster)),'','gleich viel wie der Akquise-Anruf')}</tbody></table>
  <h3>Abo – Betreuung ${esc(ab[0])} ${chf(ab[1])}/Mt.</h3><table class="ptab"><tbody>${r(`${c.aboAnteil} % pro Monat`,chf(ax.du)+'<small>/Mt.</small>','',c.aboMonate?'bis '+c.aboMonate+' Monate':'')}</tbody></table>
  <p class="hint">Alle Beträge brutto, die Ferienentschädigung ist dabei. Ab CHF 2'500 Lohn im Jahr (oder auf Wunsch) gehen ${(c.ahv+c.alv).toFixed(1).replace('.0','')} % Lohnabzüge weg: ${chf(akq(c.erster))} brutto = ${chf(netto(akq(c.erster)))} netto. Direkte Kosten eines Auftrags (z. B. gekaufte Bilder) gehen vorher weg.</p></section>`}
@@ -1257,7 +1268,7 @@ function rvars(x){const f=firmFull(),c=pv(),b=rechne(890,40,c.erster),ahv=rd(b.d
  const mw=c.mwst>0?`Die Preise enthalten ${c.mwst} % MWST.`:(f.mwst||'Es wird keine MWST verrechnet.');
  const st=RECHT().version?pday(RECHT().version.slice(0,10)):new Date();
  return{FIRMA:f.name,INHABER:f.voll||f.chef,ADRESSE:f.adresse?f.adresse+',':'',ORT:f.ort||'',ORT_KURZ:f.ortKurz||f.ort||'Wil SG',TEL:f.tel||'',EMAIL:f.email||'',STAND:st.getDate()+'. '+MONL[st.getMonth()]+' '+st.getFullYear(),
-  TOPF:String(c.topf),ERSTER:String(c.erster),BASIS:String(raenge()[0].satz),RANG_SAETZE:raenge().map(r=>r.name+' '+r.satz+' %').join(' · '),RANG_BONUS:raenge().filter(r=>r.bonus>r.satz).map(r=>r.name+': '+r.bonus+' %').join(' · ')||'zurzeit keiner',BSP_DU2:num(rechne(890,40,raenge()[0].satz).du),ABOANTEIL:String(c.aboAnteil),UMSETZ:String(c.umsetz),ABOMONATE_TEXT:c.aboMonate?`für höchstens ${c.aboMonate} Monatsraten pro Abo`:'solange das Abo läuft',MWST_TEXT:mw,AHV:String(c.ahv),ALV:String(c.alv),FERIEN:String(c.ferien),FERIEN_WO:'4',
+  TOPF:String(c.topf),ERSTER:String(c.erster),BONUS_SCHWER:String(c.bonusSchwer),BONUS_JB:String(c.bonusJB),BASIS:String(raenge()[0].satz),RANG_SAETZE:raenge().map(r=>r.name+' '+r.satz+' %').join(' · '),RANG_BONUS:raenge().filter(r=>r.bonus>r.satz).map(r=>r.name+': '+r.bonus+' %').join(' · ')||'zurzeit keiner',BSP_DU2:num(rechne(890,40,raenge()[0].satz).du),ABOANTEIL:String(c.aboAnteil),UMSETZ:String(c.umsetz),ABOMONATE_TEXT:c.aboMonate?`für höchstens ${c.aboMonate} Monatsraten pro Abo`:'solange das Abo läuft',MWST_TEXT:mw,AHV:String(c.ahv),ALV:String(c.alv),FERIEN:String(c.ferien),FERIEN_WO:'4',
   BSP_PREIS:num(b.preis),BSP_KOSTEN:num(b.kosten),BSP_NETTO:num(b.nettoerl),BSP_TOPF:num(b.topf),BSP_BASIS:num(b.basis),BSP_DU:num(b.du),BSP_AHV:num(ahv),BSP_ALV:num(alv),BSP_NETTOLOHN:num(rd(b.du-ahv-alv)),
   MA:'________________________________',BEGINN:'________________',SPESEN:'Gesprächskosten, die nicht durch ein Pauschalabo gedeckt sind, gegen Beleg mit der nächsten Abrechnung.',KS_MONATE:'12',KS_STRAFE:"2'000",...(x||{})}}
 function rechtHTML(t,v){const fill=s=>esc(s).replace(/\{([A-Z][A-Z0-9_]*)\}/g,(m,k)=>v[k]!=null?esc(v[k]):m).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');

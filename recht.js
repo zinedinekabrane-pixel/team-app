@@ -4,7 +4,7 @@
    Vorlagen nach Schweizer Recht (OR, AHVG, UVG, UWG, DSG). Keine Rechtsberatung: vor dem ersten
    Einsatz von einer Fachperson (Treuhand, Anwalt) prüfen lassen. */
 window.KABRA_RECHT = {
-  version: '2026-12-08d',
+  version: '2026-12-08e',
   docs: [
     {
       id: 'reglement', titel: 'Provisionsreglement und Firmen-Fonds', kurz: 'Wie Provision und Lohn für die Umsetzung gerechnet werden, was in den Firmen-Fonds geht und wann ausbezahlt wird.', fuer: 'team', bestaetigen: true,
@@ -28,6 +28,7 @@ Für jedes Geschäft, in dieser Reihenfolge:
 - **{ERSTER} % auf deinen allerersten Abschluss**
 - danach den **Satz deines Rangs**: {RANG_SAETZE}
 - **Rang-Bonus** auf den ersten Abschluss, den du in einem neuen Rang machst: {RANG_BONUS}
+- **Bonus für schwere Aufträge:** Stuft die Team-App einen Auftrag beim Melden als «Schwer» ein, kommen {BONUS_SCHWER} Prozentpunkte dazu, bei «Jordan Belfort» {BONUS_JB} Prozentpunkte. Der Bonus wird zum Satz oben addiert. Er gilt nicht, wenn für ein Geschäft ein Satz von Hand vereinbart wurde.
 - Massgebend ist dein Rang in der Woche des Abschlusses (Punkte bis und mit dieser Woche). Gilt für einen Abschluss mehr als ein Satz, gilt der höchste.
 - Bei Abos erhältst du **{ABOANTEIL} %**. Der Rest bleibt bei {FIRMA} für Umsetzung, Verwaltung, Arbeitgeberbeiträge und Risiko.
 
