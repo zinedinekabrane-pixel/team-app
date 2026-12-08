@@ -18,7 +18,7 @@ service cloud.firestore {
     function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     function umfrage(id) { return get(/databases/$(database)/documents/umfragen/$(id)).data; }
     // Start-Training (Videos, Regeln, Verträge, Kurzschulung) abgeschlossen: erst dann Aufträge annehmen.
-    // Aufträge fürs Team freigegeben (erst mit eingetragener Unfallversicherung).
+    // Aufträge fürs Team freigegeben (Schalter des Admins).
     function teamOffen() {
       return get(/databases/$(database)/documents/config/betrieb).data.get('teamAktiv', false) == true;
     }
