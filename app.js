@@ -114,6 +114,7 @@ function jobCard(j){
  const p=st==='offen'?pill('Offen','open'):st==='angenommen'?(mine?pill('Bei dir','mine'):pill('Bei '+who(j.assignee))):st==='gesperrt'?pill('Gesperrt','lost'):pill('Erledigt');
  let h=`<article class="card job${mine?' is-mine':''}"><div class="jh"><div><h3>${esc(j.betrieb)}</h3><p class="sub">${esc([j.branche,j.ort].filter(Boolean).join(' · '))}</p></div>${p}</div>`;
  if(!closed&&j.telefon&&(st==='offen'||mine||S.admin))h+=phoneRow(j.telefon,mine?j.id:'');
+ if(!closed&&j.spick&&(st==='offen'||mine||S.admin))h+=spickZeile(j);
  if(S.admin&&!closed&&S.sperre[telNorm(j.telefon)])h+=`<p class="meta warn">Nummer steht auf der Sperrliste – nicht anrufen.</p>`;
  if(mine&&j.wiedervorlage&&j.wiedervorlage.date){const late=j.wiedervorlage.date<=today();h+=`<p class="due${late?' now':''}">${ic('bell')}Nächster Anruf: ${esc(relDay(j.wiedervorlage.date))}${j.wiedervorlage.time?' · '+esc(j.wiedervorlage.time):''}</p>`}
  if(st==='offen'||mine){if(j.angebot)h+=`<div class="offer"><span>Anbieten</span><p>${esc(j.angebot)}</p></div>`;if(j.argument)h+=`<p class="meta">Argument: ${esc(j.argument)}</p>`;h+=`<p class="meta">${esc([j.adresse,j.wann?'Beste Zeit: '+j.wann:''].filter(Boolean).join(' · '))}</p>`}
@@ -681,8 +682,23 @@ function talkHTML(j){
   if(l.startsWith('- ')){if(!ul){h+='<ul class="tl">';ul=true}h+=`<li>${fill(l.slice(2))}</li>`;return}
   if(ul){h+='</ul>';ul=false}const v=fill(l);if(v.trim())h+=`<p class="tp">${v}</p>`});
  close();return h}
+/* ---------- Spickzettel: geprüfte Infos zum Betrieb, vom Admin eingetragen ---------- */
+const spUrl=u=>/^https?:\/\//.test(String(u||''))?String(u):'';
+function spickZeile(j){const s=j.spick||{};return `<button type="button" class="spk" data-act="spick" data-id="${esc(j.id)}">${ic('doc')}<span><b>Spickzettel${s.person?' · Frag nach '+esc(s.person):''}</b><small>${esc(s.kurz||'Infos zum Betrieb')}</small></span></button>`}
+function openSpick(j){const s=j.spick||{},mine=j.status==='angenommen'&&j.assignee===S.me;
+ const row=(t,v)=>v?`<div><dt>${t}</dt><dd>${v}</dd></div>`:'',web=spUrl(s.webUrl);
+ openSheet({title:'Spickzettel',body:`<p class="shsub">${esc(j.betrieb)}${j.ort?' · '+esc(j.ort):''}</p>
+ ${s.kurz?`<p class="spk-kurz">${esc(s.kurz)}</p>`:''}
+ <div class="spk-ask"><span>Frag nach</span><b>${s.person?esc(s.person)+(s.rolle?` <i>${esc(s.rolle)}</i>`:''):'der Inhaberin oder dem Inhaber'}</b><small>${s.person&&s.personQ&&s.personQ.length?'Bestätigt durch '+esc(s.personQ.join(' und ')):'Kein Name sicher bestätigt. Frag am Telefon nach dem Namen.'}</small></div>
+ ${s.einstieg?`<div class="offer"><span>So kannst du einsteigen</span><p>${esc(s.einstieg)}</p></div>`:''}
+ ${(s.punkte||[]).length?`<p class="lbl">Gut zu wissen</p><ul class="spk-l">${s.punkte.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${(s.hinweise||[]).length?`<div class="banner warn"><p>${s.hinweise.map(esc).join('<br>')}</p></div>`:''}
+ <dl class="dl">${row('Beste Anrufzeit',esc(s.anruf||j.wann||''))}${row('Öffnungszeiten',(s.zeiten||[]).map(esc).join('<br>'))}${row('Website',web?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(s.web||web)}</a>${s.webInfo?'<br><small class="meta">'+esc(s.webInfo)+'</small>':''}`:esc(s.webInfo||''))}${row('Google',s.bewertung&&s.bewertung.n?esc(String(s.bewertung.r).replace('.',','))+' von 5 Sternen · '+esc(s.bewertung.n)+' Bewertungen':'')}${row('Adresse',esc([j.adresse,j.ort].filter(Boolean).join(', ')))}</dl>
+ ${(s.quellen||[]).length?`<p class="lbl">Quellen</p><ul class="spk-q">${s.quellen.map(q=>spUrl(q[1])?`<li><a href="${esc(spUrl(q[1]))}" target="_blank" rel="noopener">${esc(q[0])}</a></li>`:`<li>${esc(q[0])}</li>`).join('')}</ul>`:''}
+ <p class="meta">${s.geprueft?'Geprüft am '+esc(fdate(s.geprueft).replace(/\.$/,''))+'. ':''}Stimmt etwas nicht mehr? Schreib es beim Ergebnis in die Notiz.</p>
+ <div class="btnstack">${mine?`<button type="button" class="btn block" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button>`:''}<button type="button" class="btn sec block" data-act="talk" data-id="${esc(j.id)}">Gesprächshilfe</button></div>`})}
 function openTalk(j){const mine=j.status==='angenommen'&&j.assignee===S.me;
- openSheet({title:'Gesprächshilfe',body:`<p class="shsub">${esc(j.betrieb)}${j.ort?' · '+esc(j.ort):''}</p>${j.telefon?phoneRow(j.telefon,mine?j.id:''):''}<div class="talk">${talkHTML(j)}</div><div class="btnstack">${j.status==='offen'?`<button type="button" class="btn amber block" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button>`:mine?`<button type="button" class="btn block" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button>`:''}</div>`})}
+ openSheet({title:'Gesprächshilfe',body:`<p class="shsub">${esc(j.betrieb)}${j.ort?' · '+esc(j.ort):''}</p>${j.telefon?phoneRow(j.telefon,mine?j.id:''):''}${j.spick?spickZeile(j):''}<div class="talk">${talkHTML(j)}</div><div class="btnstack">${j.status==='offen'?`<button type="button" class="btn amber block" data-act="claim" data-id="${esc(j.id)}">Auftrag annehmen</button>`:mine?`<button type="button" class="btn block" data-act="result" data-id="${esc(j.id)}">Ergebnis eintragen</button>`:''}</div>`})}
 function openLeitfadenEdit(){openSheet({title:'Gesprächshilfe bearbeiten',submit:'Speichern',body:`<p class="hint" style="margin-top:0">Format: <b># Überschrift</b> · <b>- Punkt</b> · <b>? Einwand</b> mit der Antwort auf den Zeilen darunter. Platzhalter: {name} (wer anruft), {betrieb}, {angebot}, {argument}, {chef}, {firma}, {tel}.</p><label class="f"><span>Text</span><textarea name="t" id="lf_t" style="min-height:52vh;font-size:15px">${esc((S.leitfaden&&S.leitfaden.text)||DEFAULT_LEITFADEN)}</textarea></label><div class="btnstack"><button type="button" class="btn ghost block" id="lf_def">Standardtext wiederherstellen</button></div>`,
  onOpen:f=>{f.querySelector('#lf_def').addEventListener('click',()=>{f.elements.t.value=DEFAULT_LEITFADEN})},
  onSubmit:async f=>{await db.doc('config/leitfaden').set({text:f.elements.t.value,updatedAt:now()});toast('Gesprächshilfe gespeichert.')}})}
@@ -819,6 +835,7 @@ async function pushRefresh(){if(B&&B.push){try{S.pushState=await B.push.status()
 /* --- Aktionen der Erweiterungen --- */
 async function act2(k,id,a){
  if(k==='talk'){const j=S.jobs.find(x=>x.id===id);if(j)openTalk(j);return true}
+ if(k==='spick'){const j=S.jobs.find(x=>x.id===id);if(j)openSpick(j);return true}
  if(k==='umfneu'){openUmfrageNeu();return true}
  if(k==='umfedit'){S.umfEdit=id;S.umfSel[id]=(meineWahl(id)||[]).slice();render();return true}
  if(k==='umfcancel'){S.umfEdit=null;delete S.umfSel[id];render();return true}
