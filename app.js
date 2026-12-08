@@ -269,7 +269,12 @@ function vHeute(){
  h+=fondsMini();
  h+=`<div class="qa"><button type="button" class="qbtn" data-act="newlead">${ic('plus')}<span>Kunde melden</span></button><button type="button" class="qbtn" data-act="newevent">${ic('cal')}<span>Termin eintragen</span></button><button type="button" class="qbtn" data-go="auftraege" data-jf="offen">${ic('list')}<span>Auftrag annehmen</span></button><button type="button" class="qbtn" data-go="regeln">${ic('shield')}<span>Regeln</span></button></div>`;
  h+=umsKarte();h+=zielKarte(true);h+=weekCard();h+=teamStartCard();h+=uebKarte();
+ h+=heuteRangliste();
  return h}
+/* Rangliste fix ganz unten auf «Heute»: Säulen mit Rängen und Liste dieser Woche */
+function heuteRangliste(){const rows=lbDaten('woche'),i=rows.findIndex(r=>r.uid===S.me),ich=rows[i],vor=i>0?rows[i-1]:null;
+ const fomo=!ich?'':i===0?(rows.length>1?`Du liegst vorne – ${ich.p-rows[1].p} Punkte vor ${esc(vorname(rows[1].uid))}.`:'Du liegst vorne.'):`Du bist auf Platz ${i+1}. Noch <b>${vor.p-ich.p+1} Punkte</b> bis Platz ${i} (${esc(vorname(vor.uid))}).`;
+ return `<section class="card lbcard" style="margin-top:14px"><div class="ch"><h2>Rangliste diese Woche</h2><button type="button" class="lnk" data-go="rang">Live-Board</button></div>${fomo?`<p class="meta" style="margin:0 0 10px">${fomo}</p>`:''}${lbChart(rows)}<div style="margin-top:14px">${lbListe(rows,'woche')}</div></section>`}
 
 function vJobs(){
  if(S.jf==='mine'&&!S.jfTouched&&!myJobs().length)S.jf='offen';
