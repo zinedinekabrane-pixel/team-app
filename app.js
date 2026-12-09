@@ -56,7 +56,7 @@ const bewOf=l=>S.bew[l.id]||{status:'neu'};
 const prov=l=>{const b=bewOf(l);if(b.status!=='gewonnen')return{o:0,m:0};const c=pv();return{o:rechne(b.betrag,b.kosten,satzInfo(l).satz).du,m:(+b.aboBetrag||0)>0?rechne(b.aboBetrag,b.aboKosten,c.aboAnteil).du:0}};
 const sumProv=ls=>ls.reduce((a,l)=>{const p=prov(l);a.o+=p.o;a.m+=p.m;return a},{o:0,m:0});
 const rulesV=()=>(S.rules&&+S.rules.version)||0;
-const consented=()=>{if(!S.rules||!S.me||S.admin)return true;const c=S.consent[S.me]||{};return (c.version||0)>=rulesV()&&!!(c.quiz&&c.quiz.ok)};
+const consented=()=>{if(!S.rules||!S.me||S.admin)return true;const c=S.consent[S.me]||{};return (c.version||0)>=rulesV()&&(!!(c.quiz&&c.quiz.ok)||startFrei(S.me))};
 const wvKey=j=>j.wiedervorlage&&j.wiedervorlage.date?j.wiedervorlage.date+' '+(j.wiedervorlage.time||'00:00'):'9999';
 const myJobs=()=>S.jobs.filter(j=>j.status==='angenommen'&&S.me&&j.assignee===S.me).sort((a,b)=>wvKey(a).localeCompare(wvKey(b))||(a.prio||9)-(b.prio||9)||(a.nr||0)-(b.nr||0));
 const openJobs=()=>S.jobs.filter(j=>j.status==='offen').sort((a,b)=>(a.prio||9)-(b.prio||9)||(a.nr||0)-(b.nr||0));
