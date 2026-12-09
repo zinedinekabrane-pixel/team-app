@@ -1419,7 +1419,7 @@ function einschlag(el,o={}){if(!blitzAn()||!el||!el.getBoundingClientRect)return
  blitz(x+(Math.random()-.5)*140,-30,x,y,{ms:gross?680:licht?600:500,w:gross?3.4:licht?3:2.6,ast:gross?4:licht?3:2});
  if(gross)blitz(x+(Math.random()<.5?-1:1)*(90+Math.random()*80),-30,x+(Math.random()-.5)*60,y,{delay:110,ms:520,w:2.2,ast:2});
  funken(x,y,gross?20:licht?14:9);el.classList.remove('zap');void el.offsetWidth;el.classList.add('zap');ton('zap');
- try{navigator.vibrate&&navigator.vibrate(gross?[25,40,70]:18)}catch(e){}
+ try{const ua=navigator.userActivation;if(navigator.vibrate&&(!ua||ua.hasBeenActive))navigator.vibrate(gross?[25,40,70]:18)}catch(e){}
  if(licht){const f=document.createElement('div');f.className='bzf';document.body.appendChild(f);setTimeout(()=>f.remove(),460)}
  if(gross){const m=$('#main');
   try{m&&m.animate([{transform:'translate(0,0)'},{transform:'translate(-5px,3px)'},{transform:'translate(4px,-3px)'},{transform:'translate(-3px,2px)'},{transform:'translate(2px,-1px)'},{transform:'translate(0,0)'}],{duration:320,easing:'linear'})}catch(e){}}}
