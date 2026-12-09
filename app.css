@@ -1138,3 +1138,6 @@ h2{font-size:18px;line-height:1.25}
 .cjt .rate .stf,.cjt .rate .pay{font-size:12px}
 @media (prefers-reduced-motion:reduce){.jbtns .jinfo .ic{transition:none}}
 .rate .zuh{font-size:12.5px;font-weight:650;color:var(--red)}
+.lohn.rz{margin:6px 0 14px}
+.lohn.rz > div{display:flex;justify-content:space-between;gap:12px}
+.lohn.rz span:last-child,.lohn.rz b{white-space:nowrap;font-variant-numeric:tabular-nums}

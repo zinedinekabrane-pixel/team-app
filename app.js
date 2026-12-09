@@ -217,10 +217,28 @@ function geldHero(){if(!S.viewT)S.viewT=Date.now();
  const stand=`${gp.toLocaleString('de-CH')} Punkte${nx?` · noch ${(nx.ab-gp).toLocaleString('de-CH')} bis ${esc(nx.name)}${!S.admin&&nx.satz>r.satz?` (${nx.satz} % Provision)`:''}`:' · höchster Rang'}`;
  return `<section class="gz${el<1600?' gzan':''}" style="--el:${el}ms;--ph:-${ph}s" aria-label="${esc(lab)}">${rahmen}
  <div class="gzh"><span class="gzl">${ic('bolt')}${esc(lab)}</span><button type="button" class="hud" data-go="rang" aria-label="Rang ${esc(r.name)} ansehen">${rangIcon(i,24)}<b>${esc(r.name)}</b></button></div>
- <button type="button" class="gzn" data-go="${nav}" aria-label="${esc(lab)}: ${plus?'plus ':''}${esc(txt)} Franken"><small>${plus?'+ ':''}CHF</small><b class="gzv" data-v="${val}" data-k="${kind}" style="--n:${txt.length}">${esc(txt)}</b></button>
+ <button type="button" class="gzn" data-act="geldcalc" aria-label="${esc(lab)}: ${plus?'plus ':''}${esc(txt)} Franken. Tippen für die Rechnung"><small>${plus?'+ ':''}CHF</small><b class="gzv" data-v="${val}" data-k="${kind}" style="--n:${txt.length}">${esc(txt)}</b></button>
  <p class="gzs">${sub}</p>${zz}
  <div class="gzc" role="img" aria-label="Fortschritt zum nächsten Rang: ${Math.round(fr*100)} Prozent">${segs}</div><p class="gzx">${stand}</p>
  ${z?`<button type="button" class="btn block gzgo" ${z.attr}>${ic('bolt')}<span>${esc(z.label)}</span>${z.nr?`<i>${z.nr}</i>`:''}</button>`:`<button type="button" class="btn block gzgo" disabled><span>Einen Moment …</span></button>`}</section>`}
+/* Tippen auf den Betrag oben: die Provisionsrechnung mit Firmen-Fonds, Satz und Anteil */
+function rechZeilen(x,wer,satzTxt,abo){const c=pv();return `<div class="lohn rz">
+ <div><span>${abo?'Abo pro Monat':'Verkaufspreis'}</span><b>${chf(x.preis)}</b></div>
+ ${x.mwst>0?`<div><span>− MWST</span><span>− ${chf(x.mwst)}</span></div>`:''}${x.kosten>0?`<div><span>− direkte Kosten</span><span>− ${chf(x.kosten)}</span></div>`:''}
+ <div><span>− ${c.topf} % in den Firmen-Fonds</span><span>− ${chf(x.topf)}</span></div>
+ <div class="sub"><span>= Basis</span><span>${chf(x.basis)}</span></div>
+ <div class="tot"><span>${esc(wer)} (${esc(satzTxt)})</span><b>${chf(x.du)}</b></div>
+ <div class="sub"><span>Bleibt für Kabra</span><span>${chf(x.firma)}</span></div></div>`}
+function openGeldRechnung(){const d=new Date(),M=mkey(d),mon=MONL[d.getMonth()],c=pv(),nav=S.admin?'abrechnung':'provision',A=calcAbr(M);
+ const ids=S.admin?Object.keys(A):(A[S.me]?[S.me]:[]);let body='',vk=0,fo=0,pr=0;
+ ids.forEach(uid=>A[uid].items.forEach(it=>{const wer=S.admin?'Provision '+nameOf(uid):'Deine Provision',kopf=esc(it.betrieb||it.art)+(it.art!=='Verkauf'?' · '+esc(it.art):'')+(S.admin?' · '+esc(nameOf(uid)):'');
+  if(it.art==='Umsetzung'){pr+=it.v;body+=`<p class="lbl">${kopf}</p><div class="lohn rz"><div class="tot"><span>${esc(wer)} (fester Betrag)</span><b>${chf(it.v)}</b></div></div>`;return}
+  if(it.art==='Verkauf')vk+=it.preis;fo+=it.topf;pr+=it.du;
+  body+=`<p class="lbl">${kopf}</p>${rechZeilen(it,wer,it.art==='Abo'?c.aboAnteil+' % auf Abos':it.satz+' %'+(it.grund?', '+it.grund:''),it.art==='Abo')}`}));
+ if(body)body=`<p class="shsub">${S.admin?'Alle Abschlüsse im Team':'Deine Abschlüsse'} im ${esc(mon)}. Zuerst gehen ${c.topf} % in den Firmen-Fonds, vom Rest gibt es den Satz.</p>${body}<div class="lohn rz">${vk?`<div><span>Verkauft im ${esc(mon)}</span><b>${chf(rd(vk))}</b></div>`:''}<div><span>Firmen-Fonds</span><span>${chf(rd(fo))}</span></div><div class="tot"><span>${S.admin?'Provisionen total':'Du bekommst total'}</span><b>${chf(rd(pr))}</b></div></div>`;
+ else{const nd=naechsterDeal(),x=rechne(nd.preis,0,nd.satz);body=`<p class="shsub">Im ${esc(mon)} noch kein Abschluss. So wird ein Abschluss mit dem Paket «${esc(nd.name)}» gerechnet:</p>${rechZeilen(x,S.admin?'Provision':'Deine Provision',nd.satz+' %, '+nd.grund)}`}
+ body+=`<p class="hint">Die Provision ist Bruttolohn: Sozialabzüge gehen noch ab, falls sie für dich gelten. Den Firmen-Fonds gibt das Team nur aus, wenn die Mehrheit Ja stimmt.</p><button type="button" class="btn sec block" data-act="geldnav" data-id="${nav}" style="margin-top:14px">${S.admin?'Zur ganzen Abrechnung':'Zu deiner Provision'}</button>`;
+ openSheet({title:'So wird gerechnet',body})}
 const dealTitel=nd=>nd.grund==='erster Abschluss'?'Dein erster Abschluss bringt dir':'Dein nächster Abschluss bringt dir';
 /* Schmaler Geld-Streifen über der Auftragsliste: was ein Abschluss wert ist – nur für Leute, die schon anrufen dürfen */
 function geldStreifen(){if(S.admin||!geldBereit()||!S.rollenOk||!hatRolle('akquise')||startNoetig()||!teamOffen())return '';const nd=naechsterDeal();
@@ -867,6 +885,8 @@ async function pushRefresh(){if(B&&B.push){try{S.pushState=await B.push.status()
 async function act2(k,id,a){
  if(k==='talk'){const j=S.jobs.find(x=>x.id===id);if(j)openTalk(j);return true}
  if(k==='spick'){const j=S.jobs.find(x=>x.id===id);if(j)openSpick(j);return true}
+ if(k==='geldcalc'){if(geldBereit())openGeldRechnung();return true}
+ if(k==='geldnav'){closeSheet();go(id);return true}
  if(k==='umfneu'){openUmfrageNeu();return true}
  if(k==='umfedit'){S.umfEdit=id;S.umfSel[id]=(meineWahl(id)||[]).slice();render();return true}
  if(k==='umfcancel'){S.umfEdit=null;delete S.umfSel[id];render();return true}
